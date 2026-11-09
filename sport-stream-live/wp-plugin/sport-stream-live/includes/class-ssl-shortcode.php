@@ -133,19 +133,11 @@ class SSL_Shortcode {
         $show_live_badge = ( '' !== $atts['show_live_badge'] ) ? ( '1' === $atts['show_live_badge'] ) : ( '0' !== get_post_meta( $post_id, '_ssl_show_live_badge', true ) );
         $allow_toggle = ( '' !== $atts['allow_toggle'] ) ? ( '1' === $atts['allow_toggle'] ) : ( '0' !== get_post_meta( $post_id, '_ssl_allow_viewer_toggle', true ) );
 
-        // Se for versão Lite: Força tema padrão Glassmorphism e desativa marcas d'água / banners comerciais
-        if ( ! $is_pro ) {
-            $scoreboard_theme   = 'glassmorphism';
-            $prelive_video_url  = '';
-            $watermark_url      = '';
-            $sponsor_banner_url = '';
-        }
-
         // 2. Spot de Vídeo Pré-Live do WordPress Media
         $prelive_video_url = get_post_meta( $post_id, '_ssl_prelive_video_url', true ) ?: '';
         $prelive_loop      = ( '0' !== get_post_meta( $post_id, '_ssl_prelive_loop', true ) );
 
-        // 3. Marca d\'Água da Emissora
+        // 3. Marca d'Água da Emissora
         $watermark_url = get_post_meta( $post_id, '_ssl_watermark_url', true );
         if ( empty( $watermark_url ) ) {
             $watermark_url = get_option( 'ssl_global_watermark_url', '' );
@@ -161,6 +153,18 @@ class SSL_Shortcode {
         $sponsor_banner_url = get_post_meta( $post_id, '_ssl_sponsor_banner_url', true ) ?: '';
         $sponsor_link       = get_post_meta( $post_id, '_ssl_sponsor_link', true ) ?: '';
         $sponsor_duration   = (int) ( get_post_meta( $post_id, '_ssl_sponsor_duration', true ) ?: 0 );
+
+        // Se for versão Lite: Força tema padrão Glassmorphism e desativa spots / marcas d'água / banners comerciais
+        if ( ! $is_pro ) {
+            $scoreboard_theme   = 'glassmorphism';
+            $prelive_video_url  = '';
+            $prelive_loop       = false;
+            $watermark_url      = '';
+            $watermark_link     = '';
+            $sponsor_banner_url = '';
+            $sponsor_link       = '';
+            $sponsor_duration   = 0;
+        }
 
         $hls_base_url = get_option( 'ssl_hls_url', 'https://live.bolayetu.com/hls' );
 
@@ -182,10 +186,10 @@ class SSL_Shortcode {
         $stream_url = rtrim( $hls_base_url, '/' ) . '/' . $channel_slug . '/index.m3u8';
         $score_url  = rest_url( 'yetustream/v1/score/' . $post_id );
 
-        // Se for Pay-Per-View, injeta o token criptográfico assinado para reprodução autorizada
+        // Se for Pay-Per-View ou restrito a utilizadores autenticados, injeta o token criptográfico assinado para reprodução autorizada
         $access_type = get_post_meta( $post_id, '_ssl_access_type', true );
-        if ( 'ppv_woocommerce' === $access_type ) {
-            $token_data = SSL_PPV::generate_playback_token( $post_id, get_current_user_id() );
+        if ( in_array( $access_type, array( 'ppv_woocommerce', 'logged_in' ), true ) ) {
+            $token_data  = SSL_PPV::generate_playback_token( $post_id, get_current_user_id() );
             $stream_url .= '?' . $token_data['query_string'];
         }
 
@@ -198,11 +202,21 @@ class SSL_Shortcode {
             $stream_url = $vod_url;
         }
 
-        $is_live = ( 'live' === $event_status );
+        $is_live          = ( 'live' === $event_status );
+        $has_vod          = ( 'ended' === $event_status && ! empty( $vod_url ) );
+        $has_prelive_spot = ( 'scheduled' === $event_status && ! empty( $prelive_video_url ) );
+
+        $wrapper_classes = array(
+            'ssl-player-wrapper',
+            'ssl-status-' . sanitize_html_class( $event_status ),
+        );
+        if ( $has_prelive_spot ) {
+            $wrapper_classes[] = 'is-prelive';
+        }
 
         ob_start();
         ?>
-        <div class="ssl-player-wrapper" id="ssl-player-box-<?php echo esc_attr( $post_id ); ?>"
+        <div class="<?php echo esc_attr( implode( ' ', $wrapper_classes ) ); ?>" id="ssl-player-box-<?php echo esc_attr( $post_id ); ?>"
              data-event-id="<?php echo esc_attr( $post_id ); ?>"
              data-stream-url="<?php echo esc_url( $stream_url ); ?>"
              data-score-url="<?php echo esc_url( $score_url ); ?>"
@@ -214,8 +228,8 @@ class SSL_Shortcode {
 
             <div class="ssl-video-container" id="ssl-video-container-<?php echo esc_attr( $post_id ); ?>">
                 
-                <!-- MARCA D'ÁGUA DA EMISSORA (WATERMARK BUG) -->
-                <?php if ( ! empty( $watermark_url ) ) : ?>
+                <!-- MARCA D'ÁGUA DA EMISSORA (Posições Top-Left e Bottom-Right) -->
+                <?php if ( ! empty( $watermark_url ) && 'top-right' !== $watermark_pos ) : ?>
                     <div class="ssl-watermark-overlay ssl-wtm-pos-<?php echo esc_attr( $watermark_pos ); ?>" style="opacity: <?php echo esc_attr( $watermark_opacity / 100 ); ?>;">
                         <?php if ( ! empty( $watermark_link ) ) : ?>
                             <a href="<?php echo esc_url( $watermark_link ); ?>" target="_blank" rel="noopener">
@@ -226,6 +240,26 @@ class SSL_Shortcode {
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
+
+                <!-- HUD SUPERIOR DIREITO (Spot Pré-Live + Marca d'Água Top-Right empilhados sem sobreposição) -->
+                <div class="ssl-top-right-hud" id="ssl-top-right-hud-<?php echo esc_attr( $post_id ); ?>">
+                    <div class="ssl-prelive-badge" id="ssl-prelive-badge-<?php echo esc_attr( $post_id ); ?>" style="<?php echo $has_prelive_spot ? 'display: inline-flex;' : 'display: none;'; ?>">
+                        <span class="ssl-prelive-dot" aria-hidden="true"></span>
+                        <span class="ssl-prelive-text"><?php esc_html_e( 'Spot • Em Breve', 'yetustream' ); ?></span>
+                    </div>
+
+                    <?php if ( ! empty( $watermark_url ) && 'top-right' === $watermark_pos ) : ?>
+                        <div class="ssl-watermark-overlay ssl-wtm-pos-<?php echo esc_attr( $watermark_pos ); ?>" style="opacity: <?php echo esc_attr( $watermark_opacity / 100 ); ?>;">
+                            <?php if ( ! empty( $watermark_link ) ) : ?>
+                                <a href="<?php echo esc_url( $watermark_link ); ?>" target="_blank" rel="noopener">
+                                    <img src="<?php echo esc_url( $watermark_url ); ?>" alt="Watermark" />
+                                </a>
+                            <?php else : ?>
+                                <img src="<?php echo esc_url( $watermark_url ); ?>" alt="Watermark" />
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
 
                 <!-- SCOREBOARD OVERLAY FLUTUANTE CUSTOMIZÁVEL -->
                 <div class="ssl-scoreboard-overlay ssl-theme-<?php echo esc_attr( $scoreboard_theme ); ?> ssl-pos-<?php echo esc_attr( $scoreboard_pos ); ?> ssl-size-<?php echo esc_attr( $scoreboard_size ); ?><?php echo ! $scoreboard_enabled ? ' is-hidden-default' : ''; ?>" id="ssl-scoreboard-<?php echo esc_attr( $post_id ); ?>">
@@ -292,12 +326,6 @@ class SSL_Shortcode {
                     </div>
                 </div>
 
-                <!-- CRACHÁ DE SPOT PRÉ-LIVE -->
-                <div class="ssl-prelive-badge" id="ssl-prelive-badge-<?php echo esc_attr( $post_id ); ?>" style="display: none;">
-                    <span class="ssl-prelive-dot"></span>
-                    <span class="ssl-prelive-text"><?php esc_html_e( '🎬 Spot Promocional • Em Breve Ao Vivo', 'yetustream' ); ?></span>
-                </div>
-
                 <!-- BANNER DE PATROCINADOR RENTABILIZÁVEL -->
                 <?php if ( ! empty( $sponsor_banner_url ) ) : ?>
                     <div class="ssl-sponsor-banner" id="ssl-sponsor-<?php echo esc_attr( $post_id ); ?>">
@@ -314,12 +342,6 @@ class SSL_Shortcode {
                     </div>
                 <?php endif; ?>
 
-                <!-- BOTÃO "IR PARA DIRETO" (LIVE EDGE DVR SYNC) -->
-                <button type="button" class="ssl-live-edge-btn" id="ssl-live-edge-<?php echo esc_attr( $post_id ); ?>" style="display: none;" title="<?php esc_attr_e( 'Voltar à transmissão em tempo real', 'yetustream' ); ?>">
-                    <span class="ssl-live-edge-dot"></span>
-                    <span><?php esc_html_e( 'IR PARA DIRETO', 'yetustream' ); ?></span>
-                </button>
-
                 <!-- Toast de Celebração de Golos / Eventos em Tempo Real -->
                 <div class="ssl-goal-toast" id="ssl-goal-toast-<?php echo esc_attr( $post_id ); ?>" style="display: none;">
                     <div class="ssl-goal-toast-inner">
@@ -331,34 +353,71 @@ class SSL_Shortcode {
                     </div>
                 </div>
 
-                <!-- CONTROLES FLUTUANTES DA TRANSMISSÃO -->
-                <div class="ssl-floating-controls" id="ssl-controls-<?php echo esc_attr( $post_id ); ?>">
-                    <!-- Botão de Desmutar (Unmute) -->
-                    <button type="button" class="ssl-unmute-btn" id="ssl-unmute-<?php echo esc_attr( $post_id ); ?>" aria-label="<?php esc_attr_e( 'Ativar Som', 'yetustream' ); ?>">
-                        <span class="ssl-unmute-icon">🔊</span>
-                        <span class="ssl-unmute-text"><?php esc_html_e( 'Ativar Som', 'yetustream' ); ?></span>
-                    </button>
-
-                    <!-- Botão de Ligar / Desligar Placar no Ecrã (Viewer Toggle) -->
-                    <?php if ( $allow_toggle ) : ?>
-                        <button type="button" class="ssl-scoreboard-toggle-btn" id="ssl-toggle-board-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Ligar / Desligar Placar na Tela (Atalho: S)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Alternar Placar', 'yetustream' ); ?>">
-                            <span>📊</span>
+                <!-- BARRA INFERIOR DE CONTROLES DO PLAYER (Posicionado acima dos controles nativos do vídeo) -->
+                <div class="ssl-player-bottom-hud" id="ssl-bottom-hud-<?php echo esc_attr( $post_id ); ?>">
+                    <div class="ssl-hud-left">
+                        <!-- Botão de Desmutar (Unmute) -->
+                        <button type="button" class="ssl-unmute-btn" id="ssl-unmute-<?php echo esc_attr( $post_id ); ?>" style="display: none;" aria-label="<?php esc_attr_e( 'Ativar som', 'yetustream' ); ?>">
+                            <span class="ssl-unmute-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                                </svg>
+                            </span>
+                            <span class="ssl-unmute-text"><?php esc_html_e( 'Ativar som', 'yetustream' ); ?></span>
                         </button>
-                    <?php endif; ?>
 
-                    <!-- Botão de Modo Cinema / Web Fullscreen (Proteção Anti-stripping iOS) -->
-                    <button type="button" class="ssl-theatre-btn" id="ssl-theatre-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Modo Cinema / Ecrã Total com Placar (Atalho: T)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Modo Cinema', 'yetustream' ); ?>">
-                        <span>⛶</span>
-                    </button>
+                        <!-- Botão "Ir para Direto" (Live Edge DVR Sync) -->
+                        <button type="button" class="ssl-live-edge-btn" id="ssl-live-edge-<?php echo esc_attr( $post_id ); ?>" style="display: none;" title="<?php esc_attr_e( 'Voltar à transmissão em tempo real', 'yetustream' ); ?>">
+                            <span class="ssl-live-edge-dot" aria-hidden="true"></span>
+                            <span><?php esc_html_e( 'IR PARA DIRETO', 'yetustream' ); ?></span>
+                        </button>
+                    </div>
 
-                    <!-- Botão Picture-in-Picture (PiP) -->
-                    <button type="button" class="ssl-pip-btn" id="ssl-pip-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Mini-Player Picture-in-Picture (Atalho: P)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Picture-in-Picture', 'yetustream' ); ?>">
-                        <span>⧉</span>
-                    </button>
+                    <!-- Controles Flutuantes da Transmissão -->
+                    <div class="ssl-floating-controls" id="ssl-controls-<?php echo esc_attr( $post_id ); ?>">
+                        <!-- Botão de Ligar / Desligar Placar no Ecrã (Viewer Toggle) -->
+                        <?php if ( $allow_toggle ) : ?>
+                            <button type="button" class="ssl-scoreboard-toggle-btn" id="ssl-toggle-board-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Ligar / Desligar Placar na Tela (Atalho: S)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Alternar Placar', 'yetustream' ); ?>" aria-pressed="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <path d="M7 10h2v4H7z"></path>
+                                    <path d="M15 10h2v4h-2z"></path>
+                                </svg>
+                            </button>
+                        <?php endif; ?>
+
+                        <!-- Botão de Modo Cinema / Web Fullscreen (Proteção Anti-stripping iOS) -->
+                        <button type="button" class="ssl-theatre-btn" id="ssl-theatre-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Modo Cinema / Ecrã Total com Placar (Atalho: T)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Modo Cinema', 'yetustream' ); ?>" aria-pressed="false">
+                            <span class="ssl-icon-cinema" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                    <path d="M7 9l-2 3 2 3"></path>
+                                    <path d="M17 9l2 3-2 3"></path>
+                                </svg>
+                            </span>
+                            <span class="ssl-icon-close" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </span>
+                        </button>
+
+                        <!-- Botão Picture-in-Picture (PiP — Desktop) -->
+                        <button type="button" class="ssl-pip-btn" id="ssl-pip-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Mini-Player Picture-in-Picture (Atalho: P)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Picture-in-Picture', 'yetustream' ); ?>">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.35"></rect>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Ecrã de Espera (Aguardando Sinal da Transmissão) -->
-                <div class="ssl-waiting-overlay" id="ssl-waiting-<?php echo esc_attr( $post_id ); ?>" style="<?php echo ( $is_live || ! empty( $prelive_video_url ) ) ? 'display: none;' : 'display: flex;'; ?>">
+                <div class="ssl-waiting-overlay" id="ssl-waiting-<?php echo esc_attr( $post_id ); ?>" style="<?php echo ( $is_live || $has_prelive_spot || $has_vod ) ? 'display: none;' : 'display: flex;'; ?>">
                     <div class="ssl-waiting-content">
                         <div class="ssl-radar-pulse"></div>
                         <h4 class="ssl-waiting-title"><?php echo esc_html( "$team_home vs $team_away" ); ?></h4>
@@ -389,10 +448,15 @@ class SSL_Shortcode {
 
             <!-- BRANDING DE ATRIBUIÇÃO YETUSTREAM LITE (100% REMOVIDO NO PRO) -->
             <?php if ( ! $is_pro ) : ?>
+                <?php
+                $upgrade_url = current_user_can( 'manage_options' )
+                    ? admin_url( 'edit.php?post_type=sport_event&page=yetustream-upgrade' )
+                    : 'https://yetustream.com';
+                ?>
                 <div class="ssl-lite-branding">
                     <span class="ssl-lite-tag">⚡ <?php esc_html_e( 'Transmissão desportiva via', 'yetustream' ); ?> <strong>YetuStream Lite</strong></span>
                     <span class="ssl-lite-sep">•</span>
-                    <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-upgrade' ) ); ?>" class="ssl-pro-link" target="_blank" rel="noopener">
+                    <a href="<?php echo esc_url( $upgrade_url ); ?>" class="ssl-pro-link" target="_blank" rel="noopener">
                         <?php esc_html_e( 'Obter PRO (White-Label & Temas de TV) ➔', 'yetustream' ); ?>
                     </a>
                 </div>

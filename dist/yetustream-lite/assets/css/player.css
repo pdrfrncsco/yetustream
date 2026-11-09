@@ -31,7 +31,7 @@
     width: 100%;
     height: 100%;
     display: block;
-    object-fit: cover;
+    object-fit: contain;
     background-color: #000;
 }
 
@@ -44,23 +44,26 @@
     left: 16px;
     z-index: 10;
     pointer-events: none;
+    max-width: calc(100% - 32px);
 }
 
 .ssl-scoreboard-inner {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    max-width: 100%;
+    overflow: hidden;
     background: rgba(15, 23, 42, 0.82);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 8px 14px;
+    padding: 7px 14px;
     border-radius: 30px;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
     user-select: none;
 }
 
-/* Crachá AO VIVO */
+/* Crachá AO VIVO / EM BREVE / TERMINADO */
 .ssl-live-indicator {
     display: inline-flex;
     align-items: center;
@@ -70,8 +73,11 @@
     border-radius: 20px;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
+    line-height: 1.2;
     text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
     color: #e2e8f0;
 }
 
@@ -85,6 +91,7 @@
     height: 7px;
     border-radius: 50%;
     background-color: currentColor;
+    flex-shrink: 0;
 }
 
 .ssl-live-indicator.is-live .ssl-live-dot {
@@ -109,8 +116,11 @@
     font-family: ui-monospace, SFMono-Regular, monospace;
     font-size: 13px;
     font-weight: 800;
+    line-height: 1.2;
     color: var(--ssl-accent, #38bdf8);
     letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .ssl-clock-stop {
@@ -121,6 +131,17 @@
     padding: 1px 4px;
     border-radius: 4px;
     line-height: 1.2;
+}
+
+/* Ocultar cronómetro e metadados da partida em repouso antes do pontapé inicial */
+.ssl-player-wrapper.ssl-status-scheduled .ssl-scoreboard-overlay .ssl-clock-badge {
+    display: none !important;
+}
+
+.ssl-player-wrapper.is-prelive .ssl-scoreboard-overlay .ssl-clock-badge,
+.ssl-player-wrapper.is-prelive .ssl-scoreboard-overlay .ssl-period-badge,
+.ssl-player-wrapper.is-prelive .ssl-scoreboard-overlay .ssl-viewers-badge {
+    display: none !important;
 }
 
 /* Toast Flutuante de Celebração de Golos / Eventos */
@@ -145,6 +166,7 @@
     gap: 14px;
     background: rgba(15, 23, 42, 0.92);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 2px solid #22c55e;
     box-shadow: 0 8px 30px rgba(34, 197, 94, 0.35);
     padding: 10px 24px;
@@ -187,6 +209,7 @@
     gap: 8px;
     font-size: 13px;
     font-weight: 600;
+    min-width: 0;
 }
 
 .ssl-team-name {
@@ -208,6 +231,8 @@
     font-weight: 800;
     color: #38bdf8;
     border: 1px solid rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .ssl-score-num {
@@ -234,6 +259,8 @@
     font-weight: 600;
     color: #cbd5e1;
     text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -314,6 +341,7 @@
 .ssl-paywall-card {
     background: rgba(15, 23, 42, 0.85);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     padding: 32px 28px;
     border-radius: 16px;
@@ -388,46 +416,14 @@
     background: #475569;
 }
 
-/* Responsividade Mobile */
-@media (max-width: 640px) {
-    .ssl-scoreboard-overlay {
-        top: 8px;
-        left: 8px;
-        right: 8px;
-    }
-    .ssl-scoreboard-inner {
-        padding: 6px 10px;
-        gap: 6px;
-        width: calc(100% - 16px);
-        justify-content: space-between;
-    }
-    .ssl-team-name {
-        max-width: 75px;
-        font-size: 11px;
-    }
-    .ssl-score-box {
-        font-size: 12px;
-        padding: 2px 6px;
-    }
-    .ssl-live-indicator, .ssl-period-badge {
-        font-size: 9px;
-        padding: 2px 6px;
-    }
-    .ssl-paywall-card {
-        padding: 20px 16px;
-    }
-    .ssl-paywall-title {
-        font-size: 18px;
-    }
-}
-
 /* ==========================================================================
-   Emblemas das Equipas & Controles Flutuantes (Unmute, PiP, Viewers)
+   Emblemas das Equipas & Espectadores
    ========================================================================== */
 .ssl-team-entry {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
 }
 
 .ssl-team-crest {
@@ -437,67 +433,9 @@
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.1);
     vertical-align: middle;
-}
-
-/* Botão Flutuante de Desmutar Áudio (Unmute) */
-.ssl-unmute-btn {
-    position: absolute;
-    bottom: 24px;
-    left: 24px;
-    z-index: 15;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(15, 23, 42, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 30px;
-    padding: 10px 18px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.35);
-    transition: all 0.25s ease;
-    animation: ssl-unmute-pulse 2s infinite ease-in-out;
-}
-
-.ssl-unmute-btn:hover {
-    background: #0284c7;
-    border-color: #38bdf8;
-    transform: scale(1.05);
-}
-
-@keyframes ssl-unmute-pulse {
-    0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 rgba(56, 189, 248, 0.4); }
-    50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.8); }
-}
-
-/* Botão Flutuante Picture-in-Picture */
-.ssl-pip-btn {
-    position: absolute;
-    bottom: 24px;
-    right: 24px;
-    z-index: 15;
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(8px);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.ssl-pip-btn:hover {
-    background: rgba(15, 23, 42, 0.95);
-    transform: scale(1.08);
+    line-height: 1;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
 /* Crachá de Espectadores ao Vivo */
@@ -512,6 +450,8 @@
     font-size: 11px;
     font-weight: 700;
     color: #34d399;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .ssl-viewers-dot {
@@ -520,6 +460,7 @@
     border-radius: 50%;
     background: #10b981;
     animation: ssl-pulse-animation 1.5s infinite;
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -889,7 +830,7 @@
 
 
 /* ==========================================================================
-   YetuStream v1.4.0 — Customizador do Scoreboard, Mobile UX & Recursos Avançados
+   YetuStream v1.4.0 — Customizador do Scoreboard, HUD Coordenado & Mobile UX
    ========================================================================== */
 
 /* 1. Transição Suave e Estados de Visibilidade do Scoreboard */
@@ -931,7 +872,7 @@
 }
 
 .ssl-scoreboard-overlay.ssl-pos-bottom-left {
-    bottom: 56px;
+    bottom: 104px;
     left: 16px;
     top: auto;
     right: auto;
@@ -939,7 +880,7 @@
 }
 
 .ssl-scoreboard-overlay.ssl-pos-bottom-right {
-    bottom: 56px;
+    bottom: 104px;
     right: 16px;
     left: auto;
     top: auto;
@@ -1063,6 +1004,7 @@
     right: 0 !important;
     bottom: auto !important;
     width: 100% !important;
+    max-width: 100% !important;
     transform: none !important;
 }
 .ssl-scoreboard-overlay.ssl-theme-ticker_bar .ssl-scoreboard-inner {
@@ -1077,42 +1019,63 @@
     padding: 8px 16px;
 }
 
-/* 5. Marca d'Água da Emissora (Watermark Bug) */
+.ssl-video-container:has(.ssl-scoreboard-overlay.ssl-theme-ticker_bar:not(.is-hidden-default):not(.is-hidden-by-viewer)) .ssl-top-right-hud,
+.ssl-video-container:has(.ssl-scoreboard-overlay.ssl-theme-ticker_bar:not(.is-hidden-default):not(.is-hidden-by-viewer)) .ssl-watermark-overlay.ssl-wtm-pos-top-left {
+    top: 56px;
+}
+
+/* 5. HUD Superior Direito (Spot Pré-Live + Marca d'Água Top-Right empilhados sem colisão) */
+.ssl-top-right-hud {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+    max-width: calc(100% - 32px);
+}
+
 .ssl-watermark-overlay {
     position: absolute;
     z-index: 9;
-    pointer-events: auto;
+    pointer-events: none;
     max-width: 140px;
     transition: opacity 0.3s ease;
 }
-.ssl-watermark-overlay.ssl-wtm-pos-top-right {
-    top: 18px;
-    right: 18px;
+.ssl-watermark-overlay a {
+    pointer-events: auto;
+    display: block;
+}
+.ssl-top-right-hud .ssl-watermark-overlay {
+    position: static;
 }
 .ssl-watermark-overlay.ssl-wtm-pos-top-left {
     top: 18px;
     left: 18px;
 }
 .ssl-watermark-overlay.ssl-wtm-pos-bottom-right {
-    bottom: 54px;
-    right: 18px;
+    bottom: 104px;
+    right: 16px;
 }
 .ssl-watermark-overlay img {
-    max-height: 44px;
-    max-width: 130px;
+    max-height: 40px;
+    max-width: 128px;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
 }
 
-/* 6. Banner de Patrocinador Rentabilizável */
+/* 6. Banner de Patrocinador Rentabilizável (Acima dos controles nativos e centrado entre HUD esquerdo/direito) */
 .ssl-sponsor-banner {
     position: absolute;
-    bottom: 14px;
+    bottom: 56px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 15;
-    max-width: 90%;
+    z-index: 14;
+    max-width: calc(100% - 340px);
     background: rgba(15, 23, 42, 0.92);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1134,7 +1097,7 @@
     justify-content: center;
 }
 .ssl-sponsor-inner img {
-    max-height: 55px;
+    max-height: 48px;
     max-width: 100%;
     display: block;
     border-radius: 4px;
@@ -1161,51 +1124,122 @@
 
 /* 7. Crachá de Spot de Vídeo Pré-Live */
 .ssl-prelive-badge {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    z-index: 12;
+    position: static;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(22, 101, 52, 0.88);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 11.5px;
+    gap: 7px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
     font-weight: 800;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.4px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #f0fdf4;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 .ssl-prelive-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: #4ade80;
     animation: ssl-pulse-animation 1.5s infinite;
+    flex-shrink: 0;
 }
 
-/* 8. Botão "Ir para Direto" (Live Edge DVR Sync) */
-.ssl-live-edge-btn {
+/* 8. Barra Inferior de Controles do Player (Acima da barra nativa de <video controls>) */
+.ssl-player-bottom-hud {
     position: absolute;
-    bottom: 54px;
+    bottom: 56px;
     left: 16px;
-    z-index: 13;
+    right: 16px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.ssl-hud-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    pointer-events: auto;
+}
+
+/* Botão Flutuante de Desmutar Áudio (Unmute) */
+.ssl-unmute-btn {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(15, 23, 42, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ssl-unmute-btn:hover,
+.ssl-unmute-btn:focus-visible {
+    background: #0284c7;
+    border-color: #38bdf8;
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.ssl-unmute-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #38bdf8;
+    flex-shrink: 0;
+}
+
+.ssl-unmute-btn:hover .ssl-unmute-icon,
+.ssl-unmute-btn:focus-visible .ssl-unmute-icon {
+    color: #ffffff;
+}
+
+/* Botão "Ir para Direto" (Live Edge DVR Sync) */
+.ssl-live-edge-btn {
+    position: static;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #dc2626;
+    background: rgba(220, 38, 38, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: #fff;
-    padding: 5px 12px;
-    border-radius: 4px;
+    padding: 7px 12px;
+    border-radius: 999px;
     font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    border: none;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.38);
     animation: ssl-pulse-animation 1.5s infinite ease-in-out;
 }
 .ssl-live-edge-dot {
@@ -1213,22 +1247,23 @@
     height: 6px;
     border-radius: 50%;
     background: #fff;
+    flex-shrink: 0;
 }
 
-/* 9. Barra de Controles Flutuantes e Botões */
+/* 9. Barra de Controles Utilitários (Scoreboard Toggle, Modo Cinema, PiP) */
 .ssl-floating-controls {
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-    z-index: 14;
+    position: static;
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
     pointer-events: auto;
 }
 
 .ssl-scoreboard-toggle-btn,
-.ssl-theatre-btn {
+.ssl-theatre-btn,
+.ssl-pip-btn {
+    position: static;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1236,25 +1271,51 @@
     height: 38px;
     border-radius: 50%;
     background: rgba(15, 23, 42, 0.82);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #ffffff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
     font-size: 16px;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
-    transition: transform 0.2s ease, background 0.2s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     padding: 0;
+    flex-shrink: 0;
 }
+
 .ssl-scoreboard-toggle-btn:hover,
-.ssl-theatre-btn:hover {
-    transform: scale(1.08);
+.ssl-scoreboard-toggle-btn:focus-visible,
+.ssl-theatre-btn:hover,
+.ssl-theatre-btn:focus-visible,
+.ssl-pip-btn:hover,
+.ssl-pip-btn:focus-visible {
+    transform: translateY(-1px);
     background: rgba(2, 132, 199, 0.9);
+    border-color: #38bdf8;
+    color: #ffffff;
+    outline: none;
 }
 
 .ssl-scoreboard-toggle-btn.is-active {
-    background: rgba(2, 132, 199, 0.85);
+    background: rgba(2, 132, 199, 0.88);
     border-color: #38bdf8;
+}
+
+.ssl-theatre-btn .ssl-icon-cinema {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.ssl-theatre-btn .ssl-icon-close {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.ssl-player-wrapper.is-theatre-mode .ssl-theatre-btn .ssl-icon-cinema {
+    display: none;
+}
+.ssl-player-wrapper.is-theatre-mode .ssl-theatre-btn .ssl-icon-close {
+    display: inline-flex;
 }
 
 /* 10. Modo Cinema / Web-Fullscreen (Anti-Stripping de Overlays em iOS e Android) */
@@ -1262,9 +1323,9 @@
     position: fixed !important;
     inset: 0 !important;
     width: 100vw !important;
-    height: 100vh !important;
+    height: 100dvh !important;
     max-width: 100vw !important;
-    max-height: 100vh !important;
+    max-height: 100dvh !important;
     margin: 0 !important;
     padding: 0 !important;
     z-index: 9999999 !important;
@@ -1277,62 +1338,228 @@
     aspect-ratio: unset !important;
     border-radius: 0 !important;
 }
+.ssl-player-wrapper.is-theatre-mode .ssl-video-element {
+    object-fit: contain;
+}
 body.ssl-theatre-locked {
     overflow: hidden !important;
 }
 
-/* 11. Adaptação Mobile de Alta Precisão (< 640px) */
+/* 11. Adaptação Mobile de Alta Precisão (<= 640px) */
 @media (max-width: 640px) {
-    .ssl-scoreboard-overlay {
-        top: 10px;
-        left: 10px;
+    .ssl-scoreboard-overlay.ssl-pos-top-left {
+        top: 8px;
+        left: 8px;
         right: auto;
+        max-width: calc(100% - 16px);
     }
     .ssl-scoreboard-overlay.ssl-pos-top-right {
-        right: 10px;
+        top: 8px;
+        right: 8px;
         left: auto;
+        max-width: calc(100% - 16px);
     }
-    .ssl-scoreboard-inner {
-        padding: 5px 8px;
+    .ssl-scoreboard-overlay.ssl-pos-top-center {
+        top: 8px;
+        left: 50%;
+        right: auto;
+        max-width: calc(100% - 16px);
+    }
+    .ssl-scoreboard-overlay.ssl-pos-bottom-left {
+        bottom: 100px;
+        left: 8px;
+        top: auto;
+        max-width: calc(100% - 16px);
+    }
+    .ssl-scoreboard-overlay.ssl-pos-bottom-right {
+        bottom: 100px;
+        right: 8px;
+        left: auto;
+        top: auto;
+        max-width: calc(100% - 16px);
+    }
+    .ssl-scoreboard-overlay[class*="ssl-theme-"] .ssl-scoreboard-inner,
+    .ssl-scoreboard-overlay[class*="ssl-size-"] .ssl-scoreboard-inner {
+        padding: 4px 8px;
         gap: 6px;
         font-size: 11px;
+        border-radius: 20px;
     }
-    .ssl-team-name {
-        max-width: 70px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    .ssl-scoreboard-overlay.ssl-theme-tv_broadcast .ssl-scoreboard-inner {
+        border-radius: 4px;
     }
-    .ssl-team-crest {
-        width: 18px;
-        height: 18px;
+    .ssl-scoreboard-overlay.ssl-theme-ticker_bar .ssl-scoreboard-inner {
+        border-radius: 0;
+        padding: 5px 10px;
     }
-    .ssl-score-num {
-        font-size: 13px;
-        min-width: 16px;
+    .ssl-scoreboard-overlay .ssl-live-indicator {
+        font-size: 9px;
+        padding: 2px 6px;
+        gap: 4px;
     }
-    .ssl-clock-badge {
-        font-size: 11px;
+    .ssl-scoreboard-overlay[class*="ssl-size-"] .ssl-clock-badge {
+        font-size: 10px;
         padding: 2px 5px;
     }
-    .ssl-floating-controls {
-        bottom: 10px;
+    .ssl-scoreboard-overlay .ssl-team-entry {
+        gap: 4px;
+    }
+    .ssl-scoreboard-overlay[class*="ssl-size-"] .ssl-team-crest {
+        width: 17px;
+        height: 17px;
+    }
+    .ssl-scoreboard-overlay .ssl-team-name {
+        max-width: 84px;
+        font-size: 10.5px;
+    }
+    .ssl-scoreboard-overlay .ssl-score-box {
+        font-size: 12px;
+        padding: 2px 6px;
+        gap: 3px;
+    }
+    .ssl-scoreboard-overlay[class*="ssl-size-"] .ssl-score-num {
+        font-size: 12px;
+        min-width: auto;
+    }
+
+    /* Ocultar elementos secundários / redundantes em telas pequenas (mantém o placar standalone intacto) */
+    .ssl-scoreboard-overlay .ssl-period-badge,
+    .ssl-scoreboard-overlay .ssl-viewers-badge,
+    .ssl-prelive-badge,
+    .ssl-pip-btn {
+        display: none !important;
+    }
+    .ssl-player-wrapper.is-prelive .ssl-watermark-overlay,
+    .ssl-player-wrapper:not(.is-theatre-mode) .ssl-sponsor-banner {
+        display: none !important;
+    }
+
+    /* Marca d'água discreta durante a partida ao vivo */
+    .ssl-top-right-hud {
+        top: 8px;
+        right: 8px;
+        gap: 6px;
+    }
+    .ssl-watermark-overlay.ssl-wtm-pos-top-left {
+        top: 8px;
+        left: 8px;
+    }
+    .ssl-watermark-overlay.ssl-wtm-pos-bottom-right {
+        bottom: 100px;
+        right: 8px;
+    }
+    .ssl-watermark-overlay img {
+        max-height: 20px;
+        max-width: 64px;
+    }
+
+    /* Barra inferior compacta acima dos controles nativos mobile */
+    .ssl-player-bottom-hud {
+        bottom: 60px;
+        left: 10px;
         right: 10px;
+        gap: 8px;
+    }
+    .ssl-unmute-btn {
+        padding: 6px 11px;
+        font-size: 11.5px;
+        gap: 5px;
+        min-height: 32px;
+    }
+    .ssl-unmute-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+    .ssl-live-edge-btn {
+        padding: 5px 9px;
+        font-size: 10px;
+        min-height: 30px;
+    }
+    .ssl-floating-controls {
         gap: 6px;
     }
     .ssl-scoreboard-toggle-btn,
-    .ssl-theatre-btn,
-    .ssl-pip-btn {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
+    .ssl-theatre-btn {
+        width: 34px;
+        height: 34px;
     }
-    .ssl-watermark-overlay img {
-        max-height: 32px;
-        max-width: 90px;
+    .ssl-scoreboard-toggle-btn svg,
+    .ssl-theatre-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* Banner de patrocinador acima dos controles mobile */
+    .ssl-sponsor-banner {
+        bottom: 102px;
+        max-width: calc(100% - 20px);
+        padding: 3px;
+    }
+    .ssl-sponsor-inner img {
+        max-height: 34px;
+    }
+
+    /* Toast de Golo compacto abaixo do placar */
+    .ssl-goal-toast {
+        top: 46px;
+        max-width: calc(100% - 20px);
+    }
+    .ssl-goal-toast-inner {
+        padding: 6px 14px;
+        gap: 10px;
+    }
+    .ssl-goal-toast-icon {
+        font-size: 20px;
+    }
+    .ssl-goal-toast-tag {
+        font-size: 13px;
+    }
+    .ssl-goal-toast-desc {
+        font-size: 11px;
+    }
+
+    .ssl-paywall-card {
+        padding: 20px 16px;
+    }
+    .ssl-paywall-title {
+        font-size: 18px;
     }
 }
 
+@media (max-width: 480px) {
+    .ssl-video-container:has(.ssl-scoreboard-overlay:not(.is-hidden-default):not(.is-hidden-by-viewer)) .ssl-watermark-overlay {
+        display: none;
+    }
+    .ssl-scoreboard-overlay .ssl-team-name {
+        max-width: 54px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 350px) {
+    .ssl-scoreboard-overlay .ssl-team-entry:has(.ssl-team-crest) .ssl-team-name {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ssl-live-indicator.is-live .ssl-live-dot,
+    .ssl-viewers-dot,
+    .ssl-prelive-dot,
+    .ssl-radar-pulse,
+    .ssl-goal-toast-icon,
+    .ssl-live-edge-btn {
+        animation: none !important;
+    }
+    .ssl-scoreboard-overlay,
+    .ssl-sponsor-banner,
+    .ssl-unmute-btn,
+    .ssl-scoreboard-toggle-btn,
+    .ssl-theatre-btn,
+    .ssl-pip-btn {
+        transition: none !important;
+    }
+}
 
 /* ==========================================================================
    YetuStream Lite Attribution (White-label no PRO)

@@ -1,40 +1,55 @@
 /**
  * KyandaStream Live — Player & Scoreboard Controller
- * (Low-Latency HLS, Native Fallback, Live Match Clock & Celebratory Event Toasts)
+ * (Low-Latency HLS, Native Fallback, Live Match Clock, Pre-Live Spot & HUD UX)
  */
 (function() {
     'use strict';
+
+    /**
+     * Acrescenta/substitui um query param de forma segura sem duplicações
+     */
+    function setQueryParam(rawUrl, key, value) {
+        try {
+            const parsed = new URL(rawUrl, window.location.href);
+            parsed.searchParams.set(key, String(value));
+            return parsed.toString();
+        } catch (e) {
+            const cleanBase = rawUrl.replace(new RegExp('([?&])' + key + '=[^&]*(&|$)', 'g'), function(m, sep, tail) {
+                return tail === '&' ? sep : '';
+            }).replace(/[?&]$/, '');
+            return cleanBase + (cleanBase.indexOf('?') !== -1 ? '&' : '?') + encodeURIComponent(key) + '=' + encodeURIComponent(String(value));
+        }
+    }
 
     /**
      * Inicializa cada player KyandaStream na página
      */
     function initKyandaPlayer(wrapper) {
         const eventId = wrapper.getAttribute('data-event-id');
-        let streamUrl = wrapper.getAttribute('data-stream-url');
-        const scoreUrl = wrapper.getAttribute('data-score-url');
-        let currentStatus = wrapper.getAttribute('data-event-status');
+        let streamUrl = wrapper.getAttribute('data-stream-url') || '';
+        const vodUrl = wrapper.getAttribute('data-vod-url') || '';
+        const scoreUrl = wrapper.getAttribute('data-score-url') || '';
+        let currentStatus = wrapper.getAttribute('data-event-status') || 'scheduled';
 
-        // Sanitização defensiva da URL de reprodução
-        if (streamUrl) {
-            // Previne bloqueio de Mixed Content em conexões HTTPS
+        const isVodStream = (currentStatus === 'ended' && !!vodUrl);
+
+        // Sanitização defensiva da URL de reprodução (streams MediaMTX ao vivo)
+        if (streamUrl && !isVodStream) {
             if (window.location.protocol === 'https:' && streamUrl.startsWith('http://')) {
                 streamUrl = streamUrl.replace('http://', 'https://');
             }
-            // Substitui porta interna 8888 pelo prefixo do proxy reverso Nginx /hls
             if (streamUrl.includes(':8888')) {
                 streamUrl = streamUrl.replace(':8888', '/hls');
             }
-            // Garante o prefixo /hls se o utilizador não o incluiu nas configurações da administração
-            if (!streamUrl.includes('/hls/') && !streamUrl.includes('.mp4')) {
+            if (!streamUrl.includes('/hls/') && !/\.(mp4|webm|ogg)(\?|#|$)/i.test(streamUrl)) {
                 try {
-                    const parsedUrl = new URL(streamUrl);
+                    const parsedUrl = new URL(streamUrl, window.location.href);
                     if (!parsedUrl.pathname.startsWith('/hls/')) {
                         parsedUrl.pathname = '/hls' + parsedUrl.pathname;
                         streamUrl = parsedUrl.toString();
                     }
-                } catch(e) {}
+                } catch (e) {}
             }
-            // Garante parâmetro cookieCheck=1 para evitar 302 redirect do MediaMTX v1.18+
             if (!streamUrl.includes('cookieCheck=')) {
                 streamUrl += (streamUrl.includes('?') ? '&' : '?') + 'cookieCheck=1';
             }
@@ -61,7 +76,7 @@
         const goalDesc = document.getElementById('ssl-goal-toast-desc-' + eventId);
         const goalIcon = document.getElementById('ssl-goal-toast-icon-' + eventId);
 
-        // Novos Elementos v1.4.0 (Customizador, Pré-Live Spot, Theatre Mode, Patrocinador)
+        // Elementos HUD (Customizador, Pré-Live Spot, Modo Cinema, Patrocinador)
         const scoreboardOverlay = document.getElementById('ssl-scoreboard-' + eventId);
         const toggleBoardBtn    = document.getElementById('ssl-toggle-board-' + eventId);
         const theatreBtn        = document.getElementById('ssl-theatre-' + eventId);
@@ -70,18 +85,22 @@
         const sponsorCloseBtn   = document.getElementById('ssl-sponsor-close-' + eventId);
         const liveEdgeBtn       = document.getElementById('ssl-live-edge-' + eventId);
 
-        const preliveUrl        = wrapper.getAttribute('data-prelive-url');
-        const preliveLoop       = (wrapper.getAttribute('data-prelive-loop') === '1');
-        const sponsorDuration   = parseInt(wrapper.getAttribute('data-sponsor-duration'), 10) || 0;
-        let isPreliveMode       = false;
+        const preliveUrl      = wrapper.getAttribute('data-prelive-url') || '';
+        const preliveLoop     = (wrapper.getAttribute('data-prelive-loop') === '1');
+        const sponsorDuration = parseInt(wrapper.getAttribute('data-sponsor-duration'), 10) || 0;
 
-        if (!video || !streamUrl) {
+        if (!video) {
             return;
         }
 
+        let isPreliveMode = false;
+        let userRequestedAudio = false;
         let hlsInstance = null;
+        let activePlaybackUrl = streamUrl;
         let isRecovering = false;
         let retryTimer = null;
+        let safariListenersAttached = false;
+        let mediaListenersAttached = false;
 
         // Estado do Cronómetro
         let localMin = 0;
@@ -130,34 +149,170 @@
         }
 
         /**
-         * Inicialização do HLS
+         * Sincroniza classes de estado no wrapper e visibilidade do crachá pré-live
          */
-        function setupHls() {
-            // Garante atributos e propriedades essenciais para autoplay em todos os browsers
-            video.muted = true;
-            video.defaultMuted = true;
+        function syncPlayerStateClasses() {
+            wrapper.classList.remove('ssl-status-scheduled', 'ssl-status-live', 'ssl-status-ended');
+            wrapper.classList.add('ssl-status-' + currentStatus);
+            wrapper.classList.toggle('is-prelive', isPreliveMode);
+            if (preliveBadge) {
+                preliveBadge.style.display = isPreliveMode ? 'inline-flex' : 'none';
+            }
+        }
+
+        /**
+         * Verifica se existe media realmente ativa visível ao utilizador
+         */
+        function hasActiveMediaSource() {
+            if (waitingOverlay && waitingOverlay.style.display !== 'none') {
+                return false;
+            }
+            if (currentStatus === 'ended' && !vodUrl) {
+                return false;
+            }
+            if (isPreliveMode && preliveUrl) {
+                return true;
+            }
+            return !!(hlsInstance || video.currentSrc || video.getAttribute('src'));
+        }
+
+        /**
+         * Atualiza estado e rótulo do botão discreto "Ativar som"
+         */
+        function syncUnmuteButton() {
+            if (!unmuteBtn) return;
+
+            const textEl = unmuteBtn.querySelector('.ssl-unmute-text');
+            if (textEl) {
+                textEl.textContent = 'Ativar som';
+            }
+
+            if (hasActiveMediaSource() && (video.muted || video.volume === 0)) {
+                unmuteBtn.style.display = 'inline-flex';
+            } else {
+                unmuteBtn.style.display = 'none';
+            }
+        }
+
+        function showWaitingOverlay(message) {
+            if (waitingOverlay) {
+                waitingOverlay.style.display = 'flex';
+                if (message) {
+                    const msgEl = document.getElementById('ssl-waiting-msg-' + eventId);
+                    if (msgEl) msgEl.textContent = message;
+                }
+            }
+            if (liveEdgeBtn) {
+                liveEdgeBtn.style.display = 'none';
+            }
+            syncUnmuteButton();
+        }
+
+        function hideWaitingOverlay() {
+            if (waitingOverlay) {
+                waitingOverlay.style.display = 'none';
+            }
+            syncUnmuteButton();
+        }
+
+        /**
+         * Tenta reproduzir vídeo preservando preferência prévia de áudio quando permitido pelo navegador
+         */
+        function playVideoSafely() {
+            if (userRequestedAudio) {
+                video.muted = false;
+                video.defaultMuted = false;
+                video.volume = 1.0;
+            } else {
+                video.muted = true;
+                video.defaultMuted = true;
+            }
+
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function(err) {
+                    if (userRequestedAudio && !video.muted) {
+                        video.muted = true;
+                        video.defaultMuted = true;
+                        userRequestedAudio = false;
+                        syncUnmuteButton();
+                        video.play().catch(function() {});
+                        return;
+                    }
+                    console.warn('[YetuStream] Autoplay aguardando interação do utilizador:', err);
+                    syncUnmuteButton();
+                });
+            }
+            syncUnmuteButton();
+        }
+
+        /**
+         * Regista listeners permanentes no <video> apenas uma vez por instância
+         */
+        function attachVideoListenersOnce() {
+            if (mediaListenersAttached) return;
+            mediaListenersAttached = true;
+
+            video.addEventListener('playing', function() {
+                hideWaitingOverlay();
+            });
+
+            video.addEventListener('timeupdate', function() {
+                if (video.currentTime > 0 && waitingOverlay && waitingOverlay.style.display !== 'none') {
+                    hideWaitingOverlay();
+                }
+                if (liveEdgeBtn && hlsInstance && hlsInstance.liveSyncPosition && !isPreliveMode && currentStatus === 'live') {
+                    const lag = hlsInstance.liveSyncPosition - video.currentTime;
+                    liveEdgeBtn.style.display = (lag > 10) ? 'inline-flex' : 'none';
+                }
+            });
+
+            video.addEventListener('volumechange', function() {
+                if (!video.muted && video.volume > 0) {
+                    userRequestedAudio = true;
+                }
+                syncUnmuteButton();
+            });
+        }
+
+        /**
+         * Inicialização do fluxo HLS ao vivo ou replay VoD
+         */
+        function setupHls(targetUrl) {
+            const playbackUrl = targetUrl || streamUrl;
+            if (!playbackUrl) {
+                syncUnmuteButton();
+                return;
+            }
+
+            activePlaybackUrl = playbackUrl;
+            isPreliveMode = false;
+            syncPlayerStateClasses();
+            clearTimeout(retryTimer);
+
+            if (liveEdgeBtn) {
+                liveEdgeBtn.style.display = 'none';
+            }
+
+            video.removeAttribute('loop');
             video.setAttribute('playsinline', '');
             video.setAttribute('webkit-playsinline', '');
 
-            // Sempre que o vídeo estiver ativamente a reproduzir frames, oculta o ecrã de espera
-            video.addEventListener('playing', function() {
-                if (waitingOverlay) {
-                    waitingOverlay.style.display = 'none';
-                }
-            });
-            video.addEventListener('timeupdate', function() {
-                if (video.currentTime > 0 && waitingOverlay && waitingOverlay.style.display !== 'none') {
-                    waitingOverlay.style.display = 'none';
-                }
-            });
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+
+            const isDirectVideoFile = /\.(mp4|webm|ogg)(\?|#|$)/i.test(playbackUrl);
+            if (isDirectVideoFile) {
+                video.src = playbackUrl;
+                playVideoSafely();
+                return;
+            }
 
             let consecutiveNetworkErrors = 0;
 
             if (window.Hls && window.Hls.isSupported()) {
-                if (hlsInstance) {
-                    hlsInstance.destroy();
-                }
-
                 hlsInstance = new window.Hls({
                     lowLatencyMode: false,
                     backBufferLength: 30,
@@ -179,24 +334,18 @@
                     }
                 });
 
-                hlsInstance.loadSource(streamUrl);
+                hlsInstance.loadSource(playbackUrl);
                 hlsInstance.attachMedia(video);
 
                 hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function() {
                     consecutiveNetworkErrors = 0;
-                    if (waitingOverlay) {
-                        waitingOverlay.style.display = 'none';
-                    }
-                    video.play().catch(function(err) {
-                        console.warn('[YetuStream] Autoplay bloqueado pelo navegador, aguardando clique:', err);
-                    });
+                    hideWaitingOverlay();
+                    playVideoSafely();
                 });
 
                 hlsInstance.on(window.Hls.Events.FRAG_BUFFERED, function() {
                     consecutiveNetworkErrors = 0;
-                    if (waitingOverlay) {
-                        waitingOverlay.style.display = 'none';
-                    }
+                    hideWaitingOverlay();
                 });
 
                 hlsInstance.on(window.Hls.Events.ERROR, function(event, data) {
@@ -205,24 +354,19 @@
                             case window.Hls.ErrorTypes.NETWORK_ERROR:
                                 consecutiveNetworkErrors++;
                                 console.warn('[YetuStream] Erro de rede HLS #' + consecutiveNetworkErrors, data);
-                                // Mostra ecrã de espera com mensagem informativa em vez de tela preta
-                                if (waitingOverlay && currentStatus !== 'ended') {
-                                    waitingOverlay.style.display = 'flex';
-                                    const msg = document.getElementById('ssl-waiting-msg-' + eventId);
-                                    if (msg) msg.textContent = 'A aguardar sinal do encoder (OBS)... Reconectando automaticamente.';
+                                if (currentStatus !== 'ended') {
+                                    showWaitingOverlay('A aguardar sinal do encoder (OBS)... Reconectando automaticamente.');
                                 }
                                 if (!isRecovering) {
                                     isRecovering = true;
                                     clearTimeout(retryTimer);
                                     retryTimer = setTimeout(function() {
                                         isRecovering = false;
-                                        if (hlsInstance) {
-                                            // Se o erro foi no manifesto ou 404, startLoad() não funciona: é OBRIGATÓRIO chamar loadSource()
+                                        if (hlsInstance && !isPreliveMode) {
                                             if (data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
                                                 data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT ||
                                                 data.details === window.Hls.ErrorDetails.MANIFEST_PARSING_ERROR) {
-                                                console.log('[YetuStream] A recarregar fonte HLS após erro no manifesto...');
-                                                hlsInstance.loadSource(streamUrl);
+                                                hlsInstance.loadSource(activePlaybackUrl);
                                             } else {
                                                 hlsInstance.startLoad();
                                             }
@@ -236,34 +380,48 @@
                                 break;
                             default:
                                 console.error('[YetuStream] Erro fatal HLS irrecuperável:', data);
-                                if (waitingOverlay && currentStatus !== 'ended') {
-                                    waitingOverlay.style.display = 'flex';
+                                if (currentStatus !== 'ended') {
+                                    showWaitingOverlay();
                                 }
-                                hlsInstance.destroy();
-                                setTimeout(setupHls, 3000);
+                                if (hlsInstance) {
+                                    hlsInstance.destroy();
+                                    hlsInstance = null;
+                                }
+                                clearTimeout(retryTimer);
+                                retryTimer = setTimeout(function() {
+                                    if (!isPreliveMode) {
+                                        setupHls(activePlaybackUrl);
+                                    }
+                                }, 3000);
                                 break;
                         }
                     }
                 });
             } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
                 // Fallback nativo Safari / iOS
-                video.src = streamUrl;
-                video.addEventListener('loadedmetadata', function() {
-                    if (waitingOverlay) {
-                        waitingOverlay.style.display = 'none';
-                    }
-                    video.play().catch(function() {});
-                });
-                video.addEventListener('error', function() {
-                    if (waitingOverlay && currentStatus !== 'ended') {
-                        waitingOverlay.style.display = 'flex';
-                    }
-                    clearTimeout(retryTimer);
-                    retryTimer = setTimeout(function() {
-                        video.src = streamUrl + (streamUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
-                        video.load();
-                    }, 5000);
-                });
+                if (!safariListenersAttached) {
+                    safariListenersAttached = true;
+                    video.addEventListener('loadedmetadata', function() {
+                        if (isPreliveMode) return;
+                        hideWaitingOverlay();
+                        playVideoSafely();
+                    });
+                    video.addEventListener('error', function() {
+                        if (isPreliveMode) return;
+                        if (currentStatus !== 'ended') {
+                            showWaitingOverlay();
+                        }
+                        clearTimeout(retryTimer);
+                        retryTimer = setTimeout(function() {
+                            if (isPreliveMode || (currentStatus === 'ended' && !vodUrl)) return;
+                            video.src = setQueryParam(activePlaybackUrl, 't', Date.now());
+                            video.load();
+                        }, 5000);
+                    });
+                }
+
+                video.src = playbackUrl;
+                playVideoSafely();
             }
         }
 
@@ -272,52 +430,93 @@
          */
         function startPreliveSpot() {
             if (!preliveUrl || currentStatus === 'live' || currentStatus === 'ended') return;
-            isPreliveMode = true;
-            if (waitingOverlay) waitingOverlay.style.display = 'none';
-            if (preliveBadge) preliveBadge.style.display = 'inline-flex';
-            if (unmuteBtn) {
-                unmuteBtn.style.display = 'inline-flex';
-                const txt = unmuteBtn.querySelector('.ssl-unmute-text');
-                if (txt) txt.textContent = 'Ativar Som do Spot';
+
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
             }
-            video.muted = true;
-            video.defaultMuted = true;
+            clearTimeout(retryTimer);
+
+            isPreliveMode = true;
+            syncPlayerStateClasses();
+            hideWaitingOverlay();
+            if (liveEdgeBtn) liveEdgeBtn.style.display = 'none';
+
             video.setAttribute('playsinline', '');
             video.setAttribute('webkit-playsinline', '');
-            video.src = preliveUrl;
             if (preliveLoop) {
                 video.setAttribute('loop', '');
             } else {
                 video.removeAttribute('loop');
             }
-            video.play().catch(function(err) {
-                console.log('[YetuStream] Autoplay do spot aguardando clique do utilizador:', err);
-            });
+            video.src = preliveUrl;
+            playVideoSafely();
         }
+
+        syncPlayerStateClasses();
+        attachVideoListenersOnce();
 
         if (currentStatus === 'scheduled' && preliveUrl) {
             startPreliveSpot();
+        } else if (currentStatus === 'ended' && vodUrl) {
+            setupHls(vodUrl);
         } else if (currentStatus !== 'ended') {
-            setupHls();
+            setupHls(streamUrl);
+        } else {
+            syncUnmuteButton();
         }
+
+        // Suporte para alternância programática de estados (ex.: Playground de testes)
+        wrapper.addEventListener('ssl:set-mode', function(evt) {
+            const detail = evt.detail || {};
+            if (detail.status) {
+                currentStatus = detail.status;
+                wrapper.setAttribute('data-event-status', currentStatus);
+            }
+            if (badge) {
+                const badgeText = badge.querySelector('.ssl-live-text');
+                badge.classList.toggle('is-live', currentStatus === 'live');
+                if (badgeText) {
+                    badgeText.textContent = currentStatus === 'live' ? 'AO VIVO' : (currentStatus === 'ended' ? 'TERMINADO' : 'EM BREVE');
+                }
+            }
+            if (detail.mode === 'prelive' && preliveUrl) {
+                currentStatus = 'scheduled';
+                wrapper.setAttribute('data-event-status', currentStatus);
+                if (badge) {
+                    badge.classList.remove('is-live');
+                    const badgeText = badge.querySelector('.ssl-live-text');
+                    if (badgeText) badgeText.textContent = 'EM BREVE';
+                }
+                startPreliveSpot();
+            } else if (detail.mode === 'live') {
+                currentStatus = 'live';
+                wrapper.setAttribute('data-event-status', currentStatus);
+                if (badge) {
+                    badge.classList.add('is-live');
+                    const badgeText = badge.querySelector('.ssl-live-text');
+                    if (badgeText) badgeText.textContent = 'AO VIVO';
+                }
+                setupHls(detail.url || streamUrl);
+            }
+        });
 
         // 6. Controlo do Botão Flutuante de Áudio (Unmute)
         if (unmuteBtn) {
             unmuteBtn.addEventListener('click', function(e) {
                 e.preventDefault();
+                userRequestedAudio = true;
                 video.muted = false;
+                video.defaultMuted = false;
                 video.volume = 1.0;
-                unmuteBtn.style.display = 'none';
-            });
-
-            video.addEventListener('volumechange', function() {
-                if (!video.muted && video.volume > 0) {
-                    unmuteBtn.style.display = 'none';
+                if (video.paused) {
+                    video.play().catch(function() {});
                 }
+                syncUnmuteButton();
             });
         }
 
-        // 7. Controlo de Picture-in-Picture (PiP)
+        // 7. Controlo de Picture-in-Picture (PiP — Desktop)
         if (pipBtn) {
             if (!document.pictureInPictureEnabled) {
                 pipBtn.style.display = 'none';
@@ -337,23 +536,33 @@
 
         // 8. Controlo de Ligar / Desligar Placar no Ecrã (Scoreboard Viewer Toggle)
         if (scoreboardOverlay && toggleBoardBtn) {
+            let isInitiallyHidden = scoreboardOverlay.classList.contains('is-hidden-default');
             try {
                 const savedHidden = localStorage.getItem('ssl_board_hidden_' + eventId);
                 if (savedHidden === '1') {
+                    isInitiallyHidden = true;
                     scoreboardOverlay.classList.add('is-hidden-by-viewer');
-                    toggleBoardBtn.classList.remove('is-active');
-                } else {
-                    toggleBoardBtn.classList.add('is-active');
+                } else if (savedHidden === '0') {
+                    isInitiallyHidden = false;
+                    scoreboardOverlay.classList.remove('is-hidden-default');
+                    scoreboardOverlay.classList.remove('is-hidden-by-viewer');
                 }
-            } catch(e) {}
+            } catch (e) {}
+
+            toggleBoardBtn.classList.toggle('is-active', !isInitiallyHidden);
+            toggleBoardBtn.setAttribute('aria-pressed', isInitiallyHidden ? 'false' : 'true');
 
             toggleBoardBtn.addEventListener('click', function(e) {
                 e.preventDefault();
-                const isHidden = scoreboardOverlay.classList.toggle('is-hidden-by-viewer');
-                toggleBoardBtn.classList.toggle('is-active', !isHidden);
+                const currentlyHidden = scoreboardOverlay.classList.contains('is-hidden-default') || scoreboardOverlay.classList.contains('is-hidden-by-viewer');
+                const nextHidden = !currentlyHidden;
+                scoreboardOverlay.classList.remove('is-hidden-default');
+                scoreboardOverlay.classList.toggle('is-hidden-by-viewer', nextHidden);
+                toggleBoardBtn.classList.toggle('is-active', !nextHidden);
+                toggleBoardBtn.setAttribute('aria-pressed', nextHidden ? 'false' : 'true');
                 try {
-                    localStorage.setItem('ssl_board_hidden_' + eventId, isHidden ? '1' : '0');
-                } catch(err) {}
+                    localStorage.setItem('ssl_board_hidden_' + eventId, nextHidden ? '1' : '0');
+                } catch (err) {}
             });
         }
 
@@ -363,10 +572,7 @@
                 e.preventDefault();
                 const isTheatre = wrapper.classList.toggle('is-theatre-mode');
                 document.body.classList.toggle('ssl-theatre-locked', isTheatre);
-                const iconSpan = theatreBtn.querySelector('span');
-                if (iconSpan) {
-                    iconSpan.textContent = isTheatre ? '✕' : '⛶';
-                }
+                theatreBtn.setAttribute('aria-pressed', isTheatre ? 'true' : 'false');
             });
         }
 
@@ -387,17 +593,6 @@
 
         // 11. Botão Live Edge DVR ("Ir para Direto")
         if (liveEdgeBtn) {
-            video.addEventListener('timeupdate', function() {
-                if (hlsInstance && hlsInstance.liveSyncPosition && !isPreliveMode) {
-                    const lag = hlsInstance.liveSyncPosition - video.currentTime;
-                    if (lag > 10) {
-                        liveEdgeBtn.style.display = 'inline-flex';
-                    } else {
-                        liveEdgeBtn.style.display = 'none';
-                    }
-                }
-            });
-
             liveEdgeBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 if (hlsInstance && hlsInstance.liveSyncPosition) {
@@ -497,7 +692,6 @@
                         // 4. Detetar Novo Evento e Disparar Celebração
                         if (data.latest_event && data.latest_event.id) {
                             if (lastSeenEventId === null) {
-                                // Primeira carga: apenas registar sem disparar toast histórico
                                 lastSeenEventId = data.latest_event.id;
                             } else if (data.latest_event.id !== lastSeenEventId) {
                                 lastSeenEventId = data.latest_event.id;
@@ -526,33 +720,53 @@
                                 if (currentStatus === 'live') {
                                     badge.classList.add('is-live');
                                     if (badgeText) badgeText.textContent = 'AO VIVO';
-                                    if (isPreliveMode) {
-                                        isPreliveMode = false;
-                                        if (preliveBadge) preliveBadge.style.display = 'none';
-                                        video.removeAttribute('loop');
-                                        video.pause();
-                                        setupHls();
-                                    } else if (oldStatus === 'scheduled') {
-                                        setupHls();
-                                    }
                                 } else if (currentStatus === 'ended') {
                                     badge.classList.remove('is-live');
                                     if (badgeText) badgeText.textContent = 'TERMINADO';
-                                    stopClockTick();
-                                    if (waitingOverlay) {
-                                        waitingOverlay.style.display = 'flex';
-                                        const msg = document.getElementById('ssl-waiting-msg-' + eventId);
-                                        if (msg) msg.textContent = 'Transmissão finalizada. Obrigado por assistir!';
-                                    }
-                                    if (viewersBadge) viewersBadge.style.display = 'none';
                                 } else {
                                     badge.classList.remove('is-live');
                                     if (badgeText) badgeText.textContent = 'EM BREVE';
                                 }
                             }
+
+                            if (currentStatus === 'live') {
+                                if (isPreliveMode) {
+                                    video.pause();
+                                    setupHls(streamUrl);
+                                } else if (oldStatus === 'scheduled') {
+                                    setupHls(streamUrl);
+                                } else {
+                                    syncPlayerStateClasses();
+                                }
+                            } else if (currentStatus === 'ended') {
+                                stopClockTick();
+                                if (viewersBadge) viewersBadge.style.display = 'none';
+                                isPreliveMode = false;
+                                syncPlayerStateClasses();
+
+                                if (vodUrl) {
+                                    setupHls(vodUrl);
+                                } else {
+                                    if (hlsInstance) {
+                                        hlsInstance.destroy();
+                                        hlsInstance = null;
+                                    }
+                                    video.pause();
+                                    video.removeAttribute('src');
+                                    video.load();
+                                    showWaitingOverlay('Transmissão finalizada. Obrigado por assistir!');
+                                }
+                            } else if (currentStatus === 'scheduled') {
+                                if (preliveUrl) {
+                                    startPreliveSpot();
+                                } else {
+                                    syncPlayerStateClasses();
+                                    showWaitingOverlay('A aguardar o início da transmissão ao vivo...');
+                                }
+                            }
                         }
                     })
-                    .catch(function(err) {
+                    .catch(function() {
                         // Silenciar erros de rede no polling
                     });
             }, 3500);
@@ -618,14 +832,22 @@
         } else if (e.code === 'KeyM') {
             e.preventDefault();
             vid.muted = !vid.muted;
+            if (!vid.muted && vid.volume === 0) {
+                vid.volume = 1.0;
+            }
         } else if (e.code === 'KeyS' || e.code === 'KeyC') {
             e.preventDefault();
-            const sc = document.getElementById('ssl-scoreboard-' + evId);
             const tbtn = document.getElementById('ssl-toggle-board-' + evId);
-            if (sc) {
-                const isH = sc.classList.toggle('is-hidden-by-viewer');
-                if (tbtn) tbtn.classList.toggle('is-active', !isH);
-                try { localStorage.setItem('ssl_board_hidden_' + evId, isH ? '1' : '0'); } catch(err) {}
+            if (tbtn) {
+                tbtn.click();
+            } else {
+                const sc = document.getElementById('ssl-scoreboard-' + evId);
+                if (sc) {
+                    const isHidden = sc.classList.contains('is-hidden-default') || sc.classList.contains('is-hidden-by-viewer');
+                    sc.classList.remove('is-hidden-default');
+                    sc.classList.toggle('is-hidden-by-viewer', !isHidden);
+                    try { localStorage.setItem('ssl_board_hidden_' + evId, !isHidden ? '1' : '0'); } catch (err) {}
+                }
             }
         } else if (e.code === 'KeyT') {
             e.preventDefault();
@@ -633,8 +855,15 @@
             document.body.classList.toggle('ssl-theatre-locked', isT);
             const tbtn = document.getElementById('ssl-theatre-' + evId);
             if (tbtn) {
-                const sp = tbtn.querySelector('span');
-                if (sp) sp.textContent = isT ? '✕' : '⛶';
+                tbtn.setAttribute('aria-pressed', isT ? 'true' : 'false');
+            }
+        } else if (e.code === 'Escape' && activeWrapper.classList.contains('is-theatre-mode')) {
+            e.preventDefault();
+            activeWrapper.classList.remove('is-theatre-mode');
+            document.body.classList.remove('ssl-theatre-locked');
+            const tbtn = document.getElementById('ssl-theatre-' + evId);
+            if (tbtn) {
+                tbtn.setAttribute('aria-pressed', 'false');
             }
         } else if (e.code === 'KeyP') {
             e.preventDefault();

@@ -234,6 +234,11 @@ class SSL_PPV {
             return true;
         }
 
+        // Se for exclusivo a utilizadores autenticados, valida utilizador real associado ao token
+        if ( 'logged_in' === $access_type ) {
+            return ( $user_id > 0 && (bool) get_userdata( $user_id ) );
+        }
+
         // Se for PPV, valida se o utilizador realmente comprou o bilhete
         if ( 'ppv_woocommerce' === $access_type ) {
             if ( ! $user_id ) {

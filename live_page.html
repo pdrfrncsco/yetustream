@@ -6,7 +6,7 @@
     <title>YetuStream — Ambiente de Testes & Demonstração Interativa (PRO vs LITE)</title>
     
     <!-- CSS Nativo do Plugin YetuStream (Carregamento Local para Dev) -->
-    <link rel="stylesheet" id="ssl-player-css" href="./sport-stream-live/wp-plugin/yetustream/assets/css/player.css?v=1794222431" media="all" />
+    <link rel="stylesheet" id="ssl-player-css" href="./sport-stream-live/wp-plugin/yetustream/assets/css/player.css?v=1794252900" media="all" />
     <link rel="stylesheet" id="ssl-style-css" href="./sport-stream-live/wp-plugin/yetustream/assets/css/style.css" media="all" />
 
     <style>
@@ -127,6 +127,9 @@
             line-height: 1.6;
             color: #cbd5e1;
         }
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -152,10 +155,10 @@
             <label for="themeSelect">🎨 Tema do Scoreboard</label>
             <select id="themeSelect">
                 <option value="glassmorphism">Glassmorphism (Padrão)</option>
-                <option value="broadcast" selected>TV Broadcast (Estilo Premier)</option>
+                <option value="tv_broadcast" selected>TV Broadcast (Estilo Premier)</option>
                 <option value="minimal">Minimal Clean</option>
-                <option value="led">Digital LED Scoreboard</option>
-                <option value="ticker">Ticker Bar (Rodapé)</option>
+                <option value="digital_led">Digital LED Scoreboard</option>
+                <option value="ticker_bar">Ticker Bar (Superior)</option>
             </select>
         </div>
 
@@ -191,49 +194,55 @@
             <label>⏱️ Controles do Scoreboard</label>
             <div style="display: flex; gap: 6px;">
                 <button type="button" id="btnToggleScoreboard" class="btn-action">📊 On/Off Placar (S)</button>
-                <button type="button" id="btnResetScore" class="dev-control-group button">🔄 Reset</button>
+                <button type="button" id="btnResetScore">🔄 Reset</button>
             </div>
         </div>
 
         <div class="dev-control-group">
             <label>📺 Recursos Especiais</label>
             <div style="display: flex; gap: 6px;">
-                <button type="button" id="btnTriggerTheatre" class="btn-action">⛶ Modo Cinema (T)</button>
+                <button type="button" id="btnTriggerTheatre" class="btn-action">🎬 Modo Cinema (T)</button>
                 <button type="button" id="btnTogglePrelive" class="btn-action">🎬 Testar Spot Pré-Live</button>
             </div>
         </div>
     </div>
 
     <div class="dev-instructions">
-        💡 <strong>Dica de Desenvolvimento:</strong> Esta página consome diretamente os ficheiros locais <code>assets/css/player.css</code> e <code>assets/js/player.js</code> com cache-busting dinâmico. Altere qualquer estilo CSS e atualize para ver as mudanças instantaneamente. Use os seletores acima para alternar dinamicamente entre os temas de TV e testar a exibição da marca d'água, banner de patrocinador e o branding de atribuição YetuStream Lite.
+        💡 <strong>Dica de Desenvolvimento:</strong> Esta página consome diretamente os ficheiros locais <code>assets/css/player.css</code> e <code>assets/js/player.js</code>. Redimensione para &le; 640px (DevTools Mobile) e teste o modo <strong>Spot Pré-Live</strong>, <strong>Watermark</strong>, <strong>Ativar som</strong> e os controlos sem sobreposições.
     </div>
 
     <!-- PLAYER YETUSTREAM COMPLETO (Renderização v1.4.0) -->
     <div class="ssl-event-player-area">
-        <div class="ssl-player-wrapper" id="ssl-player-box-423"
+        <div class="ssl-player-wrapper ssl-status-live" id="ssl-player-box-423"
              data-event-id="423"
              data-stream-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
              data-score-url=""
              data-event-status="live"
              data-scoreboard-enabled="1"
-             data-scoreboard-theme="broadcast"
+             data-scoreboard-theme="tv_broadcast"
              data-scoreboard-pos="top-left"
              data-scoreboard-size="normal"
              data-allow-toggle="1"
              data-prelive-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
              data-prelive-loop="1"
-             data-prelive-muted="1"
-             data-sponsor-duration="15">
+             data-sponsor-duration="0">
 
-            <div class="ssl-video-container">
+            <div class="ssl-video-container" id="ssl-video-container-423">
                 
-                <!-- MARCA D'ÁGUA / LOGÓTIPO DO TRANSMISSOR (PRO) -->
-                <div class="ssl-watermark-overlay ssl-watermark-top-right" id="ssl-watermark-423">
-                    <span style="font-weight: 900; font-size: 18px; color: #38bdf8; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); background: rgba(0,0,0,0.5); padding: 4px 10px; border-radius: 4px;">TV BELAS LIVE</span>
+                <!-- HUD SUPERIOR DIREITO (Spot Pré-Live + Marca d'Água empilhados) -->
+                <div class="ssl-top-right-hud" id="ssl-top-right-hud-423">
+                    <div class="ssl-prelive-badge" id="ssl-prelive-badge-423" style="display: none;">
+                        <span class="ssl-prelive-dot" aria-hidden="true"></span>
+                        <span class="ssl-prelive-text">Spot • Em Breve</span>
+                    </div>
+
+                    <div class="ssl-watermark-overlay ssl-wtm-pos-top-right" id="ssl-watermark-423">
+                        <span style="font-weight: 900; font-size: 13px; color: #38bdf8; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); background: rgba(9,13,22,0.72); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.3); white-space: nowrap; display: inline-block;">TV BELAS LIVE</span>
+                    </div>
                 </div>
 
                 <!-- SCOREBOARD OVERLAY FLUTUANTE CUSTOMIZÁVEL -->
-                <div class="ssl-scoreboard-overlay ssl-theme-broadcast ssl-pos-top-left ssl-size-normal" id="ssl-scoreboard-423">
+                <div class="ssl-scoreboard-overlay ssl-theme-tv_broadcast ssl-pos-top-left ssl-size-normal" id="ssl-scoreboard-423">
                     <div class="ssl-scoreboard-inner">
                         
                         <!-- Crachá AO VIVO -->
@@ -251,8 +260,8 @@
                         <!-- Placar com Emblemas e Nomes -->
                         <div class="ssl-match-board">
                             <div class="ssl-team-entry ssl-team-home-entry">
-                                <span style="font-size: 20px;">🔴</span>
-                                <span class="ssl-team-name ssl-team-home" style="margin-left: 6px;">Luanda</span>
+                                <span style="font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;" class="ssl-team-crest">🔴</span>
+                                <span class="ssl-team-name ssl-team-home">Luanda</span>
                             </div>
 
                             <span class="ssl-score-box">
@@ -262,38 +271,33 @@
                             </span>
 
                             <div class="ssl-team-entry ssl-team-away-entry">
-                                <span class="ssl-team-name ssl-team-away" style="margin-right: 6px;">Benguela</span>
-                                <span style="font-size: 20px;">🔵</span>
+                                <span class="ssl-team-name ssl-team-away">Benguela</span>
+                                <span style="font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;" class="ssl-team-crest">🔵</span>
                             </div>
-                        </div>
-
-                        <!-- Badge de Espectadores ao Vivo -->
-                        <div class="ssl-viewers-badge" id="ssl-viewers-423">
-                            <span class="ssl-viewers-icon">👁️</span>
-                            <span class="ssl-viewers-count" id="ssl-viewers-count-423">1.480</span>
                         </div>
 
                         <!-- Badge do Período -->
                         <div class="ssl-period-badge" id="ssl-period-423">
                             2ª Parte
                         </div>
+
+                        <!-- Badge de Espectadores ao Vivo -->
+                        <div class="ssl-viewers-badge" id="ssl-viewers-423">
+                            <span class="ssl-viewers-dot"></span>
+                            <span class="ssl-viewers-icon">👁️</span>
+                            <span class="ssl-viewers-count" id="ssl-viewers-count-423">1.480</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- BANNER DE PATROCINADOR NO RODAPÉ DO VÍDEO -->
-                <div class="ssl-sponsor-banner-overlay" id="ssl-sponsor-423">
-                    <div class="ssl-sponsor-banner-inner" style="background: rgba(15, 23, 42, 0.9); padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px;">
-                        <span style="font-size: 11px; font-weight: 800; color: #f59e0b; text-transform: uppercase;">Patrocínio Oficial:</span>
-                        <strong style="color: #fff; font-size: 13px;">BOLA YETU • A Maior Emoção do Desporto Angolano</strong>
+                <div class="ssl-sponsor-banner" id="ssl-sponsor-423">
+                    <div class="ssl-sponsor-inner" style="background: rgba(15, 23, 42, 0.9); padding: 6px 14px; border-radius: 6px; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 10px; font-weight: 800; color: #f59e0b; text-transform: uppercase; white-space: nowrap;">Patrocínio:</span>
+                        <strong style="color: #fff; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">BOLA YETU • Desporto Angolano</strong>
                         <button type="button" class="ssl-sponsor-close-btn" id="ssl-sponsor-close-423" aria-label="Fechar Banner">✕</button>
                     </div>
                 </div>
-
-                <!-- BOTÃO "IR PARA DIRETO" (LIVE EDGE DVR SYNC) -->
-                <button type="button" class="ssl-live-edge-btn" id="ssl-live-edge-423" style="display: none;" title="Voltar à transmissão em tempo real">
-                    <span class="ssl-live-edge-dot"></span>
-                    <span>IR PARA DIRETO</span>
-                </button>
 
                 <!-- Toast de Celebração de Golos em Tempo Real -->
                 <div class="ssl-goal-toast" id="ssl-goal-toast-423" style="display: none;">
@@ -306,24 +310,59 @@
                     </div>
                 </div>
 
-                <!-- CONTROLES FLUTUANTES DA TRANSMISSÃO -->
-                <div class="ssl-floating-controls" id="ssl-controls-423">
-                    <button type="button" class="ssl-unmute-btn" id="ssl-unmute-423" aria-label="Ativar Som">
-                        <span class="ssl-unmute-icon">🔊</span>
-                        <span class="ssl-unmute-text">Ativar Som</span>
-                    </button>
+                <!-- BARRA INFERIOR DE CONTROLES DO PLAYER -->
+                <div class="ssl-player-bottom-hud" id="ssl-bottom-hud-423">
+                    <div class="ssl-hud-left">
+                        <button type="button" class="ssl-unmute-btn" id="ssl-unmute-423" style="display: none;" aria-label="Ativar som">
+                            <span class="ssl-unmute-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                                </svg>
+                            </span>
+                            <span class="ssl-unmute-text">Ativar som</span>
+                        </button>
 
-                    <button type="button" class="ssl-scoreboard-toggle-btn" id="ssl-toggle-board-423" title="Ligar / Desligar Placar na Tela (Atalho: S)" aria-label="Alternar Placar">
-                        <span>📊</span>
-                    </button>
+                        <button type="button" class="ssl-live-edge-btn" id="ssl-live-edge-423" style="display: none;" title="Voltar à transmissão em tempo real">
+                            <span class="ssl-live-edge-dot" aria-hidden="true"></span>
+                            <span>IR PARA DIRETO</span>
+                        </button>
+                    </div>
 
-                    <button type="button" class="ssl-theatre-btn" id="ssl-theatre-423" title="Modo Cinema / Ecrã Total com Placar (Atalho: T)" aria-label="Modo Cinema">
-                        <span>⛶</span>
-                    </button>
+                    <div class="ssl-floating-controls" id="ssl-controls-423">
+                        <button type="button" class="ssl-scoreboard-toggle-btn" id="ssl-toggle-board-423" title="Ligar / Desligar Placar na Tela (Atalho: S)" aria-label="Alternar Placar" aria-pressed="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <path d="M7 10h2v4H7z"></path>
+                                <path d="M15 10h2v4h-2z"></path>
+                            </svg>
+                        </button>
 
-                    <button type="button" class="ssl-pip-btn" id="ssl-pip-423" title="Mini-Player Picture-in-Picture (Atalho: P)" aria-label="Picture-in-Picture">
-                        <span>⧉</span>
-                    </button>
+                        <button type="button" class="ssl-theatre-btn" id="ssl-theatre-423" title="Modo Cinema / Ecrã Total com Placar (Atalho: T)" aria-label="Modo Cinema" aria-pressed="false">
+                            <span class="ssl-icon-cinema" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                    <path d="M7 9l-2 3 2 3"></path>
+                                    <path d="M17 9l2 3-2 3"></path>
+                                </svg>
+                            </span>
+                            <span class="ssl-icon-close" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </span>
+                        </button>
+
+                        <button type="button" class="ssl-pip-btn" id="ssl-pip-423" title="Mini-Player Picture-in-Picture (Atalho: P)" aria-label="Picture-in-Picture">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.35"></rect>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Ecrã de Espera -->
@@ -352,7 +391,7 @@
             <div class="ssl-lite-branding" id="ssl-lite-branding-bar" style="display: none;">
                 <span class="ssl-lite-tag">⚡ Transmissão desportiva via <strong>YetuStream Lite</strong></span>
                 <span class="ssl-lite-sep">•</span>
-                <a href="#" class="ssl-pro-link" id="liteUpgradeLink">
+                <a href="https://yetustream.com" class="ssl-pro-link" id="liteUpgradeLink" target="_blank" rel="noopener">
                     Obter PRO (White-Label & Temas de TV) ➔
                 </a>
             </div>
@@ -362,12 +401,12 @@
     <!-- Ficha Técnica Informativa -->
     <div style="margin-top: 24px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 20px;">
         <h3 style="margin-top: 0; font-size: 16px; color: #38bdf8;">📋 Comparativo Visual & Funcional de Versões</h3>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 14px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 14px;">
             <div style="background: #0f172a; padding: 16px; border-radius: 8px; border-top: 3px solid #10b981;">
                 <h4 style="margin: 0 0 10px; color: #10b981; font-size: 14px;">🏆 Versão PRO (Ativa)</h4>
                 <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #cbd5e1; line-height: 1.8;">
                     <li>100% White-Label (sem barra de crédito YetuStream Lite)</li>
-                    <li>Todos os 5 Temas de Scoreboard (Broadcast, Minimal, LED, Ticker, Glassmorphism)</li>
+                    <li>Todos os 5 Temas de Scoreboard (TV Broadcast, Minimal, Digital LED, Ticker Bar, Glassmorphism)</li>
                     <li>Spot de Vídeo Pré-Live sem necessidade de OBS</li>
                     <li>Watermark e Banner de Patrocinador com auto-hide</li>
                     <li>Canais e transmissões simultâneas ilimitadas</li>
@@ -377,7 +416,7 @@
             <div style="background: #0f172a; padding: 16px; border-radius: 8px; border-top: 3px solid #0284c7;">
                 <h4 style="margin: 0 0 10px; color: #0284c7; font-size: 14px;">⚡ Versão LITE (Gratuita)</h4>
                 <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #cbd5e1; line-height: 1.8;">
-                    <li>Rodapé obrigatório: <em>"⚡ Transmissão via YetuStream Lite • Obter PRO ➔"</em></li>
+                    <li>Rodapé obrigatório: <em>"⚡ Transmissão desportiva via YetuStream Lite • Obter PRO ➔"</em></li>
                     <li>Scoreboard restrito ao tema Glassmorphism</li>
                     <li>Spot Pré-Live e Banners de Patrocínio bloqueados</li>
                     <li>1 Canal simultâneo ativo</li>
@@ -395,6 +434,7 @@
 <!-- Script Interativo do Playground Dev -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const wrapper = document.getElementById('ssl-player-box-423');
     const scoreboard = document.getElementById('ssl-scoreboard-423');
     const themeSelect = document.getElementById('themeSelect');
     const posSelect = document.getElementById('posSelect');
@@ -410,21 +450,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // Alternador de Temas
     themeSelect.addEventListener('change', function() {
         const theme = this.value;
-        scoreboard.className = scoreboard.className.replace(/ssl-theme-[a-z0-9_-]+/g, '');
+        scoreboard.className = scoreboard.className.replace(/ssl-theme-[a-z0-9_-]+/g, '').trim();
         scoreboard.classList.add('ssl-theme-' + theme);
     });
 
     // Alternador de Posição
     posSelect.addEventListener('change', function() {
         const pos = this.value;
-        scoreboard.className = scoreboard.className.replace(/ssl-pos-[a-z0-9_-]+/g, '');
+        scoreboard.className = scoreboard.className.replace(/ssl-pos-[a-z0-9_-]+/g, '').trim();
         scoreboard.classList.add('ssl-pos-' + pos);
     });
 
     // Alternador de Tamanho
     sizeSelect.addEventListener('change', function() {
         const size = this.value;
-        scoreboard.className = scoreboard.className.replace(/ssl-size-[a-z0-9_-]+/g, '');
+        scoreboard.className = scoreboard.className.replace(/ssl-size-[a-z0-9_-]+/g, '').trim();
         scoreboard.classList.add('ssl-size-' + size);
     });
 
@@ -440,7 +480,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!goalToast) return;
         goalDesc.textContent = team + ' marca! (' + score + ')';
         goalToast.style.display = 'block';
-        goalToast.classList.add('animate-in');
         setTimeout(function() {
             goalToast.style.display = 'none';
         }, 5000);
@@ -484,9 +523,8 @@ document.addEventListener('DOMContentLoaded', function() {
             planBadge.textContent = 'Plano Atual: PRO 🏆';
             planBadge.className = 'dev-badge-plan dev-badge-pro';
             liteBranding.style.display = 'none';
-            if (watermark) watermark.style.display = 'block';
-            if (sponsor) sponsor.style.display = 'block';
-            // Libera opções de tema
+            if (watermark) watermark.style.display = '';
+            if (sponsor) sponsor.classList.remove('is-hidden');
             for (let i = 0; i < themeSelect.options.length; i++) {
                 themeSelect.options[i].disabled = false;
             }
@@ -497,8 +535,7 @@ document.addEventListener('DOMContentLoaded', function() {
             planBadge.className = 'dev-badge-plan dev-badge-lite';
             liteBranding.style.display = 'flex';
             if (watermark) watermark.style.display = 'none';
-            if (sponsor) sponsor.style.display = 'none';
-            // Restringe tema a Glassmorphism no Lite
+            if (sponsor) sponsor.classList.add('is-hidden');
             themeSelect.value = 'glassmorphism';
             themeSelect.dispatchEvent(new Event('change'));
             for (let i = 0; i < themeSelect.options.length; i++) {
@@ -509,19 +546,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Spot Pré-Live
+    // Spot Pré-Live usando controlador real do player.js
     let isSpotPlaying = false;
     document.getElementById('btnTogglePrelive').addEventListener('click', function() {
-        const video = document.getElementById('ssl-video-423');
         isSpotPlaying = !isSpotPlaying;
         if (isSpotPlaying) {
             this.textContent = '⏹️ Parar Spot (Voltar Live)';
-            video.src = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
-            video.play();
+            wrapper.dispatchEvent(new CustomEvent('ssl:set-mode', { detail: { mode: 'prelive' } }));
         } else {
             this.textContent = '🎬 Testar Spot Pré-Live';
-            video.src = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
-            video.play();
+            wrapper.dispatchEvent(new CustomEvent('ssl:set-mode', { detail: { mode: 'live' } }));
         }
     });
 });

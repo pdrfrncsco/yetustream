@@ -516,6 +516,7 @@ class SSL_CPT {
         $access_type    = get_post_meta( $post->ID, '_ssl_access_type', true ) ?: 'public';
         $product_id     = (int) get_post_meta( $post->ID, '_ssl_wc_product_id', true );
         $season_pass_id = (int) get_post_meta( $post->ID, '_ssl_wc_season_pass_id', true );
+        $is_pro         = SSL_License::is_pro();
 
         ?>
         <div class="ssl-access-box-inner">
