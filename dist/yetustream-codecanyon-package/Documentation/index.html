@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YetuStream PRO — Official Documentation & Integration Guide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="doc-header">
+        <div class="doc-logo-area">
+            <button class="mobile-toggle-btn" id="mobile-toggle-btn" aria-label="Toggle navigation">☰</button>
+            <div class="doc-logo-badge">📡</div>
+            <div class="doc-logo-text">YetuStream <span>PRO</span></div>
+            <span class="doc-logo-version">v1.4.0</span>
+        </div>
+        <div class="doc-header-nav">
+            <span class="doc-badge-pill">Envato Quality Verified</span>
+            <a href="#quickstart" class="doc-header-link">Quick Start</a>
+            <a href="#vps-installer" class="doc-header-link">VPS Installer</a>
+            <a href="#troubleshooting" class="doc-header-link">Troubleshooting</a>
+        </div>
+    </header>
+
+    <div class="doc-layout">
+
+        <!-- Sidebar Navigation -->
+        <aside class="doc-sidebar" id="doc-sidebar">
+            <div class="doc-search-box">
+                <input type="text" id="doc-search-input" class="doc-search-input" placeholder="Search documentation...">
+            </div>
+
+            <div class="sidebar-group-title">Getting Started</div>
+            <ul class="sidebar-nav-list">
+                <li class="sidebar-nav-item"><a href="#overview" class="sidebar-nav-link active"><span>📖</span> Overview & Architecture</a></li>
+                <li class="sidebar-nav-item"><a href="#requirements" class="sidebar-nav-link"><span>💻</span> System Requirements</a></li>
+                <li class="sidebar-nav-item"><a href="#quickstart" class="sidebar-nav-link"><span>⚡</span> 3-Step Quick Start</a></li>
+            </ul>
+
+            <div class="sidebar-group-title">Server Setup (Media Plane)</div>
+            <ul class="sidebar-nav-list">
+                <li class="sidebar-nav-item"><a href="#vps-installer" class="sidebar-nav-link"><span>🚀</span> 1-Command VPS Installer</a></li>
+                <li class="sidebar-nav-item"><a href="#cloudflare-config" class="sidebar-nav-link"><span>☁️</span> Cloudflare & DNS Config</a></li>
+                <li class="sidebar-nav-item"><a href="#manual-docker" class="sidebar-nav-link"><span>🐳</span> Manual Docker Deploy</a></li>
+            </ul>
+
+            <div class="sidebar-group-title">WordPress Integration</div>
+            <ul class="sidebar-nav-list">
+                <li class="sidebar-nav-item"><a href="#wp-install" class="sidebar-nav-link"><span>🔌</span> Plugin Installation & License</a></li>
+                <li class="sidebar-nav-item"><a href="#setup-wizard" class="sidebar-nav-link"><span>🧙‍♂️</span> Setup Wizard Walkthrough</a></li>
+                <li class="sidebar-nav-item"><a href="#server-diagnostics" class="sidebar-nav-link"><span>🧪</span> VPS Health Diagnostics</a></li>
+            </ul>
+
+            <div class="sidebar-group-title">Broadcasting & Matches</div>
+            <ul class="sidebar-nav-list">
+                <li class="sidebar-nav-item"><a href="#obs-vmix" class="sidebar-nav-link"><span>📹</span> OBS Studio & vMix Setup</a></li>
+                <li class="sidebar-nav-item"><a href="#operator-console" class="sidebar-nav-link"><span>🎛️</span> Live Operator Console</a></li>
+                <li class="sidebar-nav-item"><a href="#scoreboard-player" class="sidebar-nav-link"><span>⏱️</span> Scoreboard, Clock & Toasts</a></li>
+                <li class="sidebar-nav-item"><a href="#shortcodes-guide" class="sidebar-nav-link"><span>🌐</span> Shortcodes & Fixtures Grid</a></li>
+            </ul>
+
+            <div class="sidebar-group-title">Commercial & Advanced</div>
+            <ul class="sidebar-nav-list">
+                <li class="sidebar-nav-item"><a href="#woocommerce-ppv" class="sidebar-nav-link"><span>🎟️</span> WooCommerce Pay-Per-View</a></li>
+                <li class="sidebar-nav-item"><a href="#multi-sports" class="sidebar-nav-link"><span>🏅</span> Multi-Sports Configuration</a></li>
+                <li class="sidebar-nav-item"><a href="#vod-replays" class="sidebar-nav-link"><span>📼</span> VoD Recording & Replays</a></li>
+            </ul>
+
+            <div class="sidebar-group-title">Support & Reference</div>
+            <ul class="sidebar-nav-list">
+                <li class="sidebar-nav-item"><a href="#troubleshooting" class="sidebar-nav-link"><span>🛠️</span> Troubleshooting & FAQ</a></li>
+                <li class="sidebar-nav-item"><a href="#changelog" class="sidebar-nav-link"><span>📋</span> Changelog & Version History</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Documentation Content -->
+        <main class="doc-main">
+
+            <!-- 1. Overview & Architecture -->
+            <section id="overview" class="doc-section">
+                <h1 class="doc-title">YetuStream PRO — Next-Gen Live Sports Streaming Platform</h1>
+                <p class="doc-lead">
+                    YetuStream PRO is an enterprise-grade, turnkey decoupled live sports broadcasting solution for WordPress. It combines a high-performance video distribution plane (powered by MediaMTX and Nginx in Docker) with a feature-rich WordPress control plane, low-latency HLS player, real-time match clock, interactive scoreboards, celebratory goal animations, and WooCommerce Pay-Per-View ticketing.
+                </p>
+
+                <div class="doc-cards-grid">
+                    <div class="doc-card">
+                        <div class="doc-card-icon">⚡</div>
+                        <div class="doc-card-title">Low-Latency HLS (LL-HLS)</div>
+                        <p class="doc-card-desc">Sub-3-second glass-to-glass latency with smart buffer cushions, eliminating lag and buffering stutter.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-icon">🎟️</div>
+                        <div class="doc-card-title">WooCommerce Pay-Per-View</div>
+                        <p class="doc-card-desc">Sell digital access passes for individual matches or seasons with cryptographic playback security tokens.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-icon">🎛️</div>
+                        <div class="doc-card-title">Touch Operator Console</div>
+                        <p class="doc-card-desc">Dedicated web console for stadium operators to manage match clock, goals, yellow/red cards, and substitutions.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-icon">🏅</div>
+                        <div class="doc-card-title">Multi-Sports Support</div>
+                        <p class="doc-card-desc">Built-in presets for Football, Basketball (4 quarters), Futsal, Handball, and Volleyball.</p>
+                    </div>
+                </div>
+
+                <h2 class="doc-h2">Architectural Blueprint (Decoupled Design)</h2>
+                <p>
+                    Unlike monolithic streaming plugins that attempt to encode or serve video fragments through PHP (which crashes web hosting servers), YetuStream enforces a strict <strong>separation of concerns</strong>:
+                </p>
+
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Layer</th>
+                                <th>Tech Stack</th>
+                                <th>Responsibility</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Control Plane</strong></td>
+                                <td>WordPress (HostGator / Shared / VPS)</td>
+                                <td>PHP 7.4 - 8.3, REST API, CPT</td>
+                                <td>Matches management, Pay-Per-View permissions, OBS Stream Keys, REST score polling, and HTML5 Player shell.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Media Plane</strong></td>
+                                <td>Video VPS (Dedicated or Cloud)</td>
+                                <td>MediaMTX, Nginx Reverse Proxy, Docker</td>
+                                <td>Ingests RTMP from OBS/vMix (port 1935), remuxes to Low-Latency HLS/WebRTC, and delivers video segments to viewers.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Player Plane</strong></td>
+                                <td>Client Browser (Desktop & Mobile)</td>
+                                <td>HLS.js, ES6+, Responsive CSS</td>
+                                <td>Decodes live video, renders floating glassmorphism scoreboard, synchronizes clock, and animates celebratory goal toasts.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 2. System Requirements -->
+            <section id="requirements" class="doc-section">
+                <h2 class="doc-h2">💻 System Requirements</h2>
+                <p>Because of our decoupled architecture, the requirements are split into your WordPress site and your Video Streaming VPS:</p>
+
+                <h3 class="doc-h3">1. WordPress Website (Control Plane)</h3>
+                <ul>
+                    <li><strong>WordPress Version:</strong> 5.8 or higher (fully tested up to 6.7+).</li>
+                    <li><strong>PHP Version:</strong> 7.4, 8.0, 8.1, 8.2, or 8.3.</li>
+                    <li><strong>Extensions:</strong> <code>cURL</code>, <code>OpenSSL</code>, <code>JSON</code>.</li>
+                    <li><strong>WooCommerce (Optional):</strong> Required only if using Pay-Per-View ticket sales.</li>
+                    <li><strong>SSL:</strong> Active HTTPS certificate (required for camera/microphone and modern player autoplay policies).</li>
+                </ul>
+
+                <h3 class="doc-h3">2. Video VPS (Media Plane)</h3>
+                <ul>
+                    <li><strong>Operating System:</strong> Ubuntu 20.04, 22.04, 24.04 LTS or Debian 11 / 12 (64-bit).</li>
+                    <li><strong>Hardware Recommendation:</strong> 1 CPU Core, 2 GB RAM, 20 GB SSD (handles 500+ concurrent viewers via Nginx keepalive).</li>
+                    <li><strong>Network Ports to Open:</strong>
+                        <ul>
+                            <li><code>80/tcp</code> & <code>443/tcp</code> — HTTP/HTTPS Nginx streaming distribution.</li>
+                            <li><code>1935/tcp</code> — RTMP Ingestion for OBS Studio and hardware encoders.</li>
+                            <li><code>8189/udp</code> — WebRTC ICE signaling (optional for sub-second streams).</li>
+                        </ul>
+                    </li>
+                    <li><strong>DNS:</strong> A dedicated subdomain pointing to the VPS IP (e.g., <code>live.yourdomain.com</code> and <code>stream.yourdomain.com</code>).</li>
+                </ul>
+            </section>
+
+            <!-- 3. Quick Start -->
+            <section id="quickstart" class="doc-section">
+                <h2 class="doc-h2">⚡ 3-Step Quick Start</h2>
+                <div class="doc-cards-grid">
+                    <div class="doc-card">
+                        <div class="doc-card-title">Step 1: Install Video VPS</div>
+                        <p class="doc-card-desc">Run our 1-command installer script on your clean Ubuntu VPS. It configures Docker, Nginx, and SSL in under 60 seconds.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">Step 2: Activate Plugin & Wizard</div>
+                        <p class="doc-card-desc">Upload <code>yetustream.zip</code> to WordPress. The Setup Wizard will automatically guide you through connection, branding, and testing.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">Step 3: Connect OBS & Go Live!</div>
+                        <p class="doc-card-desc">Copy your RTMP Server and Stream Key into OBS Studio, hit "Start Streaming", and watch your match stream live with real-time scores.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 1-Command VPS Installer -->
+            <section id="vps-installer" class="doc-section">
+                <h2 class="doc-h2">🚀 1-Command VPS Installer (Zero Friction)</h2>
+                <p>
+                    We built an automated shell script that completely provisions your video streaming server. Connect to your Ubuntu VPS via SSH as <code>root</code> and run:
+                </p>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Terminal / SSH (Ubuntu / Debian VPS)</span>
+                        <button type="button" class="btn-copy">Copy Command</button>
+                    </div>
+                    <pre><code>curl -fsSL https://yetustream.com/install.sh | bash</code></pre>
+                </div>
+
+                <div class="doc-alert info">
+                    <span class="doc-alert-icon">💡</span>
+                    <div>
+                        <strong>Interactive or Scriptable:</strong> The script will prompt you for:
+                        <ol style="margin-top: 6px; margin-bottom: 0;">
+                            <li>Your streaming subdomain (e.g. <code>live.yourdomain.com</code>)</li>
+                            <li>Your WordPress Webhook URL (e.g. <code>https://yourdomain.com/wp-json/yetustream/v1/auth</code>)</li>
+                            <li>Your admin email address (for Let's Encrypt SSL automated renewals)</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <h3 class="doc-h3">Non-Interactive Command Line Mode</h3>
+                <p>If you prefer deploying via Ansible, Terraform, or cloud-init, pass arguments directly:</p>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Bash One-Liner with Flags</span>
+                        <button type="button" class="btn-copy">Copy Command</button>
+                    </div>
+                    <pre><code>bash install.sh --domain live.yourdomain.com --wp-auth https://yourdomain.com/wp-json/yetustream/v1/auth --email admin@yourdomain.com</code></pre>
+                </div>
+            </section>
+
+            <!-- 5. Cloudflare & DNS -->
+            <section id="cloudflare-config" class="doc-section">
+                <h2 class="doc-h2">☁️ Cloudflare & DNS Configuration (Critical Step)</h2>
+                <p>
+                    If your domain uses Cloudflare, proper DNS settings are essential to prevent CORS errors and infinite loading loops.
+                </p>
+
+                <div class="doc-alert warning">
+                    <span class="doc-alert-icon">⚠️</span>
+                    <div>
+                        <strong>Golden Rule of Live Video DNS:</strong>
+                        <p style="margin-top: 4px; margin-bottom: 0;">
+                            Both <code>stream.yourdomain.com</code> (RTMP port 1935) and <code>live.yourdomain.com</code> (HLS port 443) should be set to <strong>DNS Only (Gray Cloud ☁️)</strong> in your Cloudflare dashboard!
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="doc-h3">Why Gray Cloud ☁️ (DNS Only)?</h3>
+                <ul>
+                    <li><strong>RTMP Ingest:</strong> Cloudflare Orange Cloud standard proxy does not support TCP port 1935. OBS Studio will fail to connect with <em>"Connection Failed / Could not connect to server"</em> if Orange Cloud is active.</li>
+                    <li><strong>HLS Session Stability:</strong> MediaMTX tracks video client sessions. When Cloudflare proxies requests, rotating edge nodes cause session drops (HTTP 401: session not found), leading to black screens in web players. Setting to Gray Cloud eliminates all proxy hops and delivers instant playback.</li>
+                </ul>
+
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>Subdomain</th>
+                                <th>Type</th>
+                                <th>Value (Points to)</th>
+                                <th>Cloudflare Proxy Status</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>stream</code></td>
+                                <td><code>A</code></td>
+                                <td><code>YOUR_VPS_IP</code></td>
+                                <td>☁️ <strong>DNS Only (Gray)</strong></td>
+                                <td>OBS Studio / vMix RTMP Ingest (Port 1935)</td>
+                            </tr>
+                            <tr>
+                                <td><code>live</code></td>
+                                <td><code>A</code></td>
+                                <td><code>YOUR_VPS_IP</code></td>
+                                <td>☁️ <strong>DNS Only (Gray)</strong></td>
+                                <td>HLS / LL-HLS Player Output (Port 443 HTTPS)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 6. Manual Docker Configuration -->
+            <section id="manual-docker" class="doc-section">
+                <h2 class="doc-h2">🐳 Manual Docker Configuration (Advanced Users)</h2>
+                <p>If you prefer managing your server manually without using <code>install.sh</code>, copy the provided <code>VPS-Media-Engine/</code> files to <code>/opt/yetustream-media</code>:</p>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">docker-compose.yml</span>
+                        <button type="button" class="btn-copy">Copy YAML</button>
+                    </div>
+                    <pre><code>services:
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: yetustream-media-engine
+    restart: always
+    network_mode: host
+    environment:
+      - MTX_AUTHHTTPADDRESS=https://yourdomain.com/wp-json/yetustream/v1/auth
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+      - ./recordings:/recordings</code></pre>
+                </div>
+            </section>
+
+            <!-- 7. WordPress Installation & License -->
+            <section id="wp-install" class="doc-section">
+                <h2 class="doc-h2">🔌 WordPress Plugin Installation & License Setup</h2>
+                <ol>
+                    <li>Log in to your WordPress Dashboard as an Administrator.</li>
+                    <li>Navigate to <strong>Plugins > Add New Plugin</strong>.</li>
+                    <li>Click <strong>Upload Plugin</strong> at the top, select <code>yetustream.zip</code>, and click <strong>Install Now</strong>.</li>
+                    <li>Click <strong>Activate Plugin</strong>.</li>
+                    <li>You will be automatically redirected to the <strong>YetuStream Setup Wizard</strong>!</li>
+                </ol>
+
+                <h3 class="doc-h3">Activating Your CodeCanyon Purchase Code</h3>
+                <p>To enable unlimited concurrent match streams, WooCommerce Pay-Per-View, and automatic updates:</p>
+                <ol>
+                    <li>Go to <strong>YetuStream > Server Settings</strong>.</li>
+                    <li>Find the <strong>Licenciamento CodeCanyon</strong> box.</li>
+                    <li>Paste your Envato Purchase Code and click <strong>Ativar Licença</strong>.</li>
+                    <li>The status badge will turn green: <code>PRO ATIVO</code>.</li>
+                </ol>
+            </section>
+
+            <!-- 8. Setup Wizard Walkthrough -->
+            <section id="setup-wizard" class="doc-section">
+                <h2 class="doc-h2">🧙‍♂️ Setup Wizard Walkthrough</h2>
+                <p>The Setup Wizard configures your platform in 3 easy steps:</p>
+
+                <div class="doc-cards-grid">
+                    <div class="doc-card">
+                        <div class="doc-card-title">1. Server Connection</div>
+                        <p class="doc-card-desc">Enter your HLS URL (<code>https://live.yourdomain.com/hls</code>) and RTMP URL. Click the <strong>Test VPS Connection</strong> button to verify network latency in milliseconds.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">2. Branding & Sport</div>
+                        <p class="doc-card-desc">Choose your default sport (Football, Basketball, Futsal, Handball, or Volleyball) and select your brand accent color to style the scoreboard and player controls.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">3. Test Match Creation</div>
+                        <p class="doc-card-desc">Check the box to automatically generate a sample match ("Luanda vs Benguela"). The wizard provides pre-filled OBS Studio credentials ready to copy.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. Server Diagnostics -->
+            <section id="server-diagnostics" class="doc-section">
+                <h2 class="doc-h2">🧪 VPS Health Diagnostics (1-Click Test)</h2>
+                <p>
+                    Both the Setup Wizard and the <strong>YetuStream > Server Settings</strong> page feature a live connectivity diagnostic tool:
+                </p>
+                <div class="doc-alert success">
+                    <span class="doc-alert-icon">🟢</span>
+                    <div>
+                        <strong>Instant Health Check:</strong> Click <strong>"Testar Conexão com a VPS"</strong>. The plugin sends an authenticated ping to your video engine and displays:
+                        <code>"Conectado com sucesso ao Media Plane! Resposta HTTP 200 em 42 ms."</code>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. OBS Studio & vMix Setup -->
+            <section id="obs-vmix" class="doc-section">
+                <h2 class="doc-h2">📹 OBS Studio & vMix Configuration Guide</h2>
+                <p>To ensure smooth playback without stuttering or video freezes, configure OBS Studio with these optimized broadcasting settings:</p>
+
+                <h3 class="doc-h3">1. Stream Settings (OBS Studio > Settings > Stream)</h3>
+                <ul>
+                    <li><strong>Service:</strong> Custom...</li>
+                    <li><strong>Server:</strong> <code>rtmp://stream.yourdomain.com:1935</code></li>
+                    <li><strong>Stream Key:</strong> <code>jogo_XXX_XXXXXX?key=YOUR_STREAM_KEY</code> (Found in the Event Edit screen).</li>
+                </ul>
+
+                <h3 class="doc-h3">2. Output Settings (OBS Studio > Settings > Output > Output Mode: Advanced)</h3>
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>Setting</th>
+                                <th>Recommended Value</th>
+                                <th>Explanation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Rate Control</strong></td>
+                                <td><code>CBR</code> (Constant Bitrate)</td>
+                                <td>Crucial for low-latency HLS. Avoid VBR.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bitrate</strong></td>
+                                <td><code>2500 - 4500 Kbps</code> (720p/1080p)</td>
+                                <td>Matches stadium uplink speed.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Keyframe Interval</strong></td>
+                                <td><code>2 seconds</code></td>
+                                <td><strong>MANDATORY:</strong> MediaMTX segments video in 2-second chunks.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CPU Usage Preset</strong></td>
+                                <td><code>veryfast</code></td>
+                                <td>Balance of quality and encoder speed.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tune</strong></td>
+                                <td><code>zerolatency</code></td>
+                                <td>Reduces frame encoding delay.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 11. Live Operator Console -->
+            <section id="operator-console" class="doc-section">
+                <h2 class="doc-h2">🎛️ Live Match Operator Console</h2>
+                <p>
+                    YetuStream includes a mobile-friendly, tablet-optimized operator console designed for stadium officials, referees, or commentators.
+                </p>
+                <ul>
+                    <li><strong>Access:</strong> From any match edit screen, click <strong>Abrir Painel do Operador</strong> or navigate to <code>/wp-admin/admin.php?page=yetustream-operator&event_id=ID</code>.</li>
+                    <li><strong>Controls:</strong>
+                        <ul>
+                            <li><strong>Score Counter:</strong> Instant +1 / -1 buttons for Home and Away teams.</li>
+                            <li><strong>Match Clock:</strong> Start, Pause, Reset, and add Stoppage Time (+1', +2', +3', +5').</li>
+                            <li><strong>Period Switcher:</strong> 1st Half, Halftime, 2nd Half, Extra Time, Penalties, Ended.</li>
+                            <li><strong>Live Match Events:</strong> Record goals, scorers, yellow cards, red cards, and substitutions with instant broadcast toasts.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 12. Scoreboard, Customizer, Mobile & Pre-Live Spot -->
+            <section id="scoreboard-player" class="doc-section">
+                <h2 class="doc-h2">⏱️ Scoreboard Customizer, Mobile UX & Pre-Live Spot (v1.4.0)</h2>
+                <p>YetuStream PRO features the most customizable HTML5 sports player on WordPress, with broadcast-grade styling, seamless pre-show automation, and rock-solid mobile compatibility:</p>
+
+                <h3 class="doc-h3">1. Scoreboard Customizer Engine (5 Themes, 5 Positions, 3 Scales)</h3>
+                <p>Customize the scoreboard overlay per match or set global site-wide defaults in <strong>YetuStream > Server Settings</strong>:</p>
+                <div class="doc-cards-grid">
+                    <div class="doc-card">
+                        <div class="doc-card-title">🔮 Glassmorphism</div>
+                        <p class="doc-card-desc">Sleek dark translucent backdrop with 8px blur, pill-shaped borders, and vibrant accents.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">📺 TV Broadcast</div>
+                        <p class="doc-card-desc">Solid, high-contrast rectangular television banner mimicking official international sports broadcasts.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">✨ Minimal Clean</div>
+                        <p class="doc-card-desc">Ultra-lightweight transparent score overlay with text drop-shadows for maximum unobstructed view.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">📟 Digital LED</div>
+                        <p class="doc-card-desc">Electronic stadium arena board style with digital monospace typography and fluorescent glow.</p>
+                    </div>
+                    <div class="doc-card">
+                        <div class="doc-card-title">📰 Ticker Bar</div>
+                        <p class="doc-card-desc">Full-width horizontal banner spanning across the entire top edge of the video.</p>
+                    </div>
+                </div>
+
+                <h3 class="doc-h3">2. Granular Visibility Controls & Viewer On/Off Toggle</h3>
+                <ul>
+                    <li><strong>Granular Toggles:</strong> Show or hide club crests, team names, match period badge, live clock, viewers counter, and live indicator dot individually.</li>
+                    <li><strong>Viewer On/Off Switch:</strong> Floating <code>📊</code> button allows viewers to hide or show the scoreboard overlay on screen at any time (preference saved in <code>localStorage</code>).</li>
+                </ul>
+
+                <h3 class="doc-h3">3. Pre-Live Video Spot (WordPress Media Library)</h3>
+                <div class="doc-alert info">
+                    <span class="doc-alert-icon">🎬</span>
+                    <div>
+                        <strong>Zero-OBS Pre-Show Automation:</strong> Upload a promotional teaser MP4 video directly from your WordPress Media Library. While the match is in <code>scheduled</code> status, the browser loops the promo spot in mute with a <em>"🔊 Ativar Som do Spot"</em> button.
+                        <br><br>
+                        <strong>Seamless Auto-Switch:</strong> When the stadium operator starts the OBS stream and the match status transitions to <code>live</code>, the player instantly comutes from the local promo spot to the low-latency HLS stream <strong>without requiring viewers to reload the page</strong>!
+                    </div>
+                </div>
+
+                <h3 class="doc-h3">4. Mobile-First UX & Theatre Mode (Anti-Stripping iOS Safari)</h3>
+                <p>On iPhones and iPads, native <code>&lt;video&gt;</code> fullscreen strips HTML overlays (scoreboards, toasts, crests). YetuStream introduces <strong>Modo Cinema / Web-Fullscreen (<code>⛶</code>)</strong>: expands the player to fill the device screen seamlessly while keeping 100% of the live scoreboard, clock, and sponsor graphics visible.</p>
+
+                <h3 class="doc-h3">5. Station Watermark Bug & Monetizable Sponsor Ad Banners</h3>
+                <ul>
+                    <li><strong>Broadcast Watermark:</strong> Overlay your TV station / club logo in the top-right corner with custom opacity and outbound link.</li>
+                    <li><strong>Sponsor Ad Banner:</strong> Display high-impact sponsor ad banners (728x90 or responsive) with click-through links, closable by viewers or set to auto-dismiss after 15, 30, or 60 seconds.</li>
+                </ul>
+
+                <h3 class="doc-h3">6. Keyboard Shortcuts & Live Edge DVR Sync</h3>
+                <ul>
+                    <li><kbd>Space</kbd> / <kbd>K</kbd>: Play / Pause</li>
+                    <li><kbd>M</kbd>: Mute / Unmute Audio</li>
+                    <li><kbd>S</kbd> / <kbd>C</kbd>: Show / Hide Scoreboard Overlay</li>
+                    <li><kbd>T</kbd>: Toggle Theatre Mode / Web Fullscreen</li>
+                    <li><kbd>P</kbd>: Picture-in-Picture Mini-Player</li>
+                    <li><strong>Live Edge DVR Button (<code>🔴 IR PARA DIRETO</code>):</strong> Automatically appears when a viewer is paused or lagging behind, allowing 1-click resync to sub-second live latency.</li>
+                </ul>
+            </section>
+
+            <!-- 12.1. Shortcodes, Match Grid & Timeline Guide -->
+            <section id="shortcodes-guide" class="doc-section">
+                <h2 class="doc-h2">🌐 Shortcodes, Fixtures Grid & Timeline Guide</h2>
+                <p>Embed the live player, fixtures grid, match timelines, or standalone scoreboards anywhere in your theme, Elementor, or Gutenberg blocks:</p>
+
+                <h3 class="doc-h3">1. Live Matches Grid Shortcode</h3>
+                <pre class="doc-code"><code>[yetustream_matches status="all" columns="3" limit="12" show_tabs="true"]</code></pre>
+                <p>Renders a stunning responsive match card grid with filter tabs: <strong>"Todos os Jogos"</strong>, <strong>"🔴 Em Direto"</strong> (pulsing live badge), <strong>"📅 Próximos"</strong> (kickoff countdown), and <strong>"🏁 Resultados"</strong>.</p>
+                <ul>
+                    <li><code>status</code>: <code>all</code> (default), <code>live</code>, <code>scheduled</code>, <code>ended</code>.</li>
+                    <li><code>columns</code>: <code>1</code>, <code>2</code>, <code>3</code>, or <code>4</code> columns.</li>
+                    <li><code>limit</code>: Number of games to display (default: <code>12</code>).</li>
+                    <li><code>sport</code>: Filter by sport (<code>football</code>, <code>basketball</code>, <code>futsal</code>, <code>handball</code>, <code>volleyball</code>).</li>
+                </ul>
+
+                <h3 class="doc-h3">2. Single Player Shortcode</h3>
+                <pre class="doc-code"><code>[yetustream_player id="123"]</code></pre>
+                <p>Embeds the low-latency HLS video player with scoreboard overlay for match ID <code>123</code> (or the current post if used inside single template).</p>
+
+                <h3 class="doc-h3">3. Match Events Timeline Shortcode</h3>
+                <pre class="doc-code"><code>[yetustream_timeline id="123"]</code></pre>
+                <p>Displays a vertical sports timeline with chronological match events (goals, yellow/red cards, substitutions) with team badges and minute markers.</p>
+
+                <h3 class="doc-h3">4. Standalone Scoreboard Shortcode</h3>
+                <pre class="doc-code"><code>[yetustream_scoreboard id="123"]</code></pre>
+                <p>A lightweight live score card without video, perfect for sidebar widgets, live blogs, and match center summaries.</p>
+            </section>
+
+            <!-- 13. WooCommerce Pay-Per-View & Season Pass -->
+            <section id="woocommerce-ppv" class="doc-section">
+                <h2 class="doc-h2">🎟️ WooCommerce Pay-Per-View (PPV) & Season Pass Setup</h2>
+                <p>Monetize high-demand sports matches with single tickets or all-access tournament season passes:</p>
+                <ol>
+                    <li>Create a standard WooCommerce Virtual Product (e.g. <em>"Single Ticket — $5.00"</em> or <em>"Season Pass Taça de Angola — $29.00"</em>).</li>
+                    <li>In the Match Edit screen, find the <strong>Controlo de Acesso & Pay-Per-View</strong> metabox.</li>
+                    <li>Set <strong>Tipo de Acesso</strong> to <code>Pay-Per-View (Bilhética WooCommerce)</code>.</li>
+                    <li>Select the individual ticket product, and optionally assign a <strong>Passe de Temporada / Torneio</strong>.</li>
+                    <li>Click <strong>Update</strong>.</li>
+                </ol>
+                <div class="doc-alert info">
+                    <span class="doc-alert-icon">🏆</span>
+                    <div>
+                        <strong>Season Pass Support:</strong> Viewers who purchase the Season Pass automatically unlock all games linked to that tournament without having to purchase individual tickets! You can also configure a Global All-Access Pass in <em>YetuStream > Definições do Servidor</em>.
+                    </div>
+                </div>
+            </section>
+                </div>
+            </section>
+
+            <!-- 14. Multi-Sports -->
+            <section id="multi-sports" class="doc-section">
+                <h2 class="doc-h2">🏅 Multi-Sports Configuration</h2>
+                <p>YetuStream adapts to your league's sport with a single dropdown selection in the match editor:</p>
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>Sport</th>
+                                <th>Standard Match Duration</th>
+                                <th>Period Divisions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>⚽ <strong>Futebol</strong></td>
+                                <td>90 Minutes (+ Stoppage)</td>
+                                <td>1ª Parte, Intervalo, 2ª Parte, Prolongamento, Penáltis</td>
+                            </tr>
+                            <tr>
+                                <td>🏀 <strong>Basquetebol</strong></td>
+                                <td>48 / 40 Minutes</td>
+                                <td>1º Quarto, 2º Quarto, Intervalo, 3º Quarto, 4º Quarto, Overtime</td>
+                            </tr>
+                            <tr>
+                                <td>🥅 <strong>Futsal</strong></td>
+                                <td>40 Minutes (2x 20 min)</td>
+                                <td>1ª Parte, Intervalo, 2ª Parte</td>
+                            </tr>
+                            <tr>
+                                <td>🤾 <strong>Andebol</strong></td>
+                                <td>60 Minutes (2x 30 min)</td>
+                                <td>1ª Parte, Intervalo, 2ª Parte</td>
+                            </tr>
+                            <tr>
+                                <td>🏐 <strong>Voleibol</strong></td>
+                                <td>Best of 5 Sets</td>
+                                <td>1º Set, 2º Set, 3º Set, 4º Set, 5º Set / Tie-Break</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 15. VoD Recording & Replays -->
+            <section id="vod-replays" class="doc-section">
+                <h2 class="doc-h2">📼 Video on Demand (VoD) Recording & Replays</h2>
+                <p>
+                    YetuStream can automatically record matches directly to the VPS in MP4 format. Once a match status is set to <code>Terminado (ended)</code>, you can paste the recording URL into the <strong>URL da Gravação VoD</strong> field. The player will automatically switch to the full-match replay while preserving the scoreboard and Pay-Per-View restrictions!
+                </p>
+            </section>
+
+            <!-- 16. Troubleshooting & FAQ -->
+            <section id="troubleshooting" class="doc-section">
+                <h2 class="doc-h2">🛠️ Troubleshooting & Frequently Asked Questions</h2>
+
+                <h3 class="doc-h3">1. Browser displays a black screen with an infinite spinning loader</h3>
+                <ul>
+                    <li><strong>Cause A (Cloudflare):</strong> The <code>live.yourdomain.com</code> subdomain has Cloudflare Orange Cloud (Proxied) enabled. MediaMTX drops sessions because of rotating proxy IPs.
+                        <br><em>Fix:</em> In Cloudflare DNS, change the proxy status of <code>live</code> and <code>stream</code> to <strong>DNS Only (Gray Cloud ☁️)</strong>.</li>
+                    <li><strong>Cause B (Missing /hls path):</strong> The HLS output URL was entered without <code>/hls</code> (e.g. <code>https://live.yourdomain.com</code>).
+                        <br><em>Fix:</em> In <strong>YetuStream > Server Settings</strong>, ensure the URL ends with <code>/hls</code>: <code>https://live.yourdomain.com/hls</code>.</li>
+                    <li><strong>Cause C (OBS not broadcasting):</strong> The match status is set to "Live", but OBS has not clicked "Start Streaming".
+                        <br><em>Fix:</em> Start the stream in OBS with the correct Stream Key. YetuStream v1.2.0 will show an animated waiting radar until the encoder connects.</li>
+                </ul>
+
+                <h3 class="doc-h3">2. OBS Studio shows "Failed to connect to server" (Port 1935)</h3>
+                <ul>
+                    <li><strong>Cause:</strong> Cloudflare does not proxy RTMP port 1935.
+                        <br><em>Fix:</em> Ensure <code>stream.yourdomain.com</code> is set to <strong>DNS Only (Gray Cloud ☁️)</strong> in Cloudflare. Also verify port 1935 is open in your VPS firewall: <code>ufw allow 1935/tcp</code>.</li>
+                </ul>
+
+                <h3 class="doc-h3">3. Video plays in VLC but Chrome/Safari shows CORS errors</h3>
+                <ul>
+                    <li><strong>Cause:</strong> Nginx is adding duplicate Access-Control-Allow-Origin headers.
+                        <br><em>Fix:</em> Our latest Nginx configuration includes <code>proxy_hide_header Access-Control-Allow-Origin;</code> before adding global headers. Run <code>bash install.sh</code> or reload Nginx.</li>
+                </ul>
+            </section>
+
+            <!-- 17. Changelog -->
+            <section id="changelog" class="doc-section">
+                <h2 class="doc-h2">📋 Changelog & Version History</h2>
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th>Version</th>
+                                <th>Date</th>
+                                <th>Key Enhancements</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>v1.3.0</strong></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • Added Team Crests & Club Badges (<code>_ssl_team_home_logo</code>, <code>_ssl_team_away_logo</code>) with WordPress Media Uploader.<br>
+                                    • Added Floating Unmute Audio Button (<code>.ssl-unmute-btn</code>) solving browser autoplay restrictions.<br>
+                                    • Added Picture-in-Picture (PiP) mini-player button.<br>
+                                    • Added Real-time Live Viewers Counter (MediaMTX readers + customizable social proof offset/multiplier).<br>
+                                    • Added Responsive Match Grid Shortcode (<code>[yetustream_matches]</code>) with interactive filter tabs ("Todos", "Ao Vivo", "Próximos", "Resultados").<br>
+                                    • Added Match Events Timeline Shortcode (<code>[yetustream_timeline]</code>) and Standalone Scoreboard (<code>[yetustream_scoreboard]</code>).<br>
+                                    • Added WooCommerce Season Pass Support (<code>_ssl_wc_season_pass_id</code> & <code>ssl_global_season_pass_id</code>) for tournament all-access passes.<br>
+                                    • Added SportsPress Bridge (<code>SSL_SportsPress</code>) for automatic synchronization of clubs, logos, and calendars.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.2.0</strong></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • Added 3-Step Visual Setup Wizard (<code>class-ssl-wizard.php</code>).<br>
+                                    • Added 1-Command Universal VPS Installer (<code>install.sh</code>).<br>
+                                    • Real-time AJAX latency VPS diagnostic tool (ms response test).<br>
+                                    • Auto-defensive URL normalization (auto-appends <code>/hls</code>).<br>
+                                    • Radar auto-reconnect screen instead of black video stalls.<br>
+                                    • Dynamic accent color customization (<code>yetustream_accent_color</code>).
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.1.0</strong></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • Added CodeCanyon/Envato Market API Purchase Code validator.<br>
+                                    • Multi-sports scoreboard support (Football, Basketball, Futsal, Handball, Volleyball).<br>
+                                    • VoD replay recording module (<code>_ssl_vod_replay_url</code>).<br>
+                                    • Centralized Cloudflare CIDRs in Nginx real-ip module.<br>
+                                    • Increased HLS buffer cushions to 30s (15 segments x 2s) to eliminate buffering.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.0.0</strong></td>
+                                <td>October 2026</td>
+                                <td>
+                                    • Initial Decoupled Architecture release.<br>
+                                    • MediaMTX Docker engine + WordPress Custom Post Type.<br>
+                                    • Low-latency HLS player with floating scoreboard.<br>
+                                    • Live Match Operator touch console.<br>
+                                    • WooCommerce Pay-Per-View basic token gates.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="doc-footer">
+                <div>© 2026 <strong>YetuStream PRO</strong>. Developed for CodeCanyon & Envato Market.</div>
+                <div>Designed with ⚡ by YetuStream Team</div>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

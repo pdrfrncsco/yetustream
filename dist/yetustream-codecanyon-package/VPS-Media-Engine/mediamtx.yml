@@ -1,0 +1,62 @@
+# ==============================================================================
+# YetuStream — Configuração de Produção MediaMTX (Media Plane)
+# ==============================================================================
+
+logLevel: info
+logDestinations: [stdout]
+
+# ------------------------------------------------------------------------------
+# 1. Autenticação HTTP via Webhook do WordPress (Alojamento Partilhado)
+# ------------------------------------------------------------------------------
+# Para cada tentativa de transmissão (publish) ou reprodução protegida (read),
+# o MediaMTX envia um POST JSON com { "action", "path", "query", "ip" }.
+# Se o WordPress responder HTTP 200, a transmissão é autorizada.
+authMethod: http
+authHTTPAddress: https://seusite.com/wp-json/yetustream/v1/auth
+
+# ------------------------------------------------------------------------------
+# 2. Ingestão RTMP (:1935) — OBS Studio, vMix, Encoders de Hardware
+# ------------------------------------------------------------------------------
+rtmp: yes
+rtmpAddress: :1935
+
+# ------------------------------------------------------------------------------
+# 3. Distribuição HLS (:8888) — Compatibilidade Total (VLC, Web, iOS, Android)
+# ------------------------------------------------------------------------------
+hls: yes
+hlsAddress: :8888
+hlsVariant: mpegts
+hlsSegmentCount: 15
+hlsSegmentDuration: 2s
+hlsAllowOrigins: ['*']
+hlsTrustedProxies: [127.0.0.1, 192.168.0.0/16, 172.16.0.0/12, 10.0.0.0/8]
+
+# ------------------------------------------------------------------------------
+# 4. Distribuição e Ingestão WebRTC (:8889, UDP :8189) — WHIP / WHEP
+# ------------------------------------------------------------------------------
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcAllowOrigins: ['*']
+
+# ------------------------------------------------------------------------------
+# 5. API de Gestão Interna (:9997)
+# ------------------------------------------------------------------------------
+api: yes
+apiAddress: :9997
+
+# ------------------------------------------------------------------------------
+# 6. Gravação Opcional de Jogos (VOD / Arquivo)
+# ------------------------------------------------------------------------------
+paths:
+  all_others:
+    # Webhook opcional disparado quando o OBS Studio encerra a transmissão:
+    # runOnUnpublish: curl -s -X POST https://seusite.com/wp-json/yetustream/v1/auth -H "Content-Type: application/json" -d '{"action":"unpublish","path":"$MTX_PATH"}'
+    #
+    # Para ativar gravação automática em formato fmp4 sem risco de corrupção:
+    # record: yes
+    # recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S
+    # recordFormat: fmp4
+    # recordPartDuration: 1s
+    # recordSegmentDuration: 1h
+    # recordDeleteAfter: 7d

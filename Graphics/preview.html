@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YetuStream PRO — Visual Assets Preview & PNG Exporter (CodeCanyon)</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --dark: #0f172a;
+            --bg: #090d16;
+            --card-bg: #131d2e;
+            --border: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 24px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        h1 span { color: #38bdf8; }
+        p.subtitle {
+            color: var(--muted);
+            font-size: 15px;
+        }
+        .asset-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 34px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .asset-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .asset-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .asset-dimensions {
+            background: #1e293b;
+            color: #38bdf8;
+            font-family: monospace;
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .asset-preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #04060a;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px dashed var(--border);
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+        .btn-download {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-download:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+        .download-all-bar {
+            text-align: center;
+            margin: 40px 0;
+            padding: 24px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>📡 YetuStream <span>PRO</span> — Visual Assets & PNG Exporter</h1>
+            <p class="subtitle">Banners e gráficos oficiais para submissão no CodeCanyon (Envato Market). Descarregue em formato PNG com 1 clique.</p>
+        </header>
+
+        <!-- 1. Thumbnail (80x80 px) -->
+        <div class="asset-card">
+            <div class="asset-header">
+                <div class="asset-title">
+                    <span>1. Thumbnail Oficial CodeCanyon</span>
+                    <span class="asset-dimensions">80 × 80 px (Obrigatório)</span>
+                </div>
+                <button class="btn-download" onclick="exportSvgToPng('thumb-svg', 80, 80, 'yetustream-thumbnail-80x80.png')">
+                    ⬇️ Descarregar PNG (80x80)
+                </button>
+            </div>
+            <div class="asset-preview">
+                <img id="thumb-svg" src="thumbnail-80x80.svg" alt="YetuStream Thumbnail" width="80" height="80" style="border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+            </div>
+        </div>
+
+        <!-- 2. Main Preview (590x300 px) -->
+        <div class="asset-card">
+            <div class="asset-header">
+                <div class="asset-title">
+                    <span>2. Main Preview Banner</span>
+                    <span class="asset-dimensions">590 × 300 px (Obrigatório)</span>
+                </div>
+                <button class="btn-download" onclick="exportSvgToPng('main-svg', 590, 300, 'yetustream-main-preview-590x300.png')">
+                    ⬇️ Descarregar PNG (590x300)
+                </button>
+            </div>
+            <div class="asset-preview">
+                <img id="main-svg" src="main-preview-590x300.svg" alt="YetuStream Main Preview" width="590" height="300" style="border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
+            </div>
+        </div>
+
+        <!-- 3. Inline Description Banner (750x420 px) -->
+        <div class="asset-card">
+            <div class="asset-header">
+                <div class="asset-title">
+                    <span>3. Banner da Descrição do Produto</span>
+                    <span class="asset-dimensions">750 × 420 px (Recomendado)</span>
+                </div>
+                <button class="btn-download" onclick="exportSvgToPng('banner-svg', 750, 420, 'yetustream-inline-banner-750x420.png')">
+                    ⬇️ Descarregar PNG (750x420)
+                </button>
+            </div>
+            <div class="asset-preview">
+                <img id="banner-svg" src="inline-banner-750x420.svg" alt="YetuStream Inline Banner" width="750" height="420" style="border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
+            </div>
+        </div>
+
+        <!-- Download All Button -->
+        <div class="download-all-bar">
+            <h3 style="margin-bottom: 10px;">Pronto para submeter no CodeCanyon?</h3>
+            <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">
+                Descarregue todos os ficheiros PNG com os tamanhos exatos exigidos pela Envato Market.
+            </p>
+            <button class="btn-download" style="font-size: 16px; padding: 12px 28px;" onclick="downloadAll()">
+                ⚡ Descarregar TODOS os PNGs para Submissão
+            </button>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Rasterization -->
+    <canvas id="export-canvas" style="display: none;"></canvas>
+
+    <script>
+        function exportSvgToPng(imgId, targetWidth, targetHeight, fileName) {
+            const img = document.getElementById(imgId);
+            const canvas = document.getElementById('export-canvas');
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+            const ctx = canvas.getContext('2d');
+
+            // Draw image on canvas
+            const tempImg = new Image();
+            tempImg.crossOrigin = 'anonymous';
+            tempImg.onload = function() {
+                ctx.clearRect(0, 0, targetWidth, targetHeight);
+                ctx.drawImage(tempImg, 0, 0, targetWidth, targetHeight);
+
+                // Convert to data URL and trigger download
+                const pngUrl = canvas.toDataURL('image/png');
+                const downloadLink = document.createElement('a');
+                downloadLink.href = pngUrl;
+                downloadLink.download = fileName;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+            };
+            tempImg.src = img.src;
+        }
+
+        function downloadAll() {
+            exportSvgToPng('thumb-svg', 80, 80, 'yetustream-thumbnail-80x80.png');
+            setTimeout(() => {
+                exportSvgToPng('main-svg', 590, 300, 'yetustream-main-preview-590x300.png');
+            }, 500);
+            setTimeout(() => {
+                exportSvgToPng('banner-svg', 750, 420, 'yetustream-inline-banner-750x420.png');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

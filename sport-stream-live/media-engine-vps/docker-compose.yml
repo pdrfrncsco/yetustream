@@ -1,0 +1,32 @@
+# ==============================================================================
+# YetuStream — Produção VPS Media Plane (MediaMTX em Docker)
+# ==============================================================================
+
+services:
+  media_engine:
+    image: bluenviron/mediamtx:latest-ffmpeg
+    container_name: yetustream_media_engine
+    restart: always
+    ports:
+      # Ingestão RTMP pública para OBS Studio e codificadores de estádio
+      - "1935:1935"
+      # WebRTC ICE UDP para sinalização de baixa latência
+      - "8189:8189/udp"
+      # Portas HTTP vinculadas ESTRITAMENTE a 127.0.0.1 (protegidas atrás do Nginx SSL)
+      - "127.0.0.1:8888:8888"   # LL-HLS Output
+      - "127.0.0.1:8889:8889"   # WebRTC WHEP / WHIP
+      - "127.0.0.1:9997:9997"   # MediaMTX Control API
+    environment:
+      - MTX_LOGLEVEL=info
+      - MTX_AUTHMETHOD=http
+      # Endpoint do WordPress no Alojamento Partilhado
+      - MTX_AUTHHTTPADDRESS=${WP_AUTH_URL:-https://seusite.com/wp-json/yetustream/v1/auth}
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+      - ./recordings:/recordings
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:9997/v3/paths/list || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,795 @@
+<?php
+/**
+ * Assistente de Instalação e Onboarding do YetuStream (Setup Wizard)
+ *
+ * @package YetuStream
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class SSL_Wizard {
+
+    /**
+     * Construtor
+     */
+    public function __construct() {
+        add_action( 'admin_menu', array( $this, 'register_wizard_menu' ) );
+        add_action( 'admin_init', array( $this, 'handle_activation_redirect' ) );
+        add_action( 'admin_init', array( $this, 'handle_wizard_submissions' ) );
+        add_action( 'wp_ajax_yetustream_wizard_test_vps', array( $this, 'ajax_test_vps' ) );
+    }
+
+    /**
+     * Regista a página do assistente no menu do WordPress
+     */
+    public function register_wizard_menu(): void {
+        add_submenu_page(
+            'edit.php?post_type=sport_event',
+            __( 'Assistente de Configuração — YetuStream', 'yetustream' ),
+            __( '🚀 Assistente de Início', 'yetustream' ),
+            'manage_options',
+            'yetustream-wizard',
+            array( $this, 'render_wizard_page' )
+        );
+    }
+
+    /**
+     * Redireciona para o assistente logo após a primeira ativação do plugin
+     */
+    public function handle_activation_redirect(): void {
+        if ( get_transient( 'yetustream_activation_redirect' ) ) {
+            delete_transient( 'yetustream_activation_redirect' );
+
+            // Evita redirecionamento em ativações em massa ou requisições AJAX
+            if ( ! isset( $_GET['activate-multi'] ) && ! wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
+                wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard' ) );
+                exit;
+            }
+        }
+    }
+
+    /**
+     * Processa a submissão dos passos do assistente
+     */
+    public function handle_wizard_submissions(): void {
+        if ( ! isset( $_POST['yetustream_wizard_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['yetustream_wizard_nonce'] ) ), 'yetustream_wizard_action' ) ) {
+            return;
+        }
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+
+        $step = isset( $_POST['wizard_step'] ) ? (int) $_POST['wizard_step'] : 1;
+
+        if ( 1 === $step ) {
+            // Passo 1: Servidor VPS
+            $hls_url = isset( $_POST['ssl_hls_url'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_hls_url'] ) ) : '';
+            $rtmp_url = isset( $_POST['ssl_rtmp_url'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_rtmp_url'] ) ) : '';
+            $webhook_secret = isset( $_POST['ssl_webhook_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_webhook_secret'] ) ) : '';
+
+            if ( ! empty( $hls_url ) ) {
+                if ( false === strpos( $hls_url, '/hls' ) ) {
+                    $hls_url = rtrim( $hls_url, '/' ) . '/hls';
+                }
+                update_option( 'ssl_hls_url', $hls_url );
+            }
+
+            if ( ! empty( $rtmp_url ) ) {
+                update_option( 'ssl_rtmp_url', $rtmp_url );
+            }
+
+            if ( ! empty( $webhook_secret ) ) {
+                update_option( 'ssl_webhook_secret', $webhook_secret );
+            }
+
+            wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=2' ) );
+            exit;
+        } elseif ( 2 === $step ) {
+            // Passo 2: Estilo & Desporto
+            $default_sport = isset( $_POST['yetustream_default_sport'] ) ? sanitize_text_field( wp_unslash( $_POST['yetustream_default_sport'] ) ) : 'football';
+            $accent_color  = isset( $_POST['yetustream_accent_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['yetustream_accent_color'] ) ) : '#0284c7';
+            $channel_name  = isset( $_POST['yetustream_channel_name'] ) ? sanitize_text_field( wp_unslash( $_POST['yetustream_channel_name'] ) ) : '';
+
+            update_option( 'yetustream_default_sport', $default_sport );
+            if ( $accent_color ) {
+                update_option( 'yetustream_accent_color', $accent_color );
+            }
+            if ( ! empty( $channel_name ) ) {
+                update_option( 'yetustream_channel_name', $channel_name );
+            }
+
+            wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=3' ) );
+            exit;
+        } elseif ( 3 === $step ) {
+            // Passo 3: Criação de Jogo de Demonstração
+            $create_demo = ! empty( $_POST['create_demo_match'] );
+
+            if ( $create_demo ) {
+                $team_home = isset( $_POST['team_home'] ) ? sanitize_text_field( wp_unslash( $_POST['team_home'] ) ) : __( 'Luanda', 'yetustream' );
+                $team_away = isset( $_POST['team_away'] ) ? sanitize_text_field( wp_unslash( $_POST['team_away'] ) ) : __( 'Benguela', 'yetustream' );
+                $sport     = get_option( 'yetustream_default_sport', 'football' );
+
+                $post_id = wp_insert_post( array(
+                    'post_title'   => "$team_home vs $team_away",
+                    'post_type'    => 'sport_event',
+                    'post_status'  => 'publish',
+                    'post_content' => __( 'Partida de abertura oficial transmitida com baixa latência pelo YetuStream Live.', 'yetustream' ),
+                ) );
+
+                if ( $post_id && ! is_wp_error( $post_id ) ) {
+                    $slug       = 'jogo_' . $post_id . '_' . substr( md5( wp_generate_password( 12, false ) ), 0, 6 );
+                    $stream_key = 'live_' . wp_generate_password( 24, false );
+
+                    update_post_meta( $post_id, '_ssl_team_home', $team_home );
+                    update_post_meta( $post_id, '_ssl_team_away', $team_away );
+                    update_post_meta( $post_id, '_ssl_score_home', 0 );
+                    update_post_meta( $post_id, '_ssl_score_away', 0 );
+                    update_post_meta( $post_id, '_ssl_match_period', '1ª Parte' );
+                    update_post_meta( $post_id, '_ssl_event_status', 'scheduled' );
+                    update_post_meta( $post_id, '_ssl_sport_type', $sport );
+                    update_post_meta( $post_id, '_ssl_channel_slug', $slug );
+                    update_post_meta( $post_id, '_ssl_stream_key', $stream_key );
+
+                    wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=done&demo_id=' . $post_id ) );
+                    exit;
+                }
+            }
+
+            wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=done' ) );
+            exit;
+        }
+    }
+
+    /**
+     * Teste AJAX de conexão direta com a VPS
+     */
+    public function ajax_test_vps(): void {
+        check_ajax_referer( 'yetustream_wizard_nonce', 'nonce' );
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Acesso não autorizado.', 'yetustream' ) ) );
+        }
+
+        $hls_url = isset( $_POST['hls_url'] ) ? sanitize_text_field( wp_unslash( $_POST['hls_url'] ) ) : get_option( 'ssl_hls_url', 'https://live.bolayetu.com/hls' );
+        if ( false === strpos( $hls_url, '/hls' ) ) {
+            $hls_url = rtrim( $hls_url, '/' ) . '/hls';
+        }
+
+        $start_time = microtime( true );
+        $response   = wp_remote_get( $hls_url, array(
+            'timeout'   => 7,
+            'sslverify' => false,
+        ) );
+        $duration   = round( ( microtime( true ) - $start_time ) * 1000 );
+
+        if ( is_wp_error( $response ) ) {
+            wp_send_json_error( array(
+                'status'  => 'error',
+                'latency' => $duration,
+                'message' => __( 'Falha ao conectar: ', 'yetustream' ) . $response->get_error_message() . __( ' (Certifique-se de que a Nuvem da Cloudflare está em CINZENTA / DNS Only).', 'yetustream' ),
+            ) );
+        }
+
+        $code = wp_remote_retrieve_response_code( $response );
+
+        if ( in_array( $code, array( 200, 301, 302, 401, 404 ), true ) ) {
+            wp_send_json_success( array(
+                'status'    => 'success',
+                'http_code' => $code,
+                'latency'   => $duration,
+                'message'   => sprintf( __( 'Conectado com sucesso ao Media Plane! Resposta HTTP %d em %d ms.', 'yetustream' ), $code, $duration ),
+            ) );
+        } else {
+            wp_send_json_error( array(
+                'status'    => 'warning',
+                'http_code' => $code,
+                'latency'   => $duration,
+                'message'   => sprintf( __( 'O servidor respondeu com código inesperado: %d (%d ms).', 'yetustream' ), $code, $duration ),
+            ) );
+        }
+    }
+
+    /**
+     * Renderiza o layout do Assistente de Configuração
+     */
+    public function render_wizard_page(): void {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Não tem permissão para aceder a esta página.', 'yetustream' ) );
+        }
+
+        $current_step = isset( $_GET['step'] ) ? sanitize_text_field( wp_unslash( $_GET['step'] ) ) : '1';
+        $nonce        = wp_create_nonce( 'yetustream_wizard_action' );
+        $ajax_nonce   = wp_create_nonce( 'yetustream_wizard_nonce' );
+
+        $hls_url        = get_option( 'ssl_hls_url', 'https://live.bolayetu.com/hls' );
+        $rtmp_url       = get_option( 'ssl_rtmp_url', 'rtmp://stream.bolayetu.com:1935' );
+        $webhook_secret = get_option( 'ssl_webhook_secret', '' );
+        if ( empty( $webhook_secret ) ) {
+            $webhook_secret = wp_generate_password( 32, false );
+        }
+
+        $default_sport = get_option( 'yetustream_default_sport', 'football' );
+        $accent_color  = get_option( 'yetustream_accent_color', '#0284c7' );
+        $channel_name  = get_option( 'yetustream_channel_name', get_bloginfo( 'name' ) );
+
+        $demo_id = isset( $_GET['demo_id'] ) ? (int) $_GET['demo_id'] : 0;
+        ?>
+        <style>
+            .yetustream-wizard-wrapper {
+                max-width: 820px;
+                margin: 30px auto;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                color: #1e293b;
+            }
+            .yetustream-wizard-header {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            .yetustream-wizard-logo {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+                color: #ffffff;
+                padding: 10px 24px;
+                border-radius: 9999px;
+                font-size: 18px;
+                font-weight: 800;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            }
+            .yetustream-wizard-logo span { color: #38bdf8; }
+            .yetustream-wizard-title {
+                font-size: 26px;
+                font-weight: 800;
+                color: #0f172a;
+                margin: 16px 0 6px 0;
+            }
+            .yetustream-wizard-subtitle {
+                font-size: 15px;
+                color: #64748b;
+                margin: 0;
+            }
+            /* Stepper */
+            .yetustream-steps-bar {
+                display: flex;
+                justify-content: space-between;
+                position: relative;
+                margin: 30px 0 40px 0;
+            }
+            .yetustream-steps-bar::before {
+                content: '';
+                position: absolute;
+                top: 20px;
+                left: 40px;
+                right: 40px;
+                height: 3px;
+                background: #e2e8f0;
+                z-index: 1;
+            }
+            .yetustream-step-item {
+                position: relative;
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+                flex: 1;
+            }
+            .yetustream-step-bubble {
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+                background: #ffffff;
+                border: 3px solid #cbd5e1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 800;
+                font-size: 15px;
+                color: #64748b;
+                transition: all 0.2s ease;
+            }
+            .yetustream-step-label {
+                font-size: 13px;
+                font-weight: 700;
+                color: #64748b;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+            .yetustream-step-item.is-active .yetustream-step-bubble {
+                border-color: #0284c7;
+                background: #0284c7;
+                color: #ffffff;
+                box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.2);
+            }
+            .yetustream-step-item.is-active .yetustream-step-label {
+                color: #0284c7;
+            }
+            .yetustream-step-item.is-done .yetustream-step-bubble {
+                border-color: #10b981;
+                background: #10b981;
+                color: #ffffff;
+            }
+            .yetustream-step-item.is-done .yetustream-step-label {
+                color: #10b981;
+            }
+
+            /* Card Content */
+            .yetustream-wizard-card {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 14px;
+                padding: 34px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            }
+            .yetustream-card-title {
+                margin: 0 0 8px 0;
+                font-size: 20px;
+                font-weight: 800;
+                color: #0f172a;
+            }
+            .yetustream-card-desc {
+                margin: 0 0 24px 0;
+                color: #64748b;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+            .yetustream-form-row {
+                margin-bottom: 20px;
+            }
+            .yetustream-form-row label {
+                display: block;
+                font-weight: 700;
+                font-size: 14px;
+                margin-bottom: 6px;
+                color: #334155;
+            }
+            .yetustream-form-row .description {
+                font-size: 12px;
+                color: #64748b;
+                margin-top: 4px;
+            }
+            .yetustream-input {
+                width: 100%;
+                padding: 10px 14px;
+                font-size: 14px;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                background: #f8fafc;
+                box-sizing: border-box;
+                transition: border-color 0.2s;
+            }
+            .yetustream-input:focus {
+                border-color: #0284c7;
+                background: #ffffff;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+            }
+            .yetustream-code-banner {
+                background: #0f172a;
+                color: #e2e8f0;
+                padding: 14px 18px;
+                border-radius: 8px;
+                font-family: monospace;
+                font-size: 13px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 24px;
+            }
+            .yetustream-code-banner code {
+                color: #38bdf8;
+                background: transparent;
+            }
+            .yetustream-btn-copy {
+                background: #1e293b;
+                color: #ffffff;
+                border: 1px solid #334155;
+                padding: 6px 12px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 600;
+                transition: background 0.2s;
+            }
+            .yetustream-btn-copy:hover {
+                background: #334155;
+            }
+            /* Botões de Ação */
+            .yetustream-actions-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px solid #f1f5f9;
+            }
+            .yetustream-btn-primary {
+                background: #0284c7;
+                color: #ffffff;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-weight: 700;
+                font-size: 15px;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                text-decoration: none;
+                transition: background 0.2s, transform 0.1s;
+            }
+            .yetustream-btn-primary:hover {
+                background: #0369a1;
+                color: #ffffff;
+            }
+            .yetustream-btn-secondary {
+                background: #f1f5f9;
+                color: #475569;
+                border: 1px solid #cbd5e1;
+                padding: 12px 20px;
+                border-radius: 8px;
+                font-weight: 700;
+                font-size: 14px;
+                cursor: pointer;
+                text-decoration: none;
+                transition: background 0.2s;
+            }
+            .yetustream-btn-secondary:hover {
+                background: #e2e8f0;
+                color: #1e293b;
+            }
+            /* Grid de Desportos */
+            .yetustream-sports-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 12px;
+                margin-bottom: 24px;
+            }
+            .yetustream-sport-choice {
+                border: 2px solid #e2e8f0;
+                border-radius: 10px;
+                padding: 16px 10px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            .yetustream-sport-choice:hover {
+                border-color: #94a3b8;
+            }
+            .yetustream-sport-choice.is-selected {
+                border-color: #0284c7;
+                background: #f0f9ff;
+            }
+            .yetustream-sport-icon {
+                font-size: 32px;
+                display: block;
+                margin-bottom: 6px;
+            }
+            .yetustream-sport-name {
+                font-size: 13px;
+                font-weight: 700;
+                color: #1e293b;
+            }
+            /* Diagnóstico VPS */
+            .yetustream-vps-test-box {
+                margin: 20px 0;
+                padding: 16px;
+                border-radius: 8px;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+            }
+            .yetustream-test-result {
+                margin-top: 10px;
+                padding: 10px 14px;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 600;
+                display: none;
+            }
+            .yetustream-test-result.success {
+                display: block;
+                background: #ecfdf5;
+                color: #065f46;
+                border: 1px solid #a7f3d0;
+            }
+            .yetustream-test-result.error {
+                display: block;
+                background: #fef2f2;
+                color: #991b1b;
+                border: 1px solid #fecaca;
+            }
+        </style>
+
+        <div class="yetustream-wizard-wrapper">
+            <!-- Header do Assistente -->
+            <div class="yetustream-wizard-header">
+                <div class="yetustream-wizard-logo">
+                    <span>📡</span> YetuStream <span>PRO</span>
+                </div>
+                <h1 class="yetustream-wizard-title"><?php esc_html_e( 'Assistente de Configuração Rápida', 'yetustream' ); ?></h1>
+                <p class="yetustream-wizard-subtitle"><?php esc_html_e( 'Configure a sua infraestrutura de streaming desportivo ao vivo em menos de 2 minutos.', 'yetustream' ); ?></p>
+            </div>
+
+            <!-- Barra de Progresso / Stepper -->
+            <div class="yetustream-steps-bar">
+                <div class="yetustream-step-item <?php echo '1' === $current_step ? 'is-active' : ( in_array( $current_step, array( '2', '3', 'done' ), true ) ? 'is-done' : '' ); ?>">
+                    <div class="yetustream-step-bubble">1</div>
+                    <div class="yetustream-step-label"><?php esc_html_e( 'Servidor VPS', 'yetustream' ); ?></div>
+                </div>
+                <div class="yetustream-step-item <?php echo '2' === $current_step ? 'is-active' : ( in_array( $current_step, array( '3', 'done' ), true ) ? 'is-done' : '' ); ?>">
+                    <div class="yetustream-step-bubble">2</div>
+                    <div class="yetustream-step-label"><?php esc_html_e( 'Marca & Desporto', 'yetustream' ); ?></div>
+                </div>
+                <div class="yetustream-step-item <?php echo '3' === $current_step ? 'is-active' : ( 'done' === $current_step ? 'is-done' : '' ); ?>">
+                    <div class="yetustream-step-bubble">3</div>
+                    <div class="yetustream-step-label"><?php esc_html_e( 'Partida & OBS', 'yetustream' ); ?></div>
+                </div>
+            </div>
+
+            <!-- Conteúdo dos Passos -->
+            <div class="yetustream-wizard-card">
+                <?php if ( '1' === $current_step ) : ?>
+                    <!-- PASSO 1: CONEXÃO COM O SERVIDOR DE VÍDEO (VPS) -->
+                    <h2 class="yetustream-card-title"><?php esc_html_e( 'Passo 1: Conectar o Servidor de Vídeo (Media Plane)', 'yetustream' ); ?></h2>
+                    <p class="yetustream-card-desc"><?php esc_html_e( 'O YetuStream utiliza uma arquitetura desacoplada: os vídeos são processados pela sua VPS (com Docker e MediaMTX) e o WordPress comanda o placar e o player.', 'yetustream' ); ?></p>
+
+                    <div class="yetustream-code-banner">
+                        <div>
+                            <span style="color:#94a3b8;"><?php esc_html_e( 'Instalação da VPS em 1 comando:', 'yetustream' ); ?></span><br>
+                            <code>curl -fsSL https://yetustream.com/install.sh | bash</code>
+                        </div>
+                        <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('curl -fsSL https://yetustream.com/install.sh | bash'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar', 2000);"><?php esc_html_e( 'Copiar', 'yetustream' ); ?></button>
+                    </div>
+
+                    <form method="post" action="">
+                        <input type="hidden" name="yetustream_wizard_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
+                        <input type="hidden" name="wizard_step" value="1" />
+
+                        <div class="yetustream-form-row">
+                            <label for="ssl_hls_url"><?php esc_html_e( 'URL de Saída HLS / LL-HLS da VPS (com /hls)', 'yetustream' ); ?></label>
+                            <input type="url" id="ssl_hls_url" name="ssl_hls_url" class="yetustream-input" value="<?php echo esc_attr( $hls_url ); ?>" required placeholder="https://live.seudominio.com/hls" />
+                            <div class="description"><?php esc_html_e( 'Endereço seguro HTTPS onde o Nginx entrega as transmissões para o player.', 'yetustream' ); ?></div>
+                        </div>
+
+                        <div class="yetustream-form-row">
+                            <label for="ssl_rtmp_url"><?php esc_html_e( 'URL de Ingestão RTMP (OBS Studio / Encoders)', 'yetustream' ); ?></label>
+                            <input type="text" id="ssl_rtmp_url" name="ssl_rtmp_url" class="yetustream-input" value="<?php echo esc_attr( $rtmp_url ); ?>" required placeholder="rtmp://stream.seudominio.com:1935" />
+                            <div class="description"><?php esc_html_e( 'Endereço da porta 1935 (com Nuvem Cinzenta no Cloudflare).', 'yetustream' ); ?></div>
+                        </div>
+
+                        <div class="yetustream-form-row">
+                            <label for="ssl_webhook_secret"><?php esc_html_e( 'Chave Secreta do Webhook (Uso Interno)', 'yetustream' ); ?></label>
+                            <div style="display:flex; gap:10px;">
+                                <input type="text" id="ssl_webhook_secret" name="ssl_webhook_secret" class="yetustream-input" value="<?php echo esc_attr( $webhook_secret ); ?>" required />
+                                <button type="button" class="yetustream-btn-secondary" onclick="document.getElementById('ssl_webhook_secret').value=Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b=>b.toString(16).padStart(2,'0')).join('');"><?php esc_html_e( 'Gerar', 'yetustream' ); ?></button>
+                            </div>
+                        </div>
+
+                        <!-- Teste AJAX VPS -->
+                        <div class="yetustream-vps-test-box">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <strong style="color: #0f172a;"><?php esc_html_e( 'Diagnóstico de Conectividade em Tempo Real', 'yetustream' ); ?></strong>
+                                    <div style="font-size: 13px; color: #64748b;"><?php esc_html_e( 'Verifique se a VPS já está online antes de continuar.', 'yetustream' ); ?></div>
+                                </div>
+                                <button type="button" id="btn-test-vps" class="yetustream-btn-secondary" style="border-color:#0284c7; color:#0284c7;">⚡ <?php esc_html_e( 'Testar Conexão com a VPS', 'yetustream' ); ?></button>
+                            </div>
+                            <div id="vps-test-feedback" class="yetustream-test-result"></div>
+                        </div>
+
+                        <div class="yetustream-actions-bar">
+                            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( 'Configurar Mais Tarde', 'yetustream' ); ?></a>
+                            <button type="submit" class="yetustream-btn-primary"><?php esc_html_e( 'Guardar e Avançar ➔', 'yetustream' ); ?></button>
+                        </div>
+                    </form>
+
+                <?php elseif ( '2' === $current_step ) : ?>
+                    <!-- PASSO 2: MARCA & DESPORTO -->
+                    <h2 class="yetustream-card-title"><?php esc_html_e( 'Passo 2: Desporto Principal e Identidade Visual', 'yetustream' ); ?></h2>
+                    <p class="yetustream-card-desc"><?php esc_html_e( 'Personalize as cores do player para combinar com o seu clube ou canal, e defina as regras desportivas padrão.', 'yetustream' ); ?></p>
+
+                    <form method="post" action="">
+                        <input type="hidden" name="yetustream_wizard_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
+                        <input type="hidden" name="wizard_step" value="2" />
+                        <input type="hidden" id="selected-sport" name="yetustream_default_sport" value="<?php echo esc_attr( $default_sport ); ?>" />
+
+                        <div class="yetustream-form-row">
+                            <label><?php esc_html_e( 'Selecione a Modalidade Desportiva Padrão', 'yetustream' ); ?></label>
+                            <div class="yetustream-sports-grid">
+                                <div class="yetustream-sport-choice <?php echo 'football' === $default_sport ? 'is-selected' : ''; ?>" data-sport="football">
+                                    <span class="yetustream-sport-icon">⚽</span>
+                                    <span class="yetustream-sport-name"><?php esc_html_e( 'Futebol', 'yetustream' ); ?></span>
+                                </div>
+                                <div class="yetustream-sport-choice <?php echo 'basketball' === $default_sport ? 'is-selected' : ''; ?>" data-sport="basketball">
+                                    <span class="yetustream-sport-icon">🏀</span>
+                                    <span class="yetustream-sport-name"><?php esc_html_e( 'Basquetebol', 'yetustream' ); ?></span>
+                                </div>
+                                <div class="yetustream-sport-choice <?php echo 'futsal' === $default_sport ? 'is-selected' : ''; ?>" data-sport="futsal">
+                                    <span class="yetustream-sport-icon">🥅</span>
+                                    <span class="yetustream-sport-name"><?php esc_html_e( 'Futsal', 'yetustream' ); ?></span>
+                                </div>
+                                <div class="yetustream-sport-choice <?php echo 'handball' === $default_sport ? 'is-selected' : ''; ?>" data-sport="handball">
+                                    <span class="yetustream-sport-icon">🤾</span>
+                                    <span class="yetustream-sport-name"><?php esc_html_e( 'Andebol', 'yetustream' ); ?></span>
+                                </div>
+                                <div class="yetustream-sport-choice <?php echo 'volleyball' === $default_sport ? 'is-selected' : ''; ?>" data-sport="volleyball">
+                                    <span class="yetustream-sport-icon">🏐</span>
+                                    <span class="yetustream-sport-name"><?php esc_html_e( 'Voleibol', 'yetustream' ); ?></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="yetustream-form-row">
+                            <label for="yetustream_channel_name"><?php esc_html_e( 'Nome do Canal / Plataforma', 'yetustream' ); ?></label>
+                            <input type="text" id="yetustream_channel_name" name="yetustream_channel_name" class="yetustream-input" value="<?php echo esc_attr( $channel_name ); ?>" />
+                        </div>
+
+                        <div class="yetustream-form-row">
+                            <label for="yetustream_accent_color"><?php esc_html_e( 'Cor de Destaque do Scoreboard e Player', 'yetustream' ); ?></label>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <input type="color" id="yetustream_accent_color" name="yetustream_accent_color" value="<?php echo esc_attr( $accent_color ); ?>" style="width: 44px; height: 44px; border: none; border-radius: 8px; cursor: pointer; padding: 2px;" />
+                                <span style="font-family: monospace; font-size: 15px; color: #475569;" id="color-hex-val"><?php echo esc_html( $accent_color ); ?></span>
+                            </div>
+                        </div>
+
+                        <div class="yetustream-actions-bar">
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-wizard&step=1' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( '⬅ Voltar', 'yetustream' ); ?></a>
+                            <button type="submit" class="yetustream-btn-primary"><?php esc_html_e( 'Guardar e Avançar ➔', 'yetustream' ); ?></button>
+                        </div>
+                    </form>
+
+                <?php elseif ( '3' === $current_step ) : ?>
+                    <!-- PASSO 3: PARTIDA DE TESTE & OBS -->
+                    <h2 class="yetustream-card-title"><?php esc_html_e( 'Passo 3: Criar Primeira Partida de Teste', 'yetustream' ); ?></h2>
+                    <p class="yetustream-card-desc"><?php esc_html_e( 'Vamos gerar uma partida pronta para testar o envio de vídeo com o OBS Studio ou vMix.', 'yetustream' ); ?></p>
+
+                    <form method="post" action="">
+                        <input type="hidden" name="yetustream_wizard_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
+                        <input type="hidden" name="wizard_step" value="3" />
+
+                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px; margin-bottom: 24px;">
+                            <label style="display:flex; align-items:center; gap:10px; font-weight:700; cursor:pointer;">
+                                <input type="checkbox" name="create_demo_match" value="1" checked="checked" style="width:18px; height:18px;" />
+                                <?php esc_html_e( 'Sim, criar uma partida de demonstração agora', 'yetustream' ); ?>
+                            </label>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px;">
+                                <div>
+                                    <label style="font-size:13px; color:#475569; display:block; margin-bottom:4px;"><?php esc_html_e( 'Equipa da Casa', 'yetustream' ); ?></label>
+                                    <input type="text" name="team_home" value="Luanda" class="yetustream-input" />
+                                </div>
+                                <div>
+                                    <label style="font-size:13px; color:#475569; display:block; margin-bottom:4px;"><?php esc_html_e( 'Equipa Visitante', 'yetustream' ); ?></label>
+                                    <input type="text" name="team_away" value="Benguela" class="yetustream-input" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="yetustream-actions-bar">
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-wizard&step=2' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( '⬅ Voltar', 'yetustream' ); ?></a>
+                            <button type="submit" class="yetustream-btn-primary"><?php esc_html_e( 'Concluir Configuração 🎉', 'yetustream' ); ?></button>
+                        </div>
+                    </form>
+
+                <?php elseif ( 'done' === $current_step ) : ?>
+                    <!-- PASSO FINAL: SUCESSO & CREDENCIAIS OBS -->
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <span style="font-size: 54px;">🎉</span>
+                        <h2 class="yetustream-card-title" style="font-size: 24px; margin-top: 10px;"><?php esc_html_e( 'Tudo Pronto para a Sua Primeira Transmissão!', 'yetustream' ); ?></h2>
+                        <p class="yetustream-card-desc"><?php esc_html_e( 'A infraestrutura está configurada e o seu player de alta performance está pronto.', 'yetustream' ); ?></p>
+                    </div>
+
+                    <?php if ( $demo_id ) :
+                        $demo_key  = get_post_meta( $demo_id, '_ssl_stream_key', true );
+                        $demo_slug = get_post_meta( $demo_id, '_ssl_channel_slug', true );
+                        $demo_url  = get_permalink( $demo_id );
+                    ?>
+                        <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+                            <h3 style="color: #38bdf8; margin: 0 0 16px 0; font-size: 16px;">📹 <?php esc_html_e( 'Dados para colar no OBS Studio / vMix:', 'yetustream' ); ?></h3>
+
+                            <div style="margin-bottom: 14px;">
+                                <span style="font-size: 12px; color: #94a3b8; display: block; margin-bottom: 4px;"><?php esc_html_e( 'Servidor (URL RTMP):', 'yetustream' ); ?></span>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="text" readonly value="<?php echo esc_attr( $rtmp_url ); ?>" class="yetustream-input" style="background:#1e293b; color:#38bdf8; font-family:monospace;" />
+                                    <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('<?php echo esc_js( $rtmp_url ); ?>'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar', 2000);"><?php esc_html_e( 'Copiar', 'yetustream' ); ?></button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <span style="font-size: 12px; color: #94a3b8; display: block; margin-bottom: 4px;"><?php esc_html_e( 'Chave da Transmissão (Stream Key):', 'yetustream' ); ?></span>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="text" readonly value="<?php echo esc_attr( $demo_slug . '?key=' . $demo_key ); ?>" class="yetustream-input" style="background:#1e293b; color:#4ade80; font-family:monospace;" />
+                                    <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('<?php echo esc_js( $demo_slug . '?key=' . $demo_key ); ?>'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar', 2000);"><?php esc_html_e( 'Copiar', 'yetustream' ); ?></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom: 20px;">
+                            <a href="<?php echo esc_url( $demo_url ); ?>" target="_blank" class="yetustream-btn-primary">▶ <?php esc_html_e( 'Ver Jogo ao Vivo no Navegador', 'yetustream' ); ?></a>
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-operator&event_id=' . $demo_id ) ); ?>" target="_blank" class="yetustream-btn-secondary">🎛️ <?php esc_html_e( 'Abrir Painel do Operador', 'yetustream' ); ?></a>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="yetustream-actions-bar" style="justify-content: center;">
+                        <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( 'Ir para o Painel YetuStream', 'yetustream' ); ?></a>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Seleção de Desportos
+                const sportChoices = document.querySelectorAll('.yetustream-sport-choice');
+                const selectedSportInput = document.getElementById('selected-sport');
+                if (sportChoices.length && selectedSportInput) {
+                    sportChoices.forEach(function(choice) {
+                        choice.addEventListener('click', function() {
+                            sportChoices.forEach(c => c.classList.remove('is-selected'));
+                            this.classList.add('is-selected');
+                            selectedSportInput.value = this.getAttribute('data-sport');
+                        });
+                    });
+                }
+
+                // Sincronização do Color Picker com o Hex
+                const colorInput = document.getElementById('yetustream_accent_color');
+                const hexVal = document.getElementById('color-hex-val');
+                if (colorInput && hexVal) {
+                    colorInput.addEventListener('input', function() {
+                        hexVal.textContent = this.value;
+                    });
+                }
+
+                // Teste AJAX de Conexão VPS
+                const btnTestVps = document.getElementById('btn-test-vps');
+                const feedbackBox = document.getElementById('vps-test-feedback');
+                const hlsInput = document.getElementById('ssl_hls_url');
+
+                if (btnTestVps && feedbackBox && hlsInput) {
+                    btnTestVps.addEventListener('click', function() {
+                        btnTestVps.disabled = true;
+                        btnTestVps.textContent = '⏳ A testar...';
+                        feedbackBox.className = 'yetustream-test-result';
+                        feedbackBox.style.display = 'none';
+
+                        const formData = new FormData();
+                        formData.append('action', 'yetustream_wizard_test_vps');
+                        formData.append('nonce', '<?php echo esc_js( $ajax_nonce ); ?>');
+                        formData.append('hls_url', hlsInput.value);
+
+                        fetch(ajaxurl, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            btnTestVps.disabled = false;
+                            btnTestVps.textContent = '⚡ Testar Conexão com a VPS';
+                            if (data.success) {
+                                feedbackBox.className = 'yetustream-test-result success';
+                                feedbackBox.innerHTML = '🟢 ' + data.data.message;
+                            } else {
+                                feedbackBox.className = 'yetustream-test-result error';
+                                feedbackBox.innerHTML = '🔴 ' + (data.data.message || 'Erro de conexão.');
+                            }
+                            feedbackBox.style.display = 'block';
+                        })
+                        .catch(err => {
+                            btnTestVps.disabled = false;
+                            btnTestVps.textContent = '⚡ Testar Conexão com a VPS';
+                            feedbackBox.className = 'yetustream-test-result error';
+                            feedbackBox.innerHTML = '🔴 Falha na requisição AJAX: ' + err.message;
+                            feedbackBox.style.display = 'block';
+                        });
+                    });
+                }
+            });
+        </script>
+        <?php
+    }
+}

@@ -1,0 +1,583 @@
+<?php
+/**
+ * Endpoints REST API para YetuStream
+ * (Webhook MediaMTX Auth, Score Polling & Live Match Operator)
+ *
+ * @package YetuStream
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class SSL_API {
+
+    /**
+     * Namespace principal da API REST
+     */
+    const NAMESPACE = 'yetustream/v1';
+
+    /**
+     * Namespace de retrocompatibilidade
+     */
+    const LEGACY_NAMESPACE = 'sportstream/v1';
+
+    /**
+     * Construtor
+     */
+    public function __construct() {
+        add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+    }
+
+    /**
+     * Regista as rotas da REST API (em ambos os namespaces para compatibilidade total)
+     */
+    public function register_routes(): void {
+        $namespaces = array( self::NAMESPACE, self::LEGACY_NAMESPACE );
+
+        foreach ( $namespaces as $ns ) {
+            // 1. Webhook de Autenticação do MediaMTX (publish / read)
+            register_rest_route( $ns, '/auth', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'handle_mediamtx_auth' ),
+                'permission_callback' => '__return_true',
+            ) );
+
+            // 2. Consulta pública de placar, cronómetro e eventos em tempo real (Polling frontend)
+            register_rest_route( $ns, '/score/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::READABLE, // GET
+                'callback'            => array( $this, 'get_score' ),
+                'permission_callback' => '__return_true',
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
+            // 3. Atualização rápida de placar e período (Painel Admin & Consola do Operador)
+            register_rest_route( $ns, '/score/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'update_score' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
+            // 4. Controlo do Cronómetro do Jogo (Iniciar, Pausar, Repor, Compensação)
+            register_rest_route( $ns, '/operator/clock/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'handle_operator_clock' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
+            // 5. Registo de Acontecimentos / Eventos (Golos, Cartões, Substituições)
+            register_rest_route( $ns, '/operator/event/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'handle_operator_event' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+        }
+    }
+
+    /**
+     * Validação flexível e segura de permissões do operador
+     * (Suporta sessão administrativa do WordPress OU Token Secreto do Operador)
+     *
+     * @param WP_REST_Request $request
+     * @return bool
+     */
+    public function check_operator_permission( WP_REST_Request $request ): bool {
+        // 1. Utilizador com sessão iniciada e capacidade de editar posts
+        if ( current_user_can( 'edit_posts' ) ) {
+            return true;
+        }
+
+        $post_id = (int) $request['id'];
+        if ( ! $post_id ) {
+            return false;
+        }
+
+        // 2. Validação por Token Secreto do Operador (Header ou Parâmetro)
+        $token = $request->get_header( 'x-ssl-operator-token' );
+        if ( empty( $token ) ) {
+            $token = $request->get_param( 'operator_token' );
+        }
+
+        $saved_token = get_post_meta( $post_id, '_ssl_operator_token', true );
+
+        if ( ! empty( $token ) && ! empty( $saved_token ) && hash_equals( $saved_token, $token ) ) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Trata o webhook enviado pelo MediaMTX
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_mediamtx_auth( WP_REST_Request $request ): WP_REST_Response {
+        $body   = $request->get_body();
+        $params = $request->get_json_params();
+        if ( empty( $params ) && ! empty( $body ) ) {
+            $params = json_decode( $body, true );
+        }
+        if ( empty( $params ) ) {
+            $params = $request->get_params();
+        }
+
+        $action   = isset( $params['action'] ) ? sanitize_text_field( $params['action'] ) : '';
+        $path     = isset( $params['path'] ) ? sanitize_text_field( $params['path'] ) : '';
+        $query    = isset( $params['query'] ) ? (string) $params['query'] : '';
+        $password = isset( $params['password'] ) ? (string) $params['password'] : '';
+
+        // Validação de Leitura / Playback (HLS & WebRTC WHEP)
+        if ( in_array( $action, array( 'read', 'playback' ), true ) ) {
+            $events = get_posts( array(
+                'post_type'      => 'sport_event',
+                'posts_per_page' => 1,
+                'post_status'    => array( 'publish', 'future', 'draft' ),
+                'meta_query'     => array(
+                    array(
+                        'key'     => '_ssl_channel_slug',
+                        'value'   => $path,
+                        'compare' => '=',
+                    ),
+                ),
+            ) );
+
+            // Se o evento não for encontrado ou se for público, concede leitura livre
+            if ( empty( $events ) ) {
+                return new WP_REST_Response( array( 'status' => 'OK' ), 200 );
+            }
+
+            $event_id    = $events[0]->ID;
+            $access_type = get_post_meta( $event_id, '_ssl_access_type', true );
+
+            // Acesso público: leitura livre sem exigência de token
+            if ( empty( $access_type ) || 'public' === $access_type ) {
+                return new WP_REST_Response( array( 'status' => 'OK' ), 200 );
+            }
+
+            // Acesso restrito Pay-Per-View: validação do token criptográfico assinado
+            parse_str( $query, $query_params );
+            $token   = isset( $query_params['token'] ) ? sanitize_text_field( $query_params['token'] ) : '';
+            $expires = isset( $query_params['expires'] ) ? absint( $query_params['expires'] ) : 0;
+            $user_id = isset( $query_params['user'] ) ? absint( $query_params['user'] ) : 0;
+
+            if ( empty( $token ) || empty( $expires ) ) {
+                return new WP_REST_Response( array(
+                    'error'   => 'Playback token missing',
+                    'message' => 'Esta transmissão requer bilhete Pay-Per-View com token de acesso.',
+                ), 401 );
+            }
+
+            if ( SSL_PPV::validate_playback_token( $path, $token, $expires, $user_id ) ) {
+                return new WP_REST_Response( array( 'status' => 'OK' ), 200 );
+            }
+
+            return new WP_REST_Response( array(
+                'error'   => 'Invalid or expired playback token',
+                'message' => 'Token de reprodução inválido, expirado ou bilhete não adquirido.',
+            ), 401 );
+        }
+
+        // Validação de publicação (OBS Studio / vMix / WebRTC WHIP)
+        if ( 'publish' === $action ) {
+            $raw_path = trim( $path, '/' );
+            if ( strpos( $raw_path, '?' ) !== false ) {
+                list( $raw_path, $path_query ) = explode( '?', $raw_path, 2 );
+                if ( empty( $query ) ) {
+                    $query = $path_query;
+                }
+            }
+            $clean_path = preg_replace( '#^(live|stream)/#', '', $raw_path );
+
+            parse_str( $query, $query_params );
+            $provided_key = isset( $query_params['key'] ) ? sanitize_text_field( $query_params['key'] ) : '';
+
+            // Fallback caso a chave venha no corpo da query sem "key="
+            if ( empty( $provided_key ) && ! empty( $query ) && strpos( $query, '=' ) === false ) {
+                $provided_key = sanitize_text_field( $query );
+            }
+
+            // Fallback caso a chave tenha vindo no campo password (autenticação HTTP básica do encoder)
+            if ( empty( $provided_key ) && ! empty( $password ) ) {
+                $provided_key = sanitize_text_field( $password );
+            }
+
+            if ( empty( $raw_path ) || empty( $provided_key ) ) {
+                return new WP_REST_Response( array(
+                    'error'   => 'Missing path or stream key',
+                    'message' => 'Parâmetros path ou chave de stream ausentes.',
+                ), 401 );
+            }
+
+            $master_secret = (string) get_option( 'ssl_webhook_secret', '' );
+
+            // Procurar evento desportivo compatível por slug (suporta slugs com ou sem prefixo)
+            $slugs_to_search = array_unique( array_filter( array( $raw_path, $clean_path ) ) );
+
+            $events = get_posts( array(
+                'post_type'      => 'sport_event',
+                'posts_per_page' => 1,
+                'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private', 'auto-draft' ),
+                'meta_query'     => array(
+                    array(
+                        'key'     => '_ssl_channel_slug',
+                        'value'   => $slugs_to_search,
+                        'compare' => 'IN',
+                    ),
+                ),
+            ) );
+
+            // Caso de teste com Master Secret se o evento específico não existir
+            if ( empty( $events ) ) {
+                if ( ! empty( $master_secret ) && hash_equals( $master_secret, $provided_key ) ) {
+                    return new WP_REST_Response( array(
+                        'status'   => 'OK',
+                        'event_id' => 0,
+                        'message'  => 'Stream autorizado via Master Webhook Secret em modo de teste.',
+                    ), 200 );
+                }
+
+                return new WP_REST_Response( array(
+                    'error'   => 'Stream channel not found',
+                    'message' => 'Nenhum canal associado a este slug (' . esc_html( $clean_path ) . '). Crie um evento em YetuStream > Adicionar Novo Evento.',
+                ), 401 );
+            }
+
+            $event_id     = $events[0]->ID;
+            $saved_key    = (string) get_post_meta( $event_id, '_ssl_stream_key', true );
+            $event_status = get_post_meta( $event_id, '_ssl_event_status', true );
+
+            // Validação de segurança: aceita a chave da partida OU a chave mestra global
+            $key_is_valid = false;
+            if ( ! empty( $saved_key ) && hash_equals( $saved_key, $provided_key ) ) {
+                $key_is_valid = true;
+            } elseif ( ! empty( $master_secret ) && hash_equals( $master_secret, $provided_key ) ) {
+                $key_is_valid = true;
+            }
+
+            if ( ! $key_is_valid ) {
+                return new WP_REST_Response( array(
+                    'error'   => 'Invalid stream key',
+                    'message' => 'Chave de transmissão inválida para o canal ' . esc_html( $clean_path ) . '.',
+                ), 401 );
+            }
+
+            // Se o post foi aberto mas ainda é auto-draft, promover para publicação automática
+            if ( 'auto-draft' === $events[0]->post_status ) {
+                wp_update_post( array(
+                    'ID'          => $event_id,
+                    'post_status' => 'publish',
+                ) );
+            }
+
+            // Atualização automática de status para 'live' (mesmo que o jogo estivesse anteriormente 'ended' ou 'scheduled')
+            update_post_meta( $event_id, '_ssl_event_status', 'live' );
+
+            return new WP_REST_Response( array(
+                'status'   => 'OK',
+                'event_id' => $event_id,
+                'message'  => 'Stream autorizado com sucesso.',
+            ), 200 );
+        }
+
+        // Desconexão do Encoder (OBS Studio desconectou)
+        if ( 'unpublish' === $action ) {
+            return new WP_REST_Response( array(
+                'status'  => 'OK',
+                'message' => 'Desconexão de stream registada com sucesso.',
+            ), 200 );
+        }
+
+        return new WP_REST_Response( array(
+            'error'   => 'Unsupported action',
+            'message' => 'Ação de stream desconhecida.',
+        ), 401 );
+    }
+
+    /**
+     * Retorna o placar, cronómetro e estado atual do jogo
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function get_score( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+        }
+
+        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
+        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
+        $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
+        $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
+        $score_home     = (int) get_post_meta( $post_id, '_ssl_score_home', true );
+        $score_away     = (int) get_post_meta( $post_id, '_ssl_score_away', true );
+        $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
+        $event_status   = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
+        $channel_slug   = get_post_meta( $post_id, '_ssl_channel_slug', true );
+
+        // Cálculo de Espectadores ao Vivo (MediaMTX Readers + Prova Social)
+        $viewers_count = 0;
+        if ( 'live' === $event_status ) {
+            $transient_key  = 'ssl_viewers_' . $post_id;
+            $cached_viewers = get_transient( $transient_key );
+
+            if ( false !== $cached_viewers ) {
+                $viewers_count = (int) $cached_viewers;
+            } else {
+                $base_viewers = (int) get_option( 'ssl_viewers_base', 0 );
+                $multiplier   = (float) get_option( 'ssl_viewers_multiplier', 1.0 );
+                $real_readers = 0;
+
+                // Tentar consultar API interna do MediaMTX se configurada
+                $mediamtx_api = get_option( 'ssl_mediamtx_api_url', '' );
+                if ( ! empty( $mediamtx_api ) && ! empty( $channel_slug ) ) {
+                    $api_endpoint = rtrim( $mediamtx_api, '/' ) . '/v3/paths/get/' . $channel_slug;
+                    $resp = wp_remote_get( $api_endpoint, array( 'timeout' => 1 ) );
+                    if ( ! is_wp_error( $resp ) && 200 === wp_remote_retrieve_response_code( $resp ) ) {
+                        $body_data = json_decode( wp_remote_retrieve_body( $resp ), true );
+                        if ( isset( $body_data['readers'] ) && is_array( $body_data['readers'] ) ) {
+                            $real_readers = count( $body_data['readers'] );
+                        } elseif ( isset( $body_data['readerCount'] ) ) {
+                            $real_readers = (int) $body_data['readerCount'];
+                        }
+                    }
+                }
+
+                $viewers_count = (int) round( ( $real_readers * $multiplier ) + $base_viewers );
+                if ( $viewers_count < 1 && $base_viewers > 0 ) {
+                    $viewers_count = $base_viewers;
+                }
+
+                // Cache de 3 segundos para proteger o WordPress e VPS sob picos de audiência
+                set_transient( $transient_key, $viewers_count, 3 );
+            }
+        }
+
+        // Dados do Cronómetro
+        $clock_status   = get_post_meta( $post_id, '_ssl_clock_status', true ) ?: 'stopped';
+        $clock_minute   = (int) get_post_meta( $post_id, '_ssl_clock_minute', true );
+        $clock_seconds  = (int) get_post_meta( $post_id, '_ssl_clock_seconds', true );
+        $clock_stoppage = (int) get_post_meta( $post_id, '_ssl_clock_stoppage', true );
+        $clock_started  = (int) get_post_meta( $post_id, '_ssl_clock_started_at', true );
+
+        // Se o relógio estiver a rodar, calcular tempo exato decorrido para sincronização perfeita
+        if ( 'running' === $clock_status && $clock_started > 0 ) {
+            $elapsed_since_start = time() - $clock_started;
+            if ( $elapsed_since_start > 0 ) {
+                $total_seconds = ( $clock_minute * 60 ) + $clock_seconds + $elapsed_since_start;
+                $clock_minute  = (int) floor( $total_seconds / 60 );
+                $clock_seconds = $total_seconds % 60;
+            }
+        }
+
+        // Histórico de Acontecimentos / Eventos
+        $events_json = get_post_meta( $post_id, '_ssl_events_log', true ) ?: '[]';
+        $events_list = json_decode( $events_json, true ) ?: array();
+
+        // Último evento para disparo de notificações / celebrações no player
+        $latest_event = ! empty( $events_list ) ? end( $events_list ) : null;
+
+        $hls_url    = get_option( 'ssl_hls_url', 'http://localhost:8888' );
+        $stream_url = rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8';
+
+        return new WP_REST_Response( array(
+            'id'             => $post_id,
+            'team_home'      => $team_home,
+            'team_away'      => $team_away,
+            'team_home_logo' => $team_home_logo,
+            'team_away_logo' => $team_away_logo,
+            'score_home'     => $score_home,
+            'score_away'     => $score_away,
+            'match_period'   => $match_period,
+            'event_status'   => $event_status,
+            'viewers_count'  => $viewers_count,
+            'stream_url'     => $stream_url,
+            'clock'          => array(
+                'status'      => $clock_status,
+                'minute'      => $clock_minute,
+                'seconds'     => $clock_seconds,
+                'stoppage'    => $clock_stoppage,
+                'started_at'  => $clock_started,
+                'server_time' => time(),
+            ),
+            'events'       => array_slice( $events_list, -10 ),
+            'latest_event' => $latest_event,
+        ), 200 );
+    }
+
+    /**
+     * Atualização do placar via consola do operador ou painel administrativo
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function update_score( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+
+        if ( isset( $params['score_home'] ) ) {
+            update_post_meta( $post_id, '_ssl_score_home', absint( $params['score_home'] ) );
+        }
+        if ( isset( $params['score_away'] ) ) {
+            update_post_meta( $post_id, '_ssl_score_away', absint( $params['score_away'] ) );
+        }
+        if ( isset( $params['match_period'] ) ) {
+            update_post_meta( $post_id, '_ssl_match_period', sanitize_text_field( $params['match_period'] ) );
+        }
+        if ( isset( $params['event_status'] ) ) {
+            update_post_meta( $post_id, '_ssl_event_status', sanitize_text_field( $params['event_status'] ) );
+        }
+
+        return $this->get_score( $request );
+    }
+
+    /**
+     * Gestão do Cronómetro pela Consola do Operador
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_operator_clock( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+        $action = isset( $params['action'] ) ? sanitize_text_field( $params['action'] ) : 'start';
+
+        $current_min = isset( $params['minute'] ) ? absint( $params['minute'] ) : (int) get_post_meta( $post_id, '_ssl_clock_minute', true );
+        $current_sec = isset( $params['seconds'] ) ? absint( $params['seconds'] ) : (int) get_post_meta( $post_id, '_ssl_clock_seconds', true );
+
+        if ( 'start' === $action ) {
+            update_post_meta( $post_id, '_ssl_clock_status', 'running' );
+            update_post_meta( $post_id, '_ssl_clock_minute', $current_min );
+            update_post_meta( $post_id, '_ssl_clock_seconds', $current_sec );
+            update_post_meta( $post_id, '_ssl_clock_started_at', time() );
+            // Se o jogo estava agendado, muda para live automaticamente
+            $status = get_post_meta( $post_id, '_ssl_event_status', true );
+            if ( 'scheduled' === $status ) {
+                update_post_meta( $post_id, '_ssl_event_status', 'live' );
+            }
+        } elseif ( 'pause' === $action ) {
+            update_post_meta( $post_id, '_ssl_clock_status', 'paused' );
+            update_post_meta( $post_id, '_ssl_clock_minute', $current_min );
+            update_post_meta( $post_id, '_ssl_clock_seconds', $current_sec );
+            update_post_meta( $post_id, '_ssl_clock_started_at', 0 );
+        } elseif ( 'reset' === $action ) {
+            update_post_meta( $post_id, '_ssl_clock_status', 'stopped' );
+            update_post_meta( $post_id, '_ssl_clock_minute', 0 );
+            update_post_meta( $post_id, '_ssl_clock_seconds', 0 );
+            update_post_meta( $post_id, '_ssl_clock_stoppage', 0 );
+            update_post_meta( $post_id, '_ssl_clock_started_at', 0 );
+        } elseif ( 'set_stoppage' === $action ) {
+            $stoppage = isset( $params['stoppage'] ) ? absint( $params['stoppage'] ) : 0;
+            update_post_meta( $post_id, '_ssl_clock_stoppage', $stoppage );
+        }
+
+        if ( ! empty( $params['period'] ) ) {
+            update_post_meta( $post_id, '_ssl_match_period', sanitize_text_field( $params['period'] ) );
+            if ( 'Terminado' === $params['period'] ) {
+                update_post_meta( $post_id, '_ssl_event_status', 'ended' );
+                update_post_meta( $post_id, '_ssl_clock_status', 'stopped' );
+            }
+        }
+
+        return $this->get_score( $request );
+    }
+
+    /**
+     * Registo e Gestão de Acontecimentos / Eventos da Partida
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_operator_event( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+        $action = isset( $params['action'] ) ? sanitize_text_field( $params['action'] ) : 'add_event';
+
+        $events_json = get_post_meta( $post_id, '_ssl_events_log', true ) ?: '[]';
+        $events_list = json_decode( $events_json, true ) ?: array();
+
+        if ( 'add_event' === $action ) {
+            $new_event = array(
+                'id'         => uniqid( 'ev_' ),
+                'type'       => sanitize_text_field( $params['type'] ?? 'goal' ),
+                'team'       => sanitize_text_field( $params['team'] ?? 'home' ),
+                'minute'     => absint( $params['minute'] ?? 0 ),
+                'player'     => sanitize_text_field( $params['player'] ?? '' ),
+                'extra_info' => sanitize_text_field( $params['extra_info'] ?? '' ),
+                'created_at' => time(),
+            );
+
+            $events_list[] = $new_event;
+            update_post_meta( $post_id, '_ssl_events_log', wp_json_encode( $events_list ) );
+
+            return new WP_REST_Response( array(
+                'status'  => 'OK',
+                'event'   => $new_event,
+                'message' => 'Evento adicionado com sucesso.',
+            ), 200 );
+        } elseif ( 'delete_event' === $action ) {
+            $event_id = sanitize_text_field( $params['event_id'] ?? '' );
+            $events_list = array_values( array_filter( $events_list, function( $item ) use ( $event_id ) {
+                return ( ( $item['id'] ?? '' ) !== $event_id );
+            } ) );
+
+            update_post_meta( $post_id, '_ssl_events_log', wp_json_encode( $events_list ) );
+
+            return new WP_REST_Response( array(
+                'status'  => 'OK',
+                'message' => 'Evento removido com sucesso.',
+            ), 200 );
+        }
+
+        return new WP_REST_Response( array( 'error' => 'Ação de evento inválida' ), 400 );
+    }
+}

@@ -1,0 +1,64 @@
+# ==============================================================================
+# KyandaStream Live — MediaMTX Server Configuration (Media Plane)
+# ==============================================================================
+
+logLevel: info
+logDestinations: [stdout]
+
+# ------------------------------------------------------------------------------
+# 1. Autenticação HTTP via Webhook do Control Plane (WordPress)
+# ------------------------------------------------------------------------------
+# O MediaMTX envia POST com JSON { "action", "path", "query", "ip", ... }
+# Se o WordPress responder HTTP 200, a transmissão é autorizada.
+authMethod: http
+authHTTPAddress: http://wordpress:80/wp-json/yetustream/v1/auth
+
+# FALLBACK PARA TESTES ISOLADOS (SEM WORDPRESS):
+# Se quiseres testar o MediaMTX sozinho sem validar chaves no WordPress,
+# altera authMethod para internal:
+# authMethod: internal
+
+# ------------------------------------------------------------------------------
+# 2. Ingestão RTMP (:1935) — OBS Studio, Encoders de Hardware, vMix
+# ------------------------------------------------------------------------------
+rtmp: yes
+rtmpAddress: :1935
+
+# ------------------------------------------------------------------------------
+# 3. Distribuição Low-Latency HLS (:8888) — Player Web e Dispositivos Móveis
+# ------------------------------------------------------------------------------
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+hlsAllowOrigins: ['*']
+
+# ------------------------------------------------------------------------------
+# 4. Distribuição e Ingestão WebRTC (:8889, UDP :8189) — WHIP / WHEP
+# ------------------------------------------------------------------------------
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcAllowOrigins: ['*']
+
+# ------------------------------------------------------------------------------
+# 5. API de Controlo MediaMTX (:9997)
+# ------------------------------------------------------------------------------
+api: yes
+apiAddress: :9997
+
+# ------------------------------------------------------------------------------
+# 6. Regras de Caminhos de Streams (Paths) & Gravação Opcional (VOD)
+# ------------------------------------------------------------------------------
+paths:
+  all_others:
+    # Gravação automática de jogos em formato fmp4 (evita corrupção se a live cair)
+    # Para ativar, descomenta as linhas abaixo:
+    # record: yes
+    # recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+    # recordFormat: fmp4
+    # recordPartDuration: 1s
+    # recordSegmentDuration: 1h
+    # recordDeleteAfter: 7d

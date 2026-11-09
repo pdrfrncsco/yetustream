@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 300" width="590" height="300">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="mainBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060913"/>
+      <stop offset="50%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <!-- Cyan / Blue Accents -->
+    <linearGradient id="cyanBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+
+    <!-- Emerald Green for Live / Success -->
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+
+    <!-- Gold Accent -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+
+    <!-- Subtle Glow Filter -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <!-- Card Shadow -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+
+    <!-- Pitch Pattern / Stadium Lights -->
+    <radialGradient id="stadiumGlow" cx="80%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#0284c7" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 1. Background Canvas -->
+  <rect width="590" height="300" fill="url(#mainBg)"/>
+  <rect width="590" height="300" fill="url(#stadiumGlow)"/>
+
+  <!-- Subtle Grid Lines -->
+  <path d="M 0 50 L 590 50 M 0 100 L 590 100 M 0 150 L 590 150 M 0 200 L 590 200 M 0 250 L 590 250" stroke="#1e293b" stroke-width="0.5" stroke-opacity="0.3"/>
+  <path d="M 100 0 L 100 300 M 200 0 L 200 300 M 300 0 L 300 300 M 400 0 L 400 300 M 500 0 L 500 300" stroke="#1e293b" stroke-width="0.5" stroke-opacity="0.3"/>
+
+  <!-- 2. Left Column: Brand, Headline, Feature Pills -->
+  <!-- Logo Badge -->
+  <g transform="translate(24, 22)">
+    <rect width="28" height="28" rx="8" fill="url(#cyanBlue)"/>
+    <text x="14" y="20" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="16" text-anchor="middle">📡</text>
+    <text x="36" y="20" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="900" letter-spacing="-0.5">YetuStream <tspan fill="#38bdf8">PRO</tspan></text>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="24" y="80" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="900" letter-spacing="-0.5">
+    DECOUPLED LIVE SPORTS
+  </text>
+  <text x="24" y="104" fill="url(#cyanBlue)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="900" letter-spacing="-0.5">
+    STREAMING PLATFORM
+  </text>
+
+  <!-- Tagline -->
+  <text x="24" y="125" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="500">
+    Low-Latency HLS • Real-Time Scoreboard • WooCommerce PPV
+  </text>
+
+  <!-- Feature Pills Badges -->
+  <!-- Pill 1: Low-Latency HLS -->
+  <g transform="translate(24, 142)">
+    <rect width="118" height="22" rx="11" fill="#131e33" stroke="#1e293b" stroke-width="1"/>
+    <text x="10" y="15" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">⚡ Sub-3s LL-HLS</text>
+  </g>
+
+  <!-- Pill 2: WooCommerce PPV -->
+  <g transform="translate(148, 142)">
+    <rect width="128" height="22" rx="11" fill="#131e33" stroke="#1e293b" stroke-width="1"/>
+    <text x="10" y="15" fill="#10b981" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">🎟️ WooCommerce PPV</text>
+  </g>
+
+  <!-- Pill 3: Operator Console -->
+  <g transform="translate(24, 170)">
+    <rect width="128" height="22" rx="11" fill="#131e33" stroke="#1e293b" stroke-width="1"/>
+    <text x="10" y="15" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">🎛️ Touch Console</text>
+  </g>
+
+  <!-- Pill 4: OBS / vMix -->
+  <g transform="translate(158, 170)">
+    <rect width="118" height="22" rx="11" fill="#131e33" stroke="#1e293b" stroke-width="1"/>
+    <text x="10" y="15" fill="#e2e8f0" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">📹 OBS &amp; vMix Ready</text>
+  </g>
+
+  <!-- Pill 5: Multi-Sports -->
+  <g transform="translate(24, 198)">
+    <rect width="138" height="22" rx="11" fill="#131e33" stroke="#1e293b" stroke-width="1"/>
+    <text x="10" y="15" fill="#f59e0b" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">🏅 5 Sports Presets</text>
+  </g>
+
+  <!-- Pill 6: 1-Command Setup -->
+  <g transform="translate(168, 198)">
+    <rect width="108" height="22" rx="11" fill="#131e33" stroke="#1e293b" stroke-width="1"/>
+    <text x="10" y="15" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">🚀 60s VPS Setup</text>
+  </g>
+
+  <!-- Bottom Guarantee Banner -->
+  <g transform="translate(24, 252)">
+    <rect width="542" height="30" rx="8" fill="#0d1527" stroke="#1e293b" stroke-width="1"/>
+    <circle cx="16" cy="15" r="4" fill="#10b981"/>
+    <text x="28" y="19" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">
+      100% Self-Hosted on Docker &amp; MediaMTX • Pure Performance • Zero Monthly Video Bandwidth Fees
+    </text>
+  </g>
+
+  <!-- 3. Right Column: High-End Live Player Mockup -->
+  <g transform="translate(300, 24)" filter="url(#dropShadow)">
+    <!-- Video Player Frame -->
+    <rect width="266" height="206" rx="12" fill="#030712" stroke="#1e293b" stroke-width="2"/>
+    <rect width="262" height="202" x="2" y="2" rx="10" fill="#0a0f1d"/>
+
+    <!-- Simulated Sports Pitch Background (Dark Stadium Green Gradient) -->
+    <path d="M 2 2 L 264 2 L 264 165 L 2 165 Z" fill="#0d2818"/>
+    <ellipse cx="133" cy="90" rx="90" ry="50" fill="#133d24" opacity="0.6"/>
+    <!-- Pitch White Lines -->
+    <line x1="2" y1="120" x2="264" y2="120" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+    <circle cx="133" cy="120" r="28" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3"/>
+    <circle cx="133" cy="120" r="2" fill="#ffffff" fill-opacity="0.4"/>
+
+    <!-- Scoreboard Floating Glassmorphism Overlay -->
+    <g transform="translate(12, 12)">
+      <rect width="242" height="30" rx="15" fill="#0f172a" fill-opacity="0.9" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+      
+      <!-- Live Dot Badge -->
+      <rect x="6" y="5" width="46" height="20" rx="10" fill="#dc2626"/>
+      <circle cx="13" cy="15" r="3" fill="#ffffff"/>
+      <text x="21" y="19" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="900" letter-spacing="0.5">AO VIVO</text>
+
+      <!-- Official Synced Clock -->
+      <rect x="56" y="6" width="38" height="18" rx="4" fill="#030712" stroke="#38bdf8" stroke-width="0.8"/>
+      <text x="61" y="19" fill="#38bdf8" font-family="monospace" font-size="9" font-weight="900">68:20</text>
+      
+      <!-- Teams and Live Score -->
+      <text x="100" y="19" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="9" font-weight="700">Luanda</text>
+      
+      <rect x="138" y="6" width="28" height="18" rx="4" fill="#1e293b"/>
+      <text x="144" y="19" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10" font-weight="900">2 - 1</text>
+      
+      <text x="172" y="19" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="9" font-weight="700">Benguela</text>
+
+      <!-- Period Badge -->
+      <rect x="215" y="7" width="22" height="16" rx="4" fill="#334155"/>
+      <text x="220" y="18" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="7.5" font-weight="800">2P</text>
+    </g>
+
+    <!-- Floating Celebratory Goal Toast Alert -->
+    <g transform="translate(18, 54)">
+      <rect width="180" height="32" rx="8" fill="#0f172a" fill-opacity="0.95" stroke="#10b981" stroke-width="1.5" filter="url(#softGlow)"/>
+      <circle cx="16" cy="16" r="10" fill="#10b981" fill-opacity="0.2"/>
+      <text x="11" y="21" font-size="12">⚽</text>
+      <text x="32" y="15" fill="#34d399" font-family="-apple-system, sans-serif" font-size="8.5" font-weight="900">GOLO! LUANDA (68')</text>
+      <text x="32" y="25" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="8" font-weight="600">Mateus #9 • Remate Cruzado</text>
+    </g>
+
+    <!-- Native Video Player Bottom Bar -->
+    <g transform="translate(12, 174)">
+      <rect width="242" height="24" rx="6" fill="#090d16" fill-opacity="0.95"/>
+      <polygon points="12,182 12,192 20,187" fill="#ffffff"/>
+      <rect x="28" y="186" width="160" height="3" rx="1.5" fill="#1e293b"/>
+      <rect x="28" y="186" width="110" height="3" rx="1.5" fill="#0284c7"/>
+      <circle cx="138" cy="187.5" r="4.5" fill="#38bdf8"/>
+      <!-- Volume & Fullscreen icons -->
+      <path d="M 200 184 L 204 184 L 208 181 L 208 193 L 204 190 L 200 190 Z" fill="#94a3b8"/>
+      <rect x="226" y="183" width="8" height="8" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

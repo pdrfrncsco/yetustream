@@ -1,0 +1,125 @@
+services:
+  # ============================================================================
+  # 1. Base de Dados Relacional (MariaDB)
+  # ============================================================================
+  db:
+    image: mariadb:11.2
+    container_name: kyanda_mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_dev_pass}
+      MYSQL_DATABASE: ${DB_NAME:-wordpress}
+      MYSQL_USER: ${DB_USER:-wordpress}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-wordpress_dev_pass}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - kyanda_net
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root --password=$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ============================================================================
+  # 2. Control Plane: WordPress Core + Plugin KyandaStream Live
+  # ============================================================================
+  wordpress:
+    image: wordpress:php8.2-apache
+    container_name: kyanda_wordpress
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8000}:80"
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST:-db:3306}
+      WORDPRESS_DB_NAME: ${DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-wordpress_dev_pass}
+      WORDPRESS_DEBUG: 1
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_DEBUG_LOG', true );
+        define( 'WP_DEBUG_DISPLAY', false );
+        define( 'FS_METHOD', 'direct' );
+    volumes:
+      - wp_data:/var/www/html
+      # Monta o plugin diretamente do código-fonte local (hot reload de código PHP/JS/CSS)
+      - ./wp-plugin/sport-stream-live:/var/www/html/wp-content/plugins/sport-stream-live
+      - ./wp-plugin/yetustream:/var/www/html/wp-content/plugins/yetustream
+      - ./config/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    networks:
+      - kyanda_net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ============================================================================
+  # 3. Media Plane: MediaMTX Live Streaming Engine (Docker)
+  # ============================================================================
+  media_engine:
+    image: bluenviron/mediamtx:latest-ffmpeg
+    container_name: kyanda_media_engine
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    ports:
+      - "${RTMP_PORT:-1935}:1935"            # RTMP Ingest (OBS Studio, hardware encoders)
+      - "${HLS_PORT:-8888}:8888"              # Low-Latency HLS (LL-HLS)
+      - "${WEBRTC_PORT:-8889}:8889"          # WebRTC WHIP / WHEP
+      - "${WEBRTC_ICE_PORT:-8189}:8189/udp"   # WebRTC ICE UDP Signaling
+      - "${API_PORT:-9997}:9997"              # MediaMTX REST Control API
+    environment:
+      - MTX_LOGLEVEL=info
+      # Autenticação direta no container WordPress dentro da rede interna docker
+      - MTX_AUTHMETHOD=http
+      - MTX_AUTHHTTPADDRESS=http://wordpress:80/wp-json/yetustream/v1/auth
+    volumes:
+      - ./media-engine/mediamtx.yml:/mediamtx.yml:ro
+      - ./media-engine/recordings:/recordings
+    networks:
+      - kyanda_net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:9997/v3/paths/list || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # ============================================================================
+  # 4. CLI Utilitário do WordPress (Automação de Instalação e Testes)
+  # ============================================================================
+  wpcli:
+    image: wordpress:cli-php8.2
+    container_name: kyanda_wpcli
+    user: 33:33 # www-data
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_started
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST:-db:3306}
+      WORDPRESS_DB_NAME: ${DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-wordpress_dev_pass}
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-plugin/sport-stream-live:/var/www/html/wp-content/plugins/sport-stream-live
+      - ./wp-plugin/yetustream:/var/www/html/wp-content/plugins/yetustream
+    networks:
+      - kyanda_net
+
+networks:
+  kyanda_net:
+    name: kyanda_stream_network
+    driver: bridge
+
+volumes:
+  db_data:
+    name: kyanda_db_data
+  wp_data:
+    name: kyanda_wp_data
