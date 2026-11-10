@@ -5,6 +5,13 @@
 (function() {
     'use strict';
 
+    function getI18n(key, fallback) {
+        if (window.YetuStreamPlayerI18n && typeof window.YetuStreamPlayerI18n[key] !== 'undefined') {
+            return window.YetuStreamPlayerI18n[key];
+        }
+        return fallback;
+    }
+
     /**
      * Sanitização estrita contra XSS em injeções dinâmicas no DOM
      */
@@ -490,7 +497,7 @@
                 const badgeText = badge.querySelector('.ssl-live-text');
                 badge.classList.toggle('is-live', currentStatus === 'live');
                 if (badgeText) {
-                    badgeText.textContent = currentStatus === 'live' ? 'AO VIVO' : (currentStatus === 'ended' ? 'TERMINADO' : 'EM BREVE');
+                    badgeText.textContent = currentStatus === 'live' ? getI18n('live', 'LIVE') : (currentStatus === 'ended' ? getI18n('ended', 'ENDED') : getI18n('upcoming', 'UPCOMING'));
                 }
             }
             if (detail.mode === 'prelive' && preliveUrl) {
@@ -499,7 +506,7 @@
                 if (badge) {
                     badge.classList.remove('is-live');
                     const badgeText = badge.querySelector('.ssl-live-text');
-                    if (badgeText) badgeText.textContent = 'EM BREVE';
+                    if (badgeText) badgeText.textContent = getI18n('upcoming', 'UPCOMING');
                 }
                 startPreliveSpot();
             } else if (detail.mode === 'live') {
@@ -508,7 +515,7 @@
                 if (badge) {
                     badge.classList.add('is-live');
                     const badgeText = badge.querySelector('.ssl-live-text');
-                    if (badgeText) badgeText.textContent = 'AO VIVO';
+                    if (badgeText) badgeText.textContent = getI18n('live', 'LIVE');
                 }
                 setupHls(detail.url || streamUrl);
             }
@@ -737,13 +744,13 @@
                                 const badgeText = badge.querySelector('.ssl-live-text');
                                 if (currentStatus === 'live') {
                                     badge.classList.add('is-live');
-                                    if (badgeText) badgeText.textContent = 'AO VIVO';
+                                    if (badgeText) badgeText.textContent = getI18n('live', 'LIVE');
                                 } else if (currentStatus === 'ended') {
                                     badge.classList.remove('is-live');
-                                    if (badgeText) badgeText.textContent = 'TERMINADO';
+                                    if (badgeText) badgeText.textContent = getI18n('ended', 'ENDED');
                                 } else {
                                     badge.classList.remove('is-live');
-                                    if (badgeText) badgeText.textContent = 'EM BREVE';
+                                    if (badgeText) badgeText.textContent = getI18n('upcoming', 'UPCOMING');
                                 }
                             }
 
@@ -772,14 +779,14 @@
                                     video.pause();
                                     video.removeAttribute('src');
                                     video.load();
-                                    showWaitingOverlay('Transmissão finalizada. Obrigado por assistir!');
+                                    showWaitingOverlay(getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching!'));
                                 }
                             } else if (currentStatus === 'scheduled') {
                                 if (preliveUrl) {
                                     startPreliveSpot();
                                 } else {
                                     syncPlayerStateClasses();
-                                    showWaitingOverlay('A aguardar o início da transmissão ao vivo...');
+                                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live broadcast signal...'));
                                 }
                             }
                         }

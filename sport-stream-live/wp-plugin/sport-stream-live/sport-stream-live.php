@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name:       YetuStream
- * Plugin URI:        https://yetustream.com
+ * Plugin URI:        https://yetustream.bolayetu.com
  * Description:       Plataforma profissional de transmissão desportiva ao vivo de alta performance. Separação de Media Plane (MediaMTX em Docker na VPS) e Control Plane (WordPress), com Low-Latency HLS, WebRTC, placar ao vivo, cronómetro e bilhética Pay-Per-View com WooCommerce.
  * Version:           1.5.0
  * Author:            YetuStream Team
- * Author URI:        https://yetustream.com
+ * Author URI:        https://yetustream.bolayetu.com
  * License:           GPL v2 or later
  * Text Domain:       yetustream
  * Domain Path:       /languages

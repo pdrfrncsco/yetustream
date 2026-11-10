@@ -58,7 +58,7 @@ Copie e cole o código HTML abaixo na caixa **Description** do formulário do Co
   <li><strong>WooCommerce Season Pass:</strong> Sell tournament or all-access passes that unlock multiple matches in one purchase.</li>
   <li><strong>SportsPress Compatibility:</strong> 1-click bridge to sync clubs, logos, and fixtures from SportsPress.</li>
   <li><strong>Sub-3-Second Latency (LL-HLS):</strong> Deliver crystal-clear video to hundreds or thousands of viewers without lag or buffering stutter.</li>
-  <li><strong>1-Command Universal VPS Installer:</strong> Run <code>curl -fsSL https://yetustream.com/install.sh | bash</code> on an Ubuntu VPS and get a fully secured, SSL-enabled media server in under 60 seconds!</li>
+  <li><strong>1-Command Universal VPS Installer:</strong> Run <code>curl -fsSL https://yetustream.bolayetu.com/install.sh | bash</code> on an Ubuntu VPS and get a fully secured, SSL-enabled media server in under 60 seconds!</li>
   <li><strong>3-Step Onboarding Setup Wizard:</strong> Instant visual configuration inside WordPress with real-time server latency testing in milliseconds.</li>
   <li><strong>WooCommerce Pay-Per-View (PPV):</strong> Monetize games by selling single-match or season passes with signed cryptographic security tokens.</li>
   <li><strong>Floating Glassmorphism Scoreboard:</strong> Real-time match overlay displaying team names, live score, match period, and synced official match clock.</li>
@@ -140,7 +140,9 @@ Copie e cole o código HTML abaixo na caixa **Description** do formulário do Co
 <hr />
 
 <p align="center">
-  <strong>Built with passion for live sports. Start broadcasting like a pro today!</strong>
+  <strong>Built with passion for live sports. Start broadcasting like a pro today!</strong><br />
+  <a href="https://yetustream.bolayetu.com" target="_blank">🌐 Official Landing Page</a> &nbsp;|&nbsp;
+  <a href="https://docs.bolayetu.com" target="_blank">📖 Online Documentation</a>
 </p>
 ```
 

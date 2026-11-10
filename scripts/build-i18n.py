@@ -90,15 +90,15 @@ def generate_pot(extracted, pot_path: Path):
         '# This file is distributed under the GPLv2 or later.',
         'msgid ""',
         'msgstr ""',
-        '"Project-Id-Version: YetuStream 1.2.0\\n"',
-        '"Report-Msgid-Bugs-To: https://yetustream.com/support\\n"',
+        '"Project-Id-Version: YetuStream 1.5.0\\n"',
+        '"Report-Msgid-Bugs-To: https://docs.bolayetu.com\\n"',
         '"POT-Creation-Date: 2026-11-10 15:30+0000\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
         '"Content-Transfer-Encoding: 8bit\\n"',
         '"PO-Revision-Date: 2026-YEAR-MO-DA HO:MI+ZONE\\n"',
-        '"Last-Translator: YetuStream Team <support@yetustream.com>\\n"',
-        '"Language-Team: English <support@yetustream.com>\\n"',
+        '"Last-Translator: YetuStream Team <support@bolayetu.com>\\n"',
+        '"Language-Team: English <support@bolayetu.com>\\n"',
         '"Language: en\\n"',
         '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"',
         ''
@@ -464,7 +464,9 @@ PT_TRANSLATIONS = {
     "Set %1$d Won (%2$d-%3$d)": "Set %1$d Vencido (%2$d-%3$d)",
     "Sets record: %1$d-%2$d": "Sets acumulados: %1$d-%2$d",
     "Set %d concluded successfully.": "Set %d concluído com sucesso.",
-    "Invalid set action": "Ação de set inválida"
+    "Invalid set action": "Ação de set inválida",
+    "Settings": "Configurações",
+    "Docs": "Documentação"
 }
 
 def generate_po(extracted, locale_code, lang_name, po_path: Path):
@@ -474,12 +476,12 @@ def generate_po(extracted, locale_code, lang_name, po_path: Path):
         '# This file is distributed under the GPLv2 or later.',
         'msgid ""',
         'msgstr ""',
-        '"Project-Id-Version: YetuStream 1.2.0\\n"',
-        '"Report-Msgid-Bugs-To: https://yetustream.com/support\\n"',
+        '"Project-Id-Version: YetuStream 1.5.0\\n"',
+        '"Report-Msgid-Bugs-To: https://docs.bolayetu.com\\n"',
         '"POT-Creation-Date: 2026-11-10 15:30+0000\\n"',
         '"PO-Revision-Date: 2026-11-10 15:30+0000\\n"',
-        '"Last-Translator: YetuStream Team <support@yetustream.com>\\n"',
-        f'"Language-Team: {lang_name} <support@yetustream.com>\\n"',
+        '"Last-Translator: YetuStream Team <support@bolayetu.com>\\n"',
+        f'"Language-Team: {lang_name} <support@bolayetu.com>\\n"',
         f'"Language: {locale_code}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -605,7 +607,7 @@ def compile_mo(po_path: Path, mo_path: Path):
     # Ensure header is first
     header_key = ""
     header_val = (
-        "Project-Id-Version: YetuStream 1.2.0\n"
+        "Project-Id-Version: YetuStream 1.5.0\n"
         "MIME-Version: 1.0\n"
         "Content-Type: text/plain; charset=UTF-8\n"
         "Content-Transfer-Encoding: 8bit\n"

@@ -19,8 +19,8 @@ services:
     environment:
       - MTX_LOGLEVEL=info
       - MTX_AUTHMETHOD=http
-      # Endpoint do Auth Proxy (Bypass do Gator Protect / ModSecurity)
-      - MTX_AUTHHTTPADDRESS=${AUTH_PROXY_URL:-http://82.29.170.177:8088/}
+      # Endpoint do Auth Proxy / Control Plane Webhook
+      - MTX_AUTHHTTPADDRESS=${AUTH_PROXY_URL:-https://bolayetu.com/wp-json/yetustream/v1/auth}
     volumes:
       - ./mediamtx.yml:/mediamtx.yml:ro
       - ./recordings:/recordings

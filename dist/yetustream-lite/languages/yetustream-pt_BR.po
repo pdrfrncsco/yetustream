@@ -3,12 +3,12 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: YetuStream 1.2.0\n"
-"Report-Msgid-Bugs-To: https://yetustream.com/support\n"
+"Project-Id-Version: YetuStream 1.5.0\n"
+"Report-Msgid-Bugs-To: https://docs.bolayetu.com\n"
 "POT-Creation-Date: 2026-11-10 15:30+0000\n"
 "PO-Revision-Date: 2026-11-10 15:30+0000\n"
-"Last-Translator: YetuStream Team <support@yetustream.com>\n"
-"Language-Team: Portuguese (Brazil) <support@yetustream.com>\n"
+"Last-Translator: YetuStream Team <support@bolayetu.com>\n"
+"Language-Team: Portuguese (Brazil) <support@bolayetu.com>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,22 +26,22 @@ msgstr "%dº Set"
 #: includes/class-ssl-cpt.php:49
 msgctxt "Add New on Toolbar"
 msgid "YetuStream Event"
-msgstr "Evento YetuStream"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:48
 msgctxt "Admin Menu text"
 msgid "YetuStream"
-msgstr "YetuStream"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:46
 msgctxt "Post type general name"
 msgid "Sports Events"
-msgstr "Eventos Desportivos"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:47
 msgctxt "Post type singular name"
 msgid "Sports Event"
-msgstr "Evento Desportivo"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:265
 msgid "1 Match / Stream"
@@ -49,7 +49,7 @@ msgstr "1 Jogo / Transmissão"
 
 #: includes/class-ssl-cpt.php:482
 msgid "1. In OBS Studio, open <strong>Settings &gt; Stream</strong>.<br>2. Under <strong>Service</strong>, select <strong>Custom...</strong><br>3. Paste the <strong>Server</strong> and <strong>Stream Key</strong> from above.<br>4. Click <strong>Start Streaming</strong> in OBS. YetuStream will detect the signal and automatically switch the match to 🔴 <strong>LIVE</strong>!"
-msgstr "1. No OBS Studio, abra <strong>Definições &gt; Transmissão</strong>.<br>2. Em <strong>Serviço</strong>, selecione <strong>Personalizado...</strong><br>3. Cole o <strong>Servidor</strong> e a <strong>Chave da Transmissão</strong> indicados acima.<br>4. Clique em <strong>Iniciar Transmissão</strong> no OBS. O YetuStream detetará o sinal e mudará automaticamente o jogo para 🔴 <strong>EM DIRETO</strong>!"
+msgstr ""
 
 #: includes/class-ssl-api.php:428
 #: includes/class-ssl-cpt.php:210
@@ -73,11 +73,11 @@ msgstr "1º Quarto"
 
 #: includes/class-ssl-operator.php:151
 msgid "2 Points"
-msgstr "2 Pontos"
+msgstr ""
 
 #: includes/class-ssl-operator.php:187
 msgid "2-Minute Suspension"
-msgstr "Exclusão de 2 Minutos"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:210
 #: includes/class-ssl-operator.php:87
@@ -93,7 +93,7 @@ msgstr "2º Quarto"
 
 #: includes/class-ssl-operator.php:152
 msgid "3 Points"
-msgstr "3 Pontos"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:212
 #: includes/class-ssl-operator.php:145
@@ -115,19 +115,19 @@ msgstr "Suporte Oficial Envato 6 Meses"
 
 #: includes/class-ssl-operator.php:126
 msgid "6m/10m Penalty"
-msgstr "Penálti 6m/10m"
+msgstr ""
 
 #: includes/class-ssl-operator.php:186
 msgid "7m Missed"
-msgstr "7m Falhado"
+msgstr ""
 
 #: includes/class-ssl-operator.php:185
 msgid "7m Penalty Throw"
-msgstr "Livre de 7 Metros"
+msgstr ""
 
 #: includes/class-ssl-operator.php:180
 msgid "7m Shootout"
-msgstr "Desempate por 7 Metros"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:786
 msgid "AJAX request failed: "
@@ -144,13 +144,13 @@ msgstr "Bilhetes de acesso temporariamente indisponíveis."
 
 #: includes/class-ssl-operator.php:125
 msgid "Accumulated Foul"
-msgstr "Falta Acumulada"
+msgstr ""
 
 #: includes/class-ssl-settings.php:320
 #: includes/class-ssl-settings.php:696
 #: includes/class-ssl-settings.php:706
 msgid "Activate PRO License"
-msgstr "Ativar Licença PRO"
+msgstr ""
 
 #: includes/class-ssl-operator.php:465
 msgid "Active Connection to Server"
@@ -158,7 +158,7 @@ msgstr "Ligação Ativa ao Servidor"
 
 #: includes/class-ssl-cpt.php:223
 msgid "Active License • All 5 TV Themes, Unlimited Channels, Pre-Live Video Spot and Pay-Per-View Unlocked."
-msgstr "Licença Ativa • Todos os 5 Temas de TV, Canais Ilimitados, Spot de Vídeo Pré-Live e Pay-Per-View Desbloqueados."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:264
 msgid "Active Simultaneous Streams"
@@ -166,11 +166,11 @@ msgstr "Transmissões Simultâneas Ativas"
 
 #: includes/class-ssl-settings.php:343
 msgid "Active Support:"
-msgstr "Suporte Ativo:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:557
 msgid "Active Ticket:"
-msgstr "Bilhete Ativo:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:653
 msgid "Add Event"
@@ -178,15 +178,15 @@ msgstr "Adicionar Evento"
 
 #: includes/class-ssl-cpt.php:50
 msgid "Add New Match / Event"
-msgstr "Adicionar Novo Jogo / Evento"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:51
 msgid "Add New Sports Event"
-msgstr "Adicionar Novo Evento Desportivo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:55
 msgid "All Events"
-msgstr "Todos os Eventos"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:537
 msgid "All Matches"
@@ -198,7 +198,7 @@ msgstr "Tudo Pronto para a Sua Primeira Transmissão!"
 
 #: includes/class-ssl-settings.php:436
 msgid "Allows querying real concurrent viewer connections directly on VPS port :9997."
-msgstr "Permite consultar conexões reais de espectadores em simultâneo diretamente na porta :9997 da VPS."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:326
 msgid "Any operator can update match time, scores, and events directly from a tablet on the sideline without touching the WordPress admin."
@@ -210,7 +210,7 @@ msgstr "Arquivar Set e Continuar"
 
 #: includes/class-ssl-settings.php:714
 msgid "Are you sure you want to deactivate the PRO license from this site?"
-msgstr "Tem a certeza que pretende desativar a licença PRO deste site?"
+msgstr ""
 
 #: includes/class-ssl-operator.php:833
 msgid "Are you sure you want to remove this event?"
@@ -222,19 +222,19 @@ msgstr "Tem a certeza que pretende repor o cronómetro a 00:00?"
 
 #: includes/class-ssl-operator.php:218
 msgid "Attack Error / Out"
-msgstr "Erro de Ataque / Fora"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:898
 msgid "Auto-hide after 15 seconds"
-msgstr "Ocultar após 15 segundos"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:899
 msgid "Auto-hide after 30 seconds"
-msgstr "Ocultar após 30 segundos"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:900
 msgid "Auto-hide after 60 seconds"
-msgstr "Ocultar após 60 segundos"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:434
 msgid "Auto-reconnect active."
@@ -269,7 +269,7 @@ msgstr "Equipa Visitante"
 
 #: includes/class-ssl-operator.php:289
 msgid "Back to Matches List"
-msgstr "Voltar à Lista de Jogos"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:372
 msgid "Back to live broadcast"
@@ -277,11 +277,11 @@ msgstr "Voltar à transmissão em tempo real"
 
 #: includes/class-ssl-cpt.php:886
 msgid "Banner URL (728x90 or responsive image)"
-msgstr "URL do Banner (728x90 ou imagem responsiva)"
+msgstr ""
 
 #: includes/class-ssl-settings.php:450
 msgid "Base Audience (Initial Offset):"
-msgstr "Audiência Base (Valor Inicial):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:204
 #: includes/class-ssl-operator.php:135
@@ -291,24 +291,24 @@ msgstr "Basquetebol"
 
 #: includes/class-ssl-operator.php:158
 msgid "Block"
-msgstr "Bloco"
+msgstr ""
 
 #: includes/class-ssl-operator.php:217
 msgid "Block Point"
-msgstr "Ponto de Bloco"
+msgstr ""
 
 #: includes/class-ssl-operator.php:190
 msgid "Blue Card (Report)"
-msgstr "Cartão Azul (Relatório)"
+msgstr ""
 
 #: includes/class-ssl-settings.php:519
 msgid "Bottom Left"
-msgstr "Canto Inferior Esquerdo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:865
 #: includes/class-ssl-settings.php:520
 msgid "Bottom Right"
-msgstr "Canto Inferior Direito"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:525
 msgid "Brand & Sport"
@@ -320,11 +320,11 @@ msgstr "Personalização de Cores da Marca"
 
 #: includes/class-ssl-cpt.php:248
 msgid "Broadcast Parameters for Operator"
-msgstr "Parâmetros de Transmissão para o Operador"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:336
 msgid "Broadcast Status:"
-msgstr "Estado da Transmissão:"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:427
 #: includes/class-ssl-shortcode.php:916
@@ -333,7 +333,7 @@ msgstr "Transmissão finalizada. Obrigado por assistir!"
 
 #: includes/class-ssl-cpt.php:511
 msgid "Broadcast via Browser (WebRTC WHIP)"
-msgstr "Transmitir via Navegador (WebRTC WHIP)"
+msgstr ""
 
 #: includes/class-ssl-ppv.php:387
 msgid "Buy Access Ticket"
@@ -349,7 +349,7 @@ msgstr "Comprar como Convidado"
 
 #: includes/class-ssl-settings.php:341
 msgid "Buyer:"
-msgstr "Comprador:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:730
 #: includes/class-ssl-operator.php:766
@@ -362,7 +362,7 @@ msgstr "Nome do Canal / Plataforma"
 
 #: includes/class-ssl-cpt.php:427
 msgid "Channel Ready and Authorized for Streaming"
-msgstr "Canal Pronto e Autorizado para Transmissão"
+msgstr ""
 
 #: includes/class-ssl-operator.php:556
 msgid "Clear"
@@ -370,11 +370,11 @@ msgstr "Limpar"
 
 #: includes/class-ssl-cpt.php:874
 msgid "Click Link (Optional):"
-msgstr "Link de Clique (Opcional):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1174
 msgid "Click to view or copy"
-msgstr "Clique para ver ou copiar"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:340
 msgid "Close Banner"
@@ -382,15 +382,15 @@ msgstr "Fechar Banner"
 
 #: includes/class-ssl-cpt.php:746
 msgid "Club Logos / Crests"
-msgstr "Emblemas / Logótipos dos Clubes"
+msgstr ""
 
 #: includes/class-ssl-settings.php:301
 msgid "CodeCanyon / Envato Market Licensing"
-msgstr "Licenciamento CodeCanyon / Envato Market"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:129
 msgid "Communication error while creating ticket."
-msgstr "Erro de comunicação ao criar bilhete."
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:135
 msgid "Communication error."
@@ -402,23 +402,23 @@ msgstr "Fórum Comunitário"
 
 #: includes/class-ssl-settings.php:528
 msgid "Compact"
-msgstr "Compacto"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:683
 msgid "Compact (Discreet / Mobile Optimized)"
-msgstr "Compacto (Discreto / Otimizado Mobile)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1118
 msgid "Competition"
-msgstr "Competição"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:270
 msgid "Competition / Tournament:"
-msgstr "Competição / Torneio:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:443
 msgid "Configuration in OBS Studio (or vMix):"
-msgstr "Configuração no OBS Studio (ou vMix):"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:585
 msgid "Configure Later"
@@ -426,7 +426,7 @@ msgstr "Configurar Mais Tarde"
 
 #: includes/class-ssl-settings.php:292
 msgid "Configure Media Plane addresses (MediaMTX in Docker on VPS) for low-latency live sports streaming and stream authentication."
-msgstr "Configure os endereços do Media Plane (MediaMTX em Docker na VPS) para streaming desportivo de baixa latência e autenticação de canais."
+msgstr ""
 
 #: includes/class-ssl-wizard.php:514
 msgid "Configure your live sports streaming infrastructure in under 2 minutes."
@@ -442,7 +442,7 @@ msgstr "Erro de conexão."
 
 #: includes/class-ssl-cpt.php:134
 msgid "Copied to clipboard!"
-msgstr "Copiado para a área de transferência!"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:545
 #: includes/class-ssl-wizard.php:698
@@ -461,7 +461,7 @@ msgstr "Copiar"
 
 #: includes/class-ssl-cpt.php:1175
 msgid "Copy Key for OBS"
-msgstr "Copiar Chave para OBS"
+msgstr ""
 
 #: includes/class-ssl-operator.php:483
 #: templates/single-sport_event.php:99
@@ -470,27 +470,27 @@ msgstr "Copiar Link"
 
 #: includes/class-ssl-cpt.php:475
 msgid "Copy OBS Key"
-msgstr "Copiar Chave OBS"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:252
 msgid "Copy OBS Stream Key"
-msgstr "Copiar Chave de Transmissão OBS"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:506
 msgid "Copy Operator Link"
-msgstr "Copiar Link do Operador"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:465
 msgid "Copy Server"
-msgstr "Copiar Servidor"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:494
 msgid "Copy Shortcode"
-msgstr "Copiar Shortcode"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1198
 msgid "Copy mobile operator link for WhatsApp"
-msgstr "Copiar link de operador para WhatsApp"
+msgstr ""
 
 #: includes/class-ssl-operator.php:482
 msgid "Copy secure link for field operator"
@@ -498,11 +498,11 @@ msgstr "Copiar link seguro para o operador de campo"
 
 #: includes/class-ssl-settings.php:578
 msgid "Copy this URL and set it in the authHTTPAddress directive within your VPS mediamtx.yml:"
-msgstr "Copie este URL e configure-o na diretiva authHTTPAddress no ficheiro mediamtx.yml da sua VPS:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:570
 msgid "Create Ticket"
-msgstr "Criar Bilhete"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:692
 msgid "Credentials to paste into OBS Studio / vMix:"
@@ -511,23 +511,23 @@ msgstr "Dados para colar no OBS Studio / vMix:"
 #: includes/class-ssl-cpt.php:291
 #: includes/class-ssl-cpt.php:311
 msgid "Crest"
-msgstr "Emblema"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:455
 msgid "Custom..."
-msgstr "Personalizado..."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:601
 msgid "Customers who purchase this Season Pass will automatically have access to this match without needing an individual ticket."
-msgstr "Os clientes que adquirirem este Passe de Temporada terão acesso automático a este jogo sem necessitarem de bilhete individual."
+msgstr ""
 
 #: includes/class-ssl-settings.php:486
 msgid "Customers with this product in their account will have unlimited access to all live matches on the site."
-msgstr "Os clientes com este produto na sua conta terão acesso ilimitado a todos os jogos em direto do site."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:741
 msgid "Customize exactly which elements to show or hide in this match broadcast:"
-msgstr "Personalize com precisão quais elementos exibir ou ocultar na transmissão deste jogo:"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:593
 msgid "Customize player colors to match your club or channel, and set default sports rules."
@@ -539,15 +539,15 @@ msgstr "Dados importados com sucesso!"
 
 #: includes/class-ssl-cpt.php:274
 msgid "Date & Time (Kickoff):"
-msgstr "Data e Hora (Início):"
+msgstr ""
 
 #: includes/class-ssl-settings.php:315
 msgid "Deactivate License"
-msgstr "Desativar Licença"
+msgstr ""
 
 #: includes/class-ssl-settings.php:719
 msgid "Deactivating..."
-msgstr "A desativar..."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:305
 msgid "Default"
@@ -555,15 +555,15 @@ msgstr "Padrão"
 
 #: includes/class-ssl-settings.php:513
 msgid "Default Position:"
-msgstr "Posição Padrão:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:525
 msgid "Default Scale:"
-msgstr "Escala Padrão:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:501
 msgid "Default Theme:"
-msgstr "Tema Padrão:"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:645
 msgid "Details & Reminder"
@@ -571,7 +571,7 @@ msgstr "Detalhes & Lembrete"
 
 #: includes/class-ssl-settings.php:201
 msgid "Diagnostic address rejected for security reasons."
-msgstr "Endereço de diagnóstico rejeitado por motivos de segurança."
+msgstr ""
 
 #: includes/class-ssl-ppv.php:97
 msgid "Digital Ticket: %1$s vs %2$s"
@@ -579,7 +579,7 @@ msgstr "Bilhete Digital: %1$s vs %2$s"
 
 #: includes/class-ssl-cpt.php:127
 msgid "Digital ticket created successfully!"
-msgstr "Bilhete digital criado com sucesso!"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:309
 msgid "Direct Technical Support & Updates"
@@ -587,31 +587,31 @@ msgstr "Suporte Técnico Direto & Atualizações"
 
 #: includes/class-ssl-settings.php:384
 msgid "Direct address for OBS Studio without proxy. Example: rtmp://stream.bolayetu.com:1935"
-msgstr "Endereço direto para o OBS Studio sem proxy. Exemplo: rtmp://stream.bolayetu.com:1935"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:701
 msgid "Disabled / Hidden by default"
-msgstr "Desativado / Oculto por padrão"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:895
 msgid "Display Duration:"
-msgstr "Duração de Exibição:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:698
 msgid "Display Scoreboard on Screen:"
-msgstr "Exibir Placar no Ecrã:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:462
 msgid "Displays live viewer count badge to visitors (👁️ 1,250). Formula: (Real Viewers × Multiplier) + Base."
-msgstr "Exibe o crachá de espectadores aos visitantes (👁️ 1.250). Fórmula: (Espectadores Reais × Multiplicador) + Base."
+msgstr ""
 
 #: includes/class-ssl-operator.php:835
 msgid "Do you really want to generate a new Secret Token for this match?\n"
 "\n"
 "The previous link will stop working immediately for security reasons."
+msgstr "Deseja realmente gerar um novo Token Secreto para este jogo?\n"
 "\n"
 "O link anterior deixará de funcionar imediatamente por motivos de segurança."
-msgstr "Deseja realmente gerar um novo Token Secreto para este jogo?\n"
 
 #: includes/class-ssl-operator.php:823
 msgid "Do you really want to mark this match as ENDED? The status will change to ended."
@@ -619,7 +619,11 @@ msgstr "Deseja realmente marcar esta partida como TERMINADA? O status passará p
 
 #: includes/class-ssl-cpt.php:124
 msgid "Do you want to create a WooCommerce virtual ticket product with price %price% for this match?"
-msgstr "Deseja criar um produto de bilhete virtual no WooCommerce com o preço %price% para esta partida?"
+msgstr ""
+
+#: yetustream.php:138
+msgid "Docs"
+msgstr "Documentação"
 
 #: includes/class-ssl-shortcode.php:272
 #: includes/class-ssl-shortcode.php:590
@@ -630,19 +634,19 @@ msgstr "TERMINADO"
 
 #: includes/class-ssl-settings.php:357
 msgid "Each match or event has its own dedicated stream key."
-msgstr "Cada jogo ou evento possui a sua chave de transmissão dedicada exclusiva."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:560
 msgid "Edit Product"
-msgstr "Editar Produto"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:53
 msgid "Edit Sports Event"
-msgstr "Editar Evento Desportivo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:700
 msgid "Enabled (Visible)"
-msgstr "Ativado (Visível)"
+msgstr ""
 
 #: includes/class-ssl-api.php:787
 #: includes/class-ssl-cpt.php:210
@@ -658,7 +662,7 @@ msgstr "Terminado"
 
 #: includes/class-ssl-cpt.php:340
 msgid "Ended (Finished)"
-msgstr "Terminado (Finalizado)"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:577
 msgid "Ensure your VPS is online before continuing."
@@ -666,7 +670,7 @@ msgstr "Verifique se a VPS já está online antes de continuar."
 
 #: includes/class-ssl-settings.php:307
 msgid "Enter your CodeCanyon Purchase Code to unlock unlimited channels, WooCommerce PPV, and official updates."
-msgstr "Insira o Código de Compra (Purchase Code) do CodeCanyon para desbloquear canais ilimitados, PPV e atualizações."
+msgstr ""
 
 #: includes/class-ssl-license.php:211
 msgid "Envato license verified and activated successfully!"
@@ -674,7 +678,7 @@ msgstr "Licença Envato verificada e ativada com sucesso!"
 
 #: includes/class-ssl-settings.php:642
 msgid "Error connecting to VPS."
-msgstr "Erro ao ligar à VPS."
+msgstr ""
 
 #: includes/class-ssl-license.php:189
 msgid "Error contacting Envato API: "
@@ -682,15 +686,15 @@ msgstr "Erro ao contactar a API da Envato: "
 
 #: includes/class-ssl-settings.php:707
 msgid "Error contacting server."
-msgstr "Erro ao contactar o servidor."
+msgstr ""
 
 #: includes/class-ssl-settings.php:734
 msgid "Error deactivating."
-msgstr "Erro ao desativar."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:130
 msgid "Error: REST endpoint not configured."
-msgstr "Erro: Endpoint REST não configurado."
+msgstr ""
 
 #: includes/class-ssl-operator.php:797
 msgid "Event"
@@ -729,29 +733,29 @@ msgstr "Recurso Exclusivo do YetuStream PRO"
 #: includes/class-ssl-cpt.php:789
 #: includes/class-ssl-cpt.php:842
 msgid "Explore YetuStream PRO"
-msgstr "Conhecer o YetuStream PRO"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:210
 #: includes/class-ssl-operator.php:88
 #: includes/class-ssl-operator.php:116
 msgid "Extra Time"
-msgstr "Prolongamento"
+msgstr ""
 
 #: includes/class-ssl-operator.php:178
 msgid "Extra Time 1"
-msgstr "Prolongamento 1"
+msgstr ""
 
 #: includes/class-ssl-operator.php:179
 msgid "Extra Time 2"
-msgstr "Prolongamento 2"
+msgstr ""
 
 #: includes/class-ssl-operator.php:161
 msgid "FT"
-msgstr "Terminado"
+msgstr ""
 
 #: includes/class-ssl-settings.php:215
 msgid "Failed to connect to HLS VPS: "
-msgstr "Falha ao ligar à VPS HLS: "
+msgstr ""
 
 #: includes/class-ssl-wizard.php:172
 msgid "Failed to connect: "
@@ -763,7 +767,7 @@ msgstr "Falha ao criar produto WooCommerce."
 
 #: includes/class-ssl-cpt.php:128
 msgid "Failed to create ticket."
-msgstr "Falha ao criar bilhete."
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:129
 msgid "Failed to import data."
@@ -775,7 +779,7 @@ msgstr "Funcionalidades & Recursos"
 
 #: includes/class-ssl-cpt.php:232
 msgid "Features with the [⭐ PRO] badge (TV Themes, Pre-Live Video Spot without OBS, and PPV) require YetuStream PRO."
-msgstr "As funcionalidades com o selo [⭐ PRO] (Temas de TV, Vídeo Pré-Live sem OBS e Pay-Per-View) requerem o YetuStream PRO."
+msgstr ""
 
 #: includes/class-ssl-operator.php:568
 #: includes/class-ssl-operator.php:741
@@ -807,15 +811,15 @@ msgstr "Acesso Livre"
 
 #: includes/class-ssl-cpt.php:231
 msgid "Free Mode Active (1 Concurrent Channel)"
-msgstr "Modo Gratuito Ativo (1 Canal Simultâneo)"
+msgstr ""
 
 #: includes/class-ssl-operator.php:153
 msgid "Free Throw (+1)"
-msgstr "Lance Livre (+1)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:347
 msgid "Full Recording / VoD Replay URL (Optional):"
-msgstr "URL da Gravação Completa / Replay VoD (Opcional):"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:306
 msgid "Full Whitelabel"
@@ -838,7 +842,7 @@ msgstr "IR PARA DIRETO"
 #: includes/class-ssl-operator.php:170
 #: includes/class-ssl-operator.php:195
 msgid "GOAL"
-msgstr "GOLO"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:350
 msgid "GOAL!"
@@ -850,11 +854,11 @@ msgstr "Gerar"
 
 #: includes/class-ssl-cpt.php:1161
 msgid "Generated on publish"
-msgstr "Gerado ao publicar"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:573
 msgid "Generates an instant virtual WooCommerce ticket ready to sell."
-msgstr "Gera um bilhete virtual WooCommerce pronto a vender instantaneamente."
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:460
 msgid "Get PRO (White-Label & TV Themes) ➔"
@@ -862,15 +866,15 @@ msgstr "Obter PRO (White-Label & Temas de TV) ➔"
 
 #: includes/class-ssl-settings.php:474
 msgid "Global Season Pass (All-Access Pass):"
-msgstr "Passe Global de Temporada (Acesso a Todos os Jogos):"
+msgstr ""
 
 #: includes/class-ssl-settings.php:543
 msgid "Global Station Watermark Logo (TV / Broadcaster):"
-msgstr "Logótipo de Marca d'Água Global da Estação (TV / Canal):"
+msgstr ""
 
 #: includes/class-ssl-settings.php:418
 msgid "Global Webhook Secret (Internal Server Handshake)"
-msgstr "Chave Secreta Global do Webhook (Comunicação Interna)"
+msgstr ""
 
 #: includes/class-ssl-ppv.php:328
 msgid "Go to Live Broadcast Now"
@@ -884,15 +888,15 @@ msgstr "Ir para o Painel YetuStream"
 #: includes/class-ssl-operator.php:121
 #: includes/class-ssl-operator.php:184
 msgid "Goal"
-msgstr "Golo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:738
 msgid "Granular Scoreboard Visibility Controls"
-msgstr "Controlos de Visibilidade Detalhada do Scoreboard"
+msgstr ""
 
 #: includes/class-ssl-settings.php:392
 msgid "HLS / LL-HLS Output URL"
-msgstr "URL de Saída HLS / LL-HLS"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:210
 #: includes/class-ssl-cpt.php:212
@@ -901,7 +905,7 @@ msgstr "URL de Saída HLS / LL-HLS"
 #: includes/class-ssl-operator.php:144
 #: includes/class-ssl-operator.php:176
 msgid "Halftime"
-msgstr "Intervalo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:206
 #: includes/class-ssl-operator.php:168
@@ -938,11 +942,11 @@ msgstr "Equipa Casa"
 
 #: includes/class-ssl-settings.php:600
 msgid "How it Works with Shared Hosting + VPS"
-msgstr "Como Funciona com Alojamento Partilhado + VPS"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:481
 msgid "How to start streaming:"
-msgstr "Como iniciar a transmissão:"
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:71
 msgid "Import Teams and Crests"
@@ -950,23 +954,23 @@ msgstr "Importar Equipas e Emblemas"
 
 #: includes/class-ssl-cpt.php:838
 msgid "In YetuStream PRO, overlay your TV / broadcast station logo and monetize your stream with customizable sponsor banners."
-msgstr "No YetuStream PRO, adicione o logótipo da sua estação de TV e monetize a transmissão com banners personalizáveis de patrocinadores."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:785
 msgid "In YetuStream PRO, upload promotional MP4 teaser videos directly from the WordPress Media Library to loop before the match, with instant seamless switch to live HLS without keeping OBS running."
-msgstr "No YetuStream PRO, carregue teasers MP4 promocionais diretamente da Biblioteca de Media para reproduzir em loop antes do jogo, com transição instantânea para o sinal HLS sem necessidade do OBS ligado antecipadamente."
+msgstr ""
 
 #: includes/class-ssl-settings.php:604
 msgid "Ingests heavy video streams via RTMP and distributes HLS/WebRTC segments to spectators."
-msgstr "Recebe fluxos de vídeo pesados via RTMP e distribui os segmentos HLS/WebRTC aos espectadores."
+msgstr ""
 
 #: includes/class-ssl-settings.php:334
 msgid "Insert Demo Key"
-msgstr "Inserir Chave de Demonstração"
+msgstr ""
 
 #: includes/class-ssl-settings.php:550
 msgid "Institutional station logo overlay displayed on the corner of the player across all broadcasts."
-msgstr "Logótipo institucional sobreposto no canto do player em todas as transmissões do site."
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:156
 msgid "Invalid SportsPress match"
@@ -994,11 +998,11 @@ msgstr "Ação de set inválida"
 
 #: includes/class-ssl-operator.php:246
 msgid "Invalid sports event."
-msgstr "Evento desportivo inválido."
+msgstr ""
 
 #: includes/class-ssl-settings.php:287
 msgid "LITE"
-msgstr "LITE"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1148
 #: includes/class-ssl-shortcode.php:272
@@ -1010,19 +1014,19 @@ msgstr "AO VIVO"
 
 #: includes/class-ssl-cpt.php:339
 msgid "LIVE / On Air"
-msgstr "EM DIRETO / No Ar"
+msgstr ""
 
 #: includes/class-ssl-settings.php:530
 msgid "Large"
-msgstr "Grande"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:685
 msgid "Large (High Visibility / Big Screens)"
-msgstr "Grande (Alta Visibilidade / Ecrãs Grandes)"
+msgstr ""
 
 #: includes/class-ssl-settings.php:342
 msgid "License Type:"
-msgstr "Tipo de Licença:"
+msgstr ""
 
 #: includes/class-ssl-license.php:239
 msgid "License successfully deactivated from this site."
@@ -1030,7 +1034,7 @@ msgstr "Licença desativada deste site com sucesso."
 
 #: includes/class-ssl-settings.php:343
 msgid "Lifetime"
-msgstr "Vitalício"
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:58
 msgid "Link this broadcast to a match recorded in SportsPress to import teams, crests, and schedule."
@@ -1038,7 +1042,7 @@ msgstr "Vincule esta transmissão a uma partida registada no SportsPress para im
 
 #: includes/class-ssl-cpt.php:548
 msgid "Linked Ticket Product:"
-msgstr "Produto de Bilhete Vinculado:"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:540
 msgid "Live"
@@ -1046,23 +1050,23 @@ msgstr "Em Direto"
 
 #: includes/class-ssl-settings.php:444
 msgid "Live Audience Counter & Social Proof:"
-msgstr "Contador de Audiência ao Vivo & Prova Social:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:758
 msgid "Live Match Clock"
-msgstr "Cronómetro de Jogo ao Vivo"
+msgstr ""
 
 #: includes/class-ssl-operator.php:308
 msgid "Live Match Operator Console"
-msgstr "Consola do Operador Desportivo ao Vivo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:500
 msgid "Live Match Operator Console (Mobile Scoreboard & Clock):"
-msgstr "Consola do Operador de Jogo (Placar & Relógio Móvel):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:762
 msgid "Live Viewers Counter"
-msgstr "Contador de Espectadores ao Vivo"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:457
 msgid "Live sports streaming via"
@@ -1070,7 +1074,7 @@ msgstr "Transmissão desportiva via"
 
 #: includes/class-ssl-settings.php:648
 msgid "Local network error in WordPress."
-msgstr "Erro de rede local no WordPress."
+msgstr ""
 
 #: includes/class-ssl-ppv.php:394
 msgid "Log In"
@@ -1082,11 +1086,11 @@ msgstr "Iniciar Sessão para Assistir"
 
 #: includes/class-ssl-cpt.php:856
 msgid "Logo URL (Transparent PNG)"
-msgstr "URL do Logótipo (PNG Transparente)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:820
 msgid "Loop promo video continuously"
-msgstr "Repetir vídeo promocional continuamente"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:269
 msgid "Low-Latency HLS Player with Scoreboard"
@@ -1094,7 +1098,7 @@ msgstr "Player Low-Latency HLS com Placar"
 
 #: includes/class-ssl-settings.php:603
 msgid "Manages matches, scoreboards, WooCommerce ticketing, and authorizes who can stream or watch."
-msgstr "Gere jogos, placares, bilhética WooCommerce e autoriza quem pode transmitir ou assistir."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:290
 msgid "Manual"
@@ -1106,11 +1110,11 @@ msgstr "Partida & OBS"
 
 #: includes/class-ssl-cpt.php:1117
 msgid "Match / Title"
-msgstr "Jogo / Título"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:537
 msgid "Match Access Control:"
-msgstr "Controlo de Acesso ao Jogo:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:651
 #: includes/class-ssl-shortcode.php:734
@@ -1123,11 +1127,11 @@ msgstr "Informações do Jogo"
 
 #: includes/class-ssl-cpt.php:754
 msgid "Match Period Badge (1st Half, etc.)"
-msgstr "Indicador de Período do Jogo (1ª Parte, etc.)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:327
 msgid "Match Period:"
-msgstr "Período do Jogo:"
+msgstr ""
 
 #: templates/single-sport_event.php:132
 msgid "Match Status"
@@ -1139,11 +1143,11 @@ msgstr "Limite máximo de 100 acontecimentos atingido para esta partida."
 
 #: includes/class-ssl-settings.php:431
 msgid "MediaMTX API URL (Optional):"
-msgstr "URL da API do MediaMTX (Opcional):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:429
 msgid "MediaMTX on the VPS will accept the OBS connection as soon as you click Start Streaming."
-msgstr "O MediaMTX na VPS aceitará a ligação do OBS assim que clicar em Iniciar Transmissão."
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:410
 msgid "Mini-Player Picture-in-Picture (Shortcut: P)"
@@ -1155,11 +1159,11 @@ msgstr "Minuto / Tempo:"
 
 #: includes/class-ssl-operator.php:344
 msgid "Mobile / Field Mode"
-msgstr "Modo Campo / Telemóvel"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:883
 msgid "Monetizable Sponsor Banner"
-msgstr "Banner de Patrocinador Rentabilizável"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:320
 msgid "Monetize Your Live Matches"
@@ -1171,15 +1175,15 @@ msgstr "Múltiplas Modalidades Desportivas"
 
 #: includes/class-ssl-settings.php:456
 msgid "Multiplier:"
-msgstr "Multiplicador:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:397
 msgid "Must end with /hls. Example: https://live.bolayetu.com/hls"
-msgstr "Deve terminar com /hls. Exemplo: https://live.bolayetu.com/hls"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:52
 msgid "New Sports Event"
-msgstr "Novo Evento Desportivo"
+msgstr ""
 
 #: includes/class-ssl-operator.php:480
 msgid "New Token"
@@ -1187,7 +1191,7 @@ msgstr "Novo Token"
 
 #: includes/class-ssl-cpt.php:123
 msgid "New key generated! Save or update this post to activate the key on the server."
-msgstr "Nova chave gerada! Guarde ou atualize este artigo para ativar a chave no servidor."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:275
 #: includes/class-ssl-upgrade.php:280
@@ -1198,7 +1202,7 @@ msgstr "Não"
 
 #: includes/class-ssl-cpt.php:58
 msgid "No events found in Trash."
-msgstr "Nenhum evento encontrado no Lixo."
+msgstr ""
 
 #: includes/class-ssl-operator.php:680
 msgid "No events recorded for this match yet."
@@ -1222,7 +1226,7 @@ msgstr "Sem permissão para gerir licenças."
 
 #: includes/class-ssl-cpt.php:592
 msgid "No published products found."
-msgstr "Nenhum produto publicado encontrado."
+msgstr ""
 
 #: includes/class-ssl-operator.php:589
 msgid "No sets completed yet"
@@ -1231,19 +1235,19 @@ msgstr "Nenhum set concluído ainda"
 #: includes/class-ssl-cpt.php:57
 #: includes/class-ssl-operator.php:351
 msgid "No sports events found."
-msgstr "Nenhum evento desportivo encontrado."
+msgstr ""
 
 #: includes/class-ssl-settings.php:529
 msgid "Normal"
-msgstr "Normal"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:684
 msgid "Normal (Balanced / Default)"
-msgstr "Normal (Equilibrado / Padrão)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1121
 msgid "OBS Stream Key"
-msgstr "Chave de Transmissão OBS"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:583
 msgid "Official Match"
@@ -1268,12 +1272,12 @@ msgstr "Instalação da VPS em 1 comando:"
 
 #: includes/class-ssl-cpt.php:869
 msgid "Opacity (%):"
-msgstr "Opacidade (%):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:509
 #: includes/class-ssl-operator.php:340
 msgid "Open Admin Console"
-msgstr "Abrir Consola de Administração"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1197
 msgid "Open Operator Console"
@@ -1286,11 +1290,11 @@ msgstr "Abrir Painel do Operador"
 #: includes/class-ssl-operator.php:32
 #: includes/class-ssl-operator.php:33
 msgid "Operator Console"
-msgstr "Consola do Operador"
+msgstr ""
 
 #: includes/class-ssl-operator.php:263
 msgid "Operator Restricted Access"
-msgstr "Acesso Restrito do Operador"
+msgstr ""
 
 #: includes/class-ssl-operator.php:432
 msgid "Operator [%1$s]: %2$s vs %3$s — YetuStream"
@@ -1310,7 +1314,7 @@ msgstr "Ou poupe com o Passe de Temporada Completo (Todos os Jogos):"
 
 #: includes/class-ssl-cpt.php:577
 msgid "Or select an existing product:"
-msgstr "Ou selecione um produto existente:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:212
 #: includes/class-ssl-operator.php:147
@@ -1319,25 +1323,25 @@ msgstr "Prolongamento"
 
 #: includes/class-ssl-operator.php:225
 msgid "POINT"
-msgstr "PONTO"
+msgstr ""
 
 #: includes/class-ssl-operator.php:137
 #: includes/class-ssl-operator.php:202
 msgid "POINTS"
-msgstr "PONTOS"
+msgstr ""
 
 #: includes/class-ssl-settings.php:285
 msgid "PRO ACTIVE"
-msgstr "PRO ATIVO"
+msgstr ""
 
 #: includes/class-ssl-operator.php:162
 #: includes/class-ssl-operator.php:163
 msgid "PTS"
-msgstr "PTS"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:490
 msgid "Paste this shortcode anywhere on your site to display the player with live scoreboard and match clock:"
-msgstr "Cole este shortcode em qualquer página ou artigo para exibir o player com placar e cronómetro ao vivo:"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:331
 msgid "Pay once for the plugin. Your self-hosted MediaMTX servers stream without per-minute fees or arbitrary limits."
@@ -1363,7 +1367,7 @@ msgstr "Grandes Penalidades"
 
 #: includes/class-ssl-operator.php:97
 msgid "Penalty Missed"
-msgstr "Penálti Falhado"
+msgstr ""
 
 #: includes/class-ssl-operator.php:824
 msgid "Period changed to:"
@@ -1371,7 +1375,7 @@ msgstr "Período alterado para:"
 
 #: includes/class-ssl-cpt.php:897
 msgid "Permanent (with close button ✕)"
-msgstr "Permanente (com botão de fechar ✕)"
+msgstr ""
 
 #: includes/class-ssl-ppv.php:136
 msgid "Permission denied."
@@ -1379,7 +1383,7 @@ msgstr "Permissão negada."
 
 #: includes/class-ssl-operator.php:154
 msgid "Personal Foul"
-msgstr "Falta Pessoal"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:410
 msgid "Picture-in-Picture"
@@ -1387,7 +1391,7 @@ msgstr "Picture-in-Picture"
 
 #: includes/class-ssl-settings.php:495
 msgid "Player & Scoreboard Visual Defaults:"
-msgstr "Predefinições Visuais do Player & Scoreboard:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:719
 msgid "Player Name / Number:"
@@ -1403,7 +1407,7 @@ msgstr "Por favor, insira o Código de Compra (Purchase Code) do CodeCanyon."
 
 #: includes/class-ssl-settings.php:675
 msgid "Please enter your CodeCanyon Purchase Code."
-msgstr "Por favor, insira o seu Código de Compra do CodeCanyon."
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:88
 msgid "Please select a SportsPress match first."
@@ -1411,7 +1415,7 @@ msgstr "Selecione primeiro uma partida do SportsPress."
 
 #: includes/class-ssl-operator.php:215
 msgid "Point"
-msgstr "Ponto"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:561
 msgid "Port 1935 ingest URL (Grey Cloud / DNS Only on Cloudflare)."
@@ -1419,23 +1423,23 @@ msgstr "Endereço da porta 1935 (com Nuvem Cinzenta no Cloudflare)."
 
 #: includes/class-ssl-cpt.php:861
 msgid "Position:"
-msgstr "Posição:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:782
 msgid "Pre-Live Video Spot (Automation Without OBS)"
-msgstr "Spot de Vídeo Pré-Live (Automação sem OBS)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:799
 msgid "Pre-Live Video Spot (WordPress Media Library)"
-msgstr "Spot de Vídeo Pré-Live (Biblioteca de Media)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:568
 msgid "Price"
-msgstr "Preço"
+msgstr ""
 
 #: includes/class-ssl-settings.php:410
 msgid "Production VPS Example: https://live.bolayetu.com/webrtc (sub-second ultra low latency streaming)."
-msgstr "Exemplo da VPS de Produção: https://live.bolayetu.com/webrtc (streaming ultra-rápido sub-segundo)."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:242
 msgid "Professional Edition"
@@ -1443,11 +1447,11 @@ msgstr "Edição Profissional"
 
 #: includes/class-ssl-cpt.php:1187
 msgid "Public"
-msgstr "Público"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:766
 msgid "Pulsing LIVE Indicator"
-msgstr "Indicador Pulsante EM DIRETO"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:248
 msgid "Purchase License on CodeCanyon ($49)"
@@ -1455,7 +1459,7 @@ msgstr "Adquirir Licença no CodeCanyon ($49)"
 
 #: includes/class-ssl-cpt.php:1123
 msgid "Quick Actions"
-msgstr "Ações Rápidas"
+msgstr ""
 
 #: includes/class-ssl-operator.php:522
 msgid "Quick Period Transitions:"
@@ -1468,7 +1472,7 @@ msgstr "Assistente de Configuração Rápida"
 
 #: includes/class-ssl-settings.php:379
 msgid "RTMP Ingest URL"
-msgstr "URL de Ingestão RTMP"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:559
 msgid "RTMP Ingest URL (OBS Studio / Encoders)"
@@ -1476,7 +1480,7 @@ msgstr "URL de Ingestão RTMP (OBS Studio / Encoders)"
 
 #: includes/class-ssl-cpt.php:246
 msgid "Ready to Stream on OBS?"
-msgstr "Pronto para Transmitir no OBS?"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:735
 msgid "Real-Time"
@@ -1495,7 +1499,7 @@ msgstr "Registar Acontecimento"
 #: includes/class-ssl-operator.php:123
 #: includes/class-ssl-operator.php:189
 msgid "Red Card"
-msgstr "Cartão Vermelho"
+msgstr ""
 
 #: includes/class-ssl-operator.php:479
 msgid "Regenerate Secret Security Token"
@@ -1503,11 +1507,11 @@ msgstr "Regenerar Token Secreto de Segurança"
 
 #: includes/class-ssl-cpt.php:518
 msgid "Regenerate Stream Key"
-msgstr "Regenerar Chave de Transmissão"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1185
 msgid "Registered"
-msgstr "Membros Registados"
+msgstr ""
 
 #: templates/single-sport_event.php:142
 msgid "Registered Members"
@@ -1515,7 +1519,7 @@ msgstr "Membros Registados"
 
 #: includes/class-ssl-cpt.php:813
 msgid "Remove"
-msgstr "Remover"
+msgstr ""
 
 #: includes/class-ssl-operator.php:676
 msgid "Remove event"
@@ -1535,11 +1539,11 @@ msgstr "Resultados"
 
 #: includes/class-ssl-settings.php:586
 msgid "Run in your VPS terminal to verify that WordPress responds with 200 OK:"
-msgstr "Execute no terminal da sua VPS para verificar se o WordPress responde com 200 OK:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:557
 msgid "Save Settings"
-msgstr "Guardar Definições"
+msgstr ""
 
 #: includes/class-ssl-operator.php:731
 msgid "Save and Broadcast"
@@ -1552,16 +1556,16 @@ msgstr "Guardar e Avançar ➔"
 
 #: includes/class-ssl-cpt.php:1152
 msgid "Scheduled"
-msgstr "Agendado"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:338
 msgid "Scheduled (Waiting for Signal)"
-msgstr "Agendado (Aguardando Sinal)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1119
 #: includes/class-ssl-cpt.php:1197
 msgid "Score"
-msgstr "Resultado / Placar"
+msgstr ""
 
 #: includes/class-ssl-operator.php:827
 msgid "Score reverted to"
@@ -1569,7 +1573,7 @@ msgstr "Pontuação revertida para"
 
 #: includes/class-ssl-cpt.php:694
 msgid "Scoreboard Theme, Position & Scale"
-msgstr "Tema, Posição e Escala do Scoreboard"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:632
 msgid "Scoreboard and Player Accent Color"
@@ -1577,7 +1581,7 @@ msgstr "Cor de Destaque do Scoreboard e Player"
 
 #: includes/class-ssl-cpt.php:716
 msgid "Screen Position:"
-msgstr "Posição no Ecrã:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:56
 msgid "Search Events"
@@ -1585,7 +1589,7 @@ msgstr "Pesquisar Eventos"
 
 #: includes/class-ssl-cpt.php:599
 msgid "Season / Tournament Pass (Optional):"
-msgstr "Passe de Temporada / Torneio (Opcional):"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:555
 msgid "Secure HTTPS URL where Nginx delivers live streams to the player."
@@ -1597,31 +1601,31 @@ msgstr "Selecione a Modalidade Desportiva Padrão"
 
 #: includes/class-ssl-cpt.php:809
 msgid "Select Pre-Live Video Spot (MP4)"
-msgstr "Selecionar Spot de Vídeo Pré-Live (MP4)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:887
 msgid "Select Sponsor Banner"
-msgstr "Selecionar Banner de Patrocinador"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:857
 msgid "Select Watermark Logo"
-msgstr "Selecionar Marca d'Água"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:810
 msgid "Select from Media Library"
-msgstr "Selecionar da Biblioteca de Media"
+msgstr ""
 
 #: includes/class-ssl-operator.php:310
 msgid "Select the match you want to manage in real time (score, clock, and events):"
-msgstr "Selecione a partida que deseja gerir em tempo real (placar, cronómetro e eventos):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:502
 msgid "Send this secure link via WhatsApp or email so stadium operators can update scores and the match clock on mobile without WordPress login:"
-msgstr "Envie este link seguro por WhatsApp ou e-mail para que os operadores no estádio possam atualizar o placar e cronómetro no telemóvel sem login no WordPress:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:623
 msgid "Sending HTTP ping to VPS..."
-msgstr "A enviar ping HTTP para a VPS..."
+msgstr ""
 
 #: includes/class-ssl-wizard.php:695
 msgid "Server (RTMP URL):"
@@ -1629,11 +1633,11 @@ msgstr "Servidor (URL RTMP):"
 
 #: includes/class-ssl-settings.php:83
 msgid "Server Settings"
-msgstr "Definições do Servidor"
+msgstr ""
 
 #: includes/class-ssl-settings.php:234
 msgid "Server responded with unexpected HTTP status: %d (%d ms)."
-msgstr "O servidor respondeu com código HTTP inesperado: %d (%d ms)."
+msgstr ""
 
 #: includes/class-ssl-wizard.php:190
 msgid "Server responded with unexpected status code: %1$d (%2$d ms)."
@@ -1641,15 +1645,15 @@ msgstr "O servidor respondeu com código inesperado: %1$d (%2$d ms)."
 
 #: includes/class-ssl-cpt.php:461
 msgid "Server:"
-msgstr "Servidor:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:216
 msgid "Service Ace"
-msgstr "Ás de Serviço"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:453
 msgid "Service:"
-msgstr "Serviço:"
+msgstr ""
 
 #: includes/class-ssl-api.php:805
 msgid "Set %1$d Won (%2$d-%3$d)"
@@ -1669,27 +1673,27 @@ msgstr "Set %d em curso"
 
 #: includes/class-ssl-operator.php:207
 msgid "Set 1"
-msgstr "1º Set"
+msgstr ""
 
 #: includes/class-ssl-operator.php:208
 msgid "Set 2"
-msgstr "2º Set"
+msgstr ""
 
 #: includes/class-ssl-operator.php:209
 msgid "Set 3"
-msgstr "3º Set"
+msgstr ""
 
 #: includes/class-ssl-operator.php:210
 msgid "Set 4"
-msgstr "4º Set"
+msgstr ""
 
 #: includes/class-ssl-operator.php:211
 msgid "Set 5 (Tie-Break)"
-msgstr "5º Set (Tie-Break)"
+msgstr ""
 
 #: includes/class-ssl-operator.php:221
 msgid "Set Won"
-msgstr "Set Vencido"
+msgstr ""
 
 #: includes/class-ssl-operator.php:566
 msgid "Sets Control (Volleyball)"
@@ -1704,6 +1708,10 @@ msgstr "Sets Vencidos"
 msgid "Sets record: %1$d-%2$d"
 msgstr "Sets acumulados: %1$d-%2$d"
 
+#: yetustream.php:137
+msgid "Settings"
+msgstr "Configurações"
+
 #: includes/class-ssl-wizard.php:30
 msgid "Setup Wizard — YetuStream"
 msgstr "Assistente de Configuração — YetuStream"
@@ -1714,7 +1722,7 @@ msgstr "Partilhar Transmissão:"
 
 #: includes/class-ssl-cpt.php:488
 msgid "Shortcode to Display the Match on Any Page / Elementor / Post:"
-msgstr "Shortcode para Exibir a Partida em Qualquer Página / Elementor / Post:"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:70
 msgid "Simultaneous Streams Limit (YetuStream Lite)"
@@ -1722,7 +1730,7 @@ msgstr "Limite de Transmissões Simultâneas (YetuStream Lite)"
 
 #: includes/class-ssl-cpt.php:724
 msgid "Size / Scale:"
-msgstr "Tamanho / Escala:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:813
 msgid "Sound: OFF"
@@ -1735,15 +1743,15 @@ msgstr "Som: ON"
 
 #: includes/class-ssl-cpt.php:361
 msgid "Spectator player automatically updates score and clock every 3.5s."
-msgstr "O player dos espectadores atualiza o placar e o relógio automaticamente a cada 3,5 segundos."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:891
 msgid "Sponsor Link:"
-msgstr "Link do Patrocinador:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:259
 msgid "Sport / Discipline:"
-msgstr "Modalidade / Desporto:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:495
 msgid "Sport decided by Sets and Points. The timer below can be used freely to measure total match duration."
@@ -1759,11 +1767,11 @@ msgstr "Spot • Em Breve"
 
 #: includes/class-ssl-cpt.php:278
 msgid "Stadium / Venue:"
-msgstr "Estádio / Pavilhão:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:331
 msgid "Staging / Test VPS Environment:"
-msgstr "Ambiente de Testes / Homologação da VPS:"
+msgstr ""
 
 #: includes/class-ssl-operator.php:784
 msgid "Start/Pause Timer"
@@ -1771,19 +1779,19 @@ msgstr "Iniciar/Pausar Cronómetro"
 
 #: includes/class-ssl-cpt.php:823
 msgid "Starts muted (with pulsing \"🔊 Unmute Audio\" button for mobile compliance)"
-msgstr "Inicia com som desativado (com botão pulsante \"🔊 Ativar Som\" para conformidade móvel)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:853
 msgid "Station Logo / Watermark (Bug)"
-msgstr "Logótipo da Estação / Marca d'Água"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:835
 msgid "Station Watermark Logo & Sponsor Banners"
-msgstr "Logótipo de Marca d'Água & Banners de Patrocinador"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1120
 msgid "Status"
-msgstr "Estado"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:537
 msgid "Step 1: Connect Video Server (Media Plane)"
@@ -1816,7 +1824,7 @@ msgstr "Transmita múltiplos jogos simultâneos, venda bilhetes online com WooCo
 
 #: includes/class-ssl-settings.php:82
 msgid "Streaming Server Settings"
-msgstr "Definições do Servidor de Streaming"
+msgstr ""
 
 #: includes/class-ssl-operator.php:96
 #: includes/class-ssl-operator.php:124
@@ -1824,7 +1832,7 @@ msgstr "Definições do Servidor de Streaming"
 #: includes/class-ssl-operator.php:191
 #: includes/class-ssl-operator.php:220
 msgid "Substitution"
-msgstr "Substituição"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:183
 msgid "Successfully connected to Media Plane! HTTP %1$d response in %2$d ms."
@@ -1832,11 +1840,11 @@ msgstr "Conectado com sucesso ao Media Plane! Resposta HTTP %1$d em %2$d ms."
 
 #: includes/class-ssl-settings.php:227
 msgid "Successfully connected to Media Plane! HTTP response %d in %d ms."
-msgstr "Ligação bem-sucedida ao Media Plane! Resposta HTTP %d em %d ms."
+msgstr ""
 
 #: includes/class-ssl-cpt.php:357
 msgid "Sync Score Now (Without Page Reload)"
-msgstr "Sincronizar Placar Agora (Sem Recarregar a Página)"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:291
 msgid "Synchronized (+Stoppage)"
@@ -1848,7 +1856,7 @@ msgstr "A sincronizar dados..."
 
 #: includes/class-ssl-cpt.php:131
 msgid "Syncing with stream..."
-msgstr "A sincronizar com a transmissão..."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:279
 msgid "Tactile Match Operator Console"
@@ -1856,7 +1864,7 @@ msgstr "Consola Tátil de Operador de Jogo"
 
 #: includes/class-ssl-cpt.php:750
 msgid "Team Names"
-msgstr "Nomes das Equipas"
+msgstr ""
 
 #: includes/class-ssl-operator.php:706
 msgid "Team:"
@@ -1864,20 +1872,20 @@ msgstr "Equipa:"
 
 #: includes/class-ssl-operator.php:155
 msgid "Technical Foul"
-msgstr "Falta Técnica"
+msgstr ""
 
 #: includes/class-ssl-operator.php:219
 msgid "Technical Timeout"
-msgstr "Pausa Técnica"
+msgstr ""
 
 #: includes/class-ssl-settings.php:636
 #: includes/class-ssl-settings.php:647
 msgid "Test Again"
-msgstr "Testar Novamente"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:510
 msgid "Test Mobile Console"
-msgstr "Testar Consola Móvel"
+msgstr ""
 
 #: includes/class-ssl-settings.php:561
 #: includes/class-ssl-wizard.php:579
@@ -1888,7 +1896,7 @@ msgstr "Testar Conexão com a VPS"
 
 #: includes/class-ssl-settings.php:621
 msgid "Testing connectivity..."
-msgstr "A testar conectividade..."
+msgstr ""
 
 #: includes/class-ssl-wizard.php:756
 msgid "Testing..."
@@ -1900,7 +1908,7 @@ msgstr "A versão Lite permite transmitir 1 partida em direto por vez. Tem múlt
 
 #: includes/class-ssl-cpt.php:247
 msgid "The dedicated Streaming Server and Stream Key for this match have already been generated in the box below:"
-msgstr "O Servidor e a Chave de Transmissão dedicados para esta partida já foram gerados na caixa abaixo:"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:393
 msgid "Theater Mode"
@@ -1912,7 +1920,7 @@ msgstr "Modo Cinema / Ecrã Total com Placar (Atalho: T)"
 
 #: includes/class-ssl-settings.php:535
 msgid "These styles will be applied to all sports events configured to \"Inherit Global Plugin Settings Default\"."
-msgstr "Estes estilos serão aplicados a todos os eventos desportivos configurados para \"Herdar Predefinição Global do Plugin\"."
+msgstr ""
 
 #: includes/class-ssl-ppv.php:371
 msgid "This live event requires a Pay-Per-View digital ticket."
@@ -1930,11 +1938,11 @@ msgstr "Bilhete criado e vinculado com sucesso!"
 #: includes/class-ssl-operator.php:156
 #: includes/class-ssl-operator.php:192
 msgid "Timeout"
-msgstr "Desconto de Tempo"
+msgstr ""
 
 #: includes/class-ssl-settings.php:358
 msgid "To start streaming, go to"
-msgstr "Para iniciar a transmissão, aceda a"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:382
 msgid "Toggle Scoreboard"
@@ -1950,17 +1958,17 @@ msgstr "Alternar Efeitos Sonoros"
 
 #: includes/class-ssl-settings.php:517
 msgid "Top Center"
-msgstr "Centro Superior"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:864
 #: includes/class-ssl-settings.php:516
 msgid "Top Left"
-msgstr "Canto Superior Esquerdo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:863
 #: includes/class-ssl-settings.php:518
 msgid "Top Right"
-msgstr "Canto Superior Direito"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:272
 #: includes/class-ssl-shortcode.php:593
@@ -1980,7 +1988,7 @@ msgstr "Acesso não autorizado."
 
 #: includes/class-ssl-operator.php:262
 msgid "Unauthorized access. Invalid or expired operator key."
-msgstr "Acesso não autorizado. Chave do operador inválida ou expirada."
+msgstr ""
 
 #: includes/class-ssl-operator.php:617
 #: includes/class-ssl-operator.php:642
@@ -1999,7 +2007,7 @@ msgstr "Ilimitadas"
 
 #: includes/class-ssl-cpt.php:236
 msgid "Unlock PRO"
-msgstr "Desbloquear PRO"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:75
 msgid "Unlock Unlimited Streams ➔"
@@ -2028,27 +2036,27 @@ msgstr "Upgrade para YetuStream PRO — Canais Ilimitados & Pay-Per-View"
 
 #: includes/class-ssl-cpt.php:802
 msgid "Upload a teaser / promo video (MP4) from WordPress Media. It loops muted with an unmute button while the broadcast is scheduled or waiting for signal. Once OBS starts streaming and status becomes LIVE, the player automatically switches to the live stream without refreshing the page!"
-msgstr "Carregue um vídeo promocional / teaser (MP4) da biblioteca WordPress. Ele reproduz em loop com som desligado enquanto o jogo aguarda o sinal. Assim que o OBS iniciar e o status passar para DIRETO, o player transita automaticamente sem recarregar a página!"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:887
 msgid "Use Banner"
-msgstr "Utilizar Banner"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:857
 msgid "Use Image"
-msgstr "Utilizar Imagem"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:809
 msgid "Use this Video"
-msgstr "Utilizar este Vídeo"
+msgstr ""
 
 #: includes/class-ssl-operator.php:98
 msgid "VAR Decision"
-msgstr "Decisão do VAR"
+msgstr ""
 
 #: includes/class-ssl-settings.php:575
 msgid "VPS Authentication Webhook"
-msgstr "Webhook de Autenticação na VPS"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:553
 msgid "VPS HLS / LL-HLS Output URL (with /hls)"
@@ -2056,7 +2064,7 @@ msgstr "URL de Saída HLS / LL-HLS da VPS (com /hls)"
 
 #: includes/class-ssl-settings.php:604
 msgid "VPS MediaMTX:"
-msgstr "VPS MediaMTX:"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:521
 msgid "VPS Server"
@@ -2064,19 +2072,19 @@ msgstr "Servidor VPS"
 
 #: includes/class-ssl-settings.php:680
 msgid "Validating with Envato..."
-msgstr "A validar com a Envato..."
+msgstr ""
 
 #: includes/class-ssl-settings.php:682
 msgid "Verifying license..."
-msgstr "A verificar licença..."
+msgstr ""
 
 #: includes/class-ssl-operator.php:222
 msgid "Video Challenge"
-msgstr "Desafio de Vídeo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:1199
 msgid "View"
-msgstr "Ver"
+msgstr ""
 
 #: includes/class-ssl-operator.php:486
 msgid "View Live"
@@ -2084,7 +2092,7 @@ msgstr "Ver Live"
 
 #: includes/class-ssl-cpt.php:1199
 msgid "View Match on Site"
-msgstr "Ver Jogo no Site"
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:641
 msgid "View Results / Replay"
@@ -2092,7 +2100,7 @@ msgstr "Ver Resultados / Resumo"
 
 #: includes/class-ssl-cpt.php:54
 msgid "View Sports Event"
-msgstr "Ver Evento Desportivo"
+msgstr ""
 
 #: includes/class-ssl-operator.php:485
 msgid "View public broadcast on player"
@@ -2100,11 +2108,11 @@ msgstr "Ver transmissão pública no player"
 
 #: includes/class-ssl-cpt.php:770
 msgid "Viewer Scoreboard On/Off Toggle Button"
-msgstr "Botão do Espectador para Ligar/Desligar Placar"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:705
 msgid "Visual Theme / Style:"
-msgstr "Tema Visual / Estilo:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:207
 #: includes/class-ssl-operator.php:200
@@ -2119,11 +2127,11 @@ msgstr "A aguardar o início da transmissão ao vivo..."
 
 #: includes/class-ssl-cpt.php:122
 msgid "Warning: Regenerating the stream key will immediately stop any active broadcast in OBS. Do you want to continue?"
-msgstr "Aviso: Regenerar a chave de transmissão interromperá imediatamente qualquer transmissão ativa no OBS. Deseja continuar?"
+msgstr ""
 
 #: includes/class-ssl-settings.php:423
 msgid "Warning: This secret is for internal handshake between MediaMTX and WordPress. DO NOT PASTE THIS INTO OBS STUDIO! Each match generates its own stream key in the Add New Event menu."
-msgstr "Aviso: Este segredo é para a autenticação interna entre o MediaMTX e o WordPress. NÃO COLE NO OBS STUDIO! Cada jogo gera a sua própria chave no menu Adicionar Evento."
+msgstr ""
 
 #: includes/class-ssl-shortcode.php:637
 msgid "Watch Live"
@@ -2143,7 +2151,7 @@ msgstr "Vamos gerar uma partida pronta para testar o envio de vídeo com o OBS S
 
 #: includes/class-ssl-settings.php:405
 msgid "WebRTC URL (WHEP / WHIP)"
-msgstr "URL WebRTC (WHEP / WHIP)"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:565
 msgid "Webhook Secret Key (Internal Usage)"
@@ -2151,11 +2159,11 @@ msgstr "Chave Secreta do Webhook (Uso Interno)"
 
 #: includes/class-ssl-cpt.php:350
 msgid "When the match is marked as \"Ended\", the player can automatically playback this on-demand recording."
-msgstr "Quando o jogo for marcado como \"Terminado\", o player pode reproduzir automaticamente esta gravação sob demanda."
+msgstr ""
 
 #: includes/class-ssl-settings.php:354
 msgid "Where to find the Stream Key for OBS Studio?"
-msgstr "Onde encontrar a Chave de Transmissão para o OBS Studio?"
+msgstr ""
 
 #: includes/class-ssl-operator.php:758
 msgid "Winning Team for this Set:"
@@ -2167,21 +2175,21 @@ msgstr "Com o WooCommerce PPV, pode cobrar por passe diário, época inteira ou 
 
 #: includes/class-ssl-cpt.php:616
 msgid "WooCommerce is not active. Install and activate WooCommerce to enable Pay-Per-View ticketing."
-msgstr "O WooCommerce não está ativo. Instale e ative o WooCommerce para habilitar a venda de bilhetes Pay-Per-View."
+msgstr ""
 
 #: includes/class-ssl-settings.php:603
 msgid "WordPress (Current Web Host):"
-msgstr "WordPress (Alojamento Web Atual):"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:121
 msgid "WordPress media library is not loaded."
-msgstr "A biblioteca de media do WordPress não foi carregada."
+msgstr ""
 
 #: includes/class-ssl-operator.php:94
 #: includes/class-ssl-operator.php:122
 #: includes/class-ssl-operator.php:188
 msgid "Yellow Card"
-msgstr "Cartão Amarelo"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:270
 msgid "Yes"
@@ -2213,11 +2221,11 @@ msgstr "Sim, criar uma partida de demonstração agora"
 
 #: includes/class-ssl-settings.php:92
 msgid "YetuStream"
-msgstr "YetuStream"
+msgstr ""
 
 #: includes/class-ssl-settings.php:359
 msgid "YetuStream > All Events"
-msgstr "YetuStream > Todos os Eventos"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:258
 msgid "YetuStream Lite"
@@ -2237,15 +2245,15 @@ msgstr "O YetuStream utiliza uma arquitetura desacoplada: os vídeos são proces
 
 #: includes/class-ssl-settings.php:91
 msgid "YetuStream — Settings"
-msgstr "YetuStream — Definições"
+msgstr ""
 
 #: includes/class-ssl-settings.php:283
 msgid "YetuStream — Streaming Server Settings"
-msgstr "YetuStream — Definições do Servidor de Streaming"
+msgstr ""
 
 #: includes/class-ssl-settings.php:331
 msgid "You can use the official demo testing key"
-msgstr "Pode utilizar a chave de demonstração oficial"
+msgstr ""
 
 #: includes/class-ssl-wizard.php:200
 msgid "You do not have permission to access this page."
@@ -2257,7 +2265,7 @@ msgstr "O seu Bilhete de Acesso está Ativo!"
 
 #: includes/class-ssl-settings.php:305
 msgid "Your YetuStream PRO license is active. All multi-channel, Pay-Per-View, and advanced match clock features are unlocked."
-msgstr "A sua licença YetuStream PRO está ativa. Todos os recursos de múltiplos canais, Pay-Per-View e cronómetro avançado estão desbloqueados."
+msgstr ""
 
 #: includes/class-ssl-wizard.php:683
 msgid "Your infrastructure is configured and your high-performance player is ready."
@@ -2269,7 +2277,7 @@ msgstr "A sua compra para o evento \"%s\" foi confirmada com sucesso."
 
 #: includes/class-ssl-settings.php:605
 msgid "Zero CPU consumption from video transcoding or massive concurrent streaming connections."
-msgstr "Consumo nulo de CPU do site por codificação de vídeo ou tráfego massivo de conexões em simultâneo."
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:330
 msgid "Zero Video Monthly Fees"
@@ -2277,15 +2285,15 @@ msgstr "Sem Mensalidades de Vídeo"
 
 #: includes/class-ssl-settings.php:605
 msgid "Zero load on shared hosting:"
-msgstr "Carga zero no alojamento partilhado:"
+msgstr ""
 
 #: includes/class-ssl-settings.php:584
 msgid "cURL Connectivity Test"
-msgstr "Teste de Conectividade via cURL"
+msgstr ""
 
 #: includes/class-ssl-settings.php:360
 msgid "click \"Edit\" on your match and copy the credentials from the \"Broadcast Parameters for Operator\" box."
-msgstr "clique em \"Editar\" no seu jogo e copie as credenciais da caixa \"Parâmetros de Transmissão para o Operador\"."
+msgstr ""
 
 #: includes/class-ssl-operator.php:720
 msgid "e.g. 9 - Tiago Azulão"
@@ -2301,15 +2309,15 @@ msgstr "min de compensação"
 
 #: includes/class-ssl-settings.php:331
 msgid "to unlock 100% of PRO features on this VPS prior to CodeCanyon release."
-msgstr "para desbloquear 100% das funcionalidades PRO nesta VPS antes do lançamento no CodeCanyon."
+msgstr ""
 
 #: includes/class-ssl-settings.php:478
 msgid "— No Global Season Pass Active —"
-msgstr "— Sem Passe de Temporada Ativo —"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:605
 msgid "— No Season Pass Linked —"
-msgstr "— Nenhum Passe de Temporada Vinculado —"
+msgstr ""
 
 #: includes/class-ssl-sportspress.php:62
 msgid "— Not linked to SportsPress —"
@@ -2317,27 +2325,27 @@ msgstr "— Não vinculado ao SportsPress —"
 
 #: includes/class-ssl-cpt.php:583
 msgid "— Select Product / Ticket —"
-msgstr "— Selecionar Produto / Bilhete —"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:675
 msgid "↖️ Top Left Corner (Default)"
-msgstr "↖️ Canto Superior Esquerdo (Padrão)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:677
 msgid "↗️ Top Right Corner"
-msgstr "↗️ Canto Superior Direito"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:679
 msgid "↘️ Bottom Right Corner"
-msgstr "↘️ Canto Inferior Direito"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:678
 msgid "↙️ Bottom Left Corner"
-msgstr "↙️ Canto Inferior Esquerdo"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:125
 msgid "⏳ Creating ticket..."
-msgstr "⏳ A criar bilhete..."
+msgstr ""
 
 #: templates/single-sport_event.php:29
 msgid "⏳ Scheduled"
@@ -2363,7 +2371,7 @@ msgstr "▶️ Cronómetro em andamento"
 
 #: includes/class-ssl-cpt.php:666
 msgid "⚙️ Inherit Global Plugin Settings Default"
-msgstr "⚙️ Herdar Predefinição Global do Plugin"
+msgstr ""
 
 #: includes/class-ssl-operator.php:830
 msgid "⚠️ Error archiving set"
@@ -2379,11 +2387,11 @@ msgstr "⚠️ Erro de rede na sincronização"
 
 #: includes/class-ssl-cpt.php:566
 msgid "⚡ 1-Click Auto-Create Ticket Product:"
-msgstr "⚡ Criar Produto de Bilhete em 1 Clique:"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:147
 msgid "⚽ Live Match Details & Scoreboard"
-msgstr "⚽ Detalhes do Jogo & Placar ao Vivo"
+msgstr ""
 
 #: includes/class-ssl-operator.php:831
 msgid "✅ Event recorded!"
@@ -2391,15 +2399,15 @@ msgstr "✅ Acontecimento registado!"
 
 #: includes/class-ssl-cpt.php:132
 msgid "✅ Score updated in real time!"
-msgstr "✅ Placar atualizado em tempo real!"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:669
 msgid "✨ Minimal (Ultra Clean / Transparent)"
-msgstr "✨ Minimalista (Ultra Limpo / Transparente)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:133
 msgid "❌ Update failed. Please check your session."
-msgstr "❌ Falha na atualização. Verifique a sua sessão."
+msgstr ""
 
 #: includes/class-ssl-wizard.php:640
 #: includes/class-ssl-wizard.php:673
@@ -2408,7 +2416,7 @@ msgstr "⬅ Voltar"
 
 #: includes/class-ssl-cpt.php:676
 msgid "⬆️ Top Center (International TV / FIFA Style)"
-msgstr "⬆️ Centro Superior (Estilo FIFA / TV Internacional)"
+msgstr ""
 
 #: includes/class-ssl-upgrade.php:32
 msgid "⭐ Upgrade to PRO"
@@ -2416,19 +2424,19 @@ msgstr "⭐ Upgrade para PRO"
 
 #: includes/class-ssl-cpt.php:539
 msgid "🌍 Public (Free for all)"
-msgstr "🌍 Público (Acesso Livre)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:126
 msgid "🎟️ Create Ticket"
-msgstr "🎟️ Criar Bilhete"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:542
 msgid "🎟️ Pay-Per-View (WooCommerce)"
-msgstr "🎟️ Pay-Per-View (WooCommerce)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:174
 msgid "🎨 Player, Scoreboard & Pre-Live Spot Customizer"
-msgstr "🎨 Personalizador do Player, Placar & Spot Pré-Live"
+msgstr ""
 
 #: templates/single-sport_event.php:31
 msgid "🏁 Ended"
@@ -2448,7 +2456,7 @@ msgstr "🏆 Integração com SportsPress"
 
 #: includes/class-ssl-cpt.php:540
 msgid "👤 Registered Users Only"
-msgstr "👤 Apenas Membros Registados"
+msgstr ""
 
 #: includes/class-ssl-operator.php:837
 msgid "📋 Operator link copied to clipboard!"
@@ -2456,19 +2464,19 @@ msgstr "📋 Link do Operador copiado para a área de transferência!"
 
 #: includes/class-ssl-cpt.php:670
 msgid "📟 Digital LED (Arena / Stadium Scoreboard)"
-msgstr "📟 LED Digital (Placar de Pavilhão / Estádio)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:156
 msgid "📡 Broadcast Parameters for Operator (OBS Studio / vMix / Browser)"
-msgstr "📡 Parâmetros de Transmissão para Operador (OBS Studio / vMix / Navegador)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:671
 msgid "📰 Ticker Bar (Top Ticker Strip)"
-msgstr "📰 Barra Ticker (Faixa Superior)"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:668
 msgid "📺 TV Broadcast (Television Bar)"
-msgstr "📺 Transmissão de TV (Barra de Televisão)"
+msgstr ""
 
 #: includes/class-ssl-operator.php:822
 msgid "🔄 Timer reset to 00:00"
@@ -2488,11 +2496,11 @@ msgstr "🔑 Novo Token de segurança gerado!"
 
 #: includes/class-ssl-cpt.php:165
 msgid "🔒 Access Control & Pay-Per-View"
-msgstr "🔒 Controlo de Acesso & Pay-Per-View"
+msgstr ""
 
 #: includes/class-ssl-cpt.php:667
 msgid "🔮 Glassmorphism (Default Translucent)"
-msgstr "🔮 Glassmorphism (Translúcido Padrão)"
+msgstr ""
 
 #: templates/single-sport_event.php:30
 msgid "🔴 Live Broadcast / LIVE"

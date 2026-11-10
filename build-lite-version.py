@@ -75,7 +75,7 @@ Looking to take your sports broadcasting to the next level? **YetuStream PRO** u
 1. Upload the `yetustream-lite` folder to your `/wp-content/plugins/` directory, or install directly through **Plugins > Add New > Upload Plugin** using `yetustream-lite.zip`.
 2. Activate the plugin through the **Plugins** screen in WordPress.
 3. You will be automatically redirected to the **YetuStream Setup Wizard** to configure your video server and brand preferences.
-4. Set up your streaming VPS using our 1-command installer: `curl -fsSL https://yetustream.com/install.sh | bash`.
+4. Set up your streaming VPS using our 1-command installer: `curl -fsSL https://yetustream.bolayetu.com/install.sh | bash`.
 5. Connect OBS Studio using the RTMP Server and Stream Key, and start broadcasting!
 
 == Frequently Asked Questions ==
@@ -144,11 +144,11 @@ def main():
     lite_header = """<?php
 /**
  * Plugin Name:       YetuStream Lite — Live Sports Streaming & Scoreboard
- * Plugin URI:        https://yetustream.com
+ * Plugin URI:        https://yetustream.bolayetu.com
  * Description:       Professional live sports broadcasting plugin for WordPress with Low-Latency HLS, synchronized real-time scoreboards, and OBS Studio integration.
  * Version:           1.0.0
  * Author:            YetuStream Team
- * Author URI:        https://yetustream.com
+ * Author URI:        https://yetustream.bolayetu.com
  * License:           GPL v2 or later
  * Text Domain:       yetustream
  * Domain Path:       /languages

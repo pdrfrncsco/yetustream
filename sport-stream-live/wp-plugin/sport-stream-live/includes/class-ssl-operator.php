@@ -29,8 +29,8 @@ class SSL_Operator {
     public function register_admin_menu(): void {
         add_submenu_page(
             'edit.php?post_type=sport_event',
-            __( 'Consola do Operador', 'yetustream' ),
-            __( 'Consola do Operador', 'yetustream' ),
+            __( 'Operator Console', 'yetustream' ),
+            __( 'Operator Console', 'yetustream' ),
             'edit_posts',
             'ssl-operator',
             array( $this, 'render_admin_operator_view' )
@@ -75,154 +75,154 @@ class SSL_Operator {
         $configs = array(
             'football' => array(
                 'sport_type'      => 'football',
-                'name'            => __( 'Futebol', 'yetustream' ),
+                'name'            => __( 'Football / Soccer', 'yetustream' ),
                 'emoji'           => '⚽',
-                'score_label'     => __( 'GOLO', 'yetustream' ),
+                'score_label'     => __( 'GOAL', 'yetustream' ),
                 'has_stoppage'    => true,
                 'has_sets'        => false,
                 'clock_direction' => 'up',
                 'periods'         => array(
-                    array( 'id' => '1st_half',   'label' => '1ª Parte',      'start_min' => 0,    'auto_start' => true ),
-                    array( 'id' => 'halftime',   'label' => 'Intervalo',     'start_min' => 45,   'auto_start' => false ),
-                    array( 'id' => '2nd_half',   'label' => '2ª Parte',      'start_min' => 45,   'auto_start' => true ),
-                    array( 'id' => 'extra_time', 'label' => 'Prolongamento', 'start_min' => 90,   'auto_start' => true ),
-                    array( 'id' => 'penalties',  'label' => 'Penáltis',      'start_min' => 120,  'auto_start' => false ),
-                    array( 'id' => 'ended',      'label' => 'Terminado',     'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => '1st_half',   'label' => __( '1st Half', 'yetustream' ),      'start_min' => 0,    'auto_start' => true ),
+                    array( 'id' => 'halftime',   'label' => __( 'Halftime', 'yetustream' ),     'start_min' => 45,   'auto_start' => false ),
+                    array( 'id' => '2nd_half',   'label' => __( '2nd Half', 'yetustream' ),      'start_min' => 45,   'auto_start' => true ),
+                    array( 'id' => 'extra_time', 'label' => __( 'Extra Time', 'yetustream' ), 'start_min' => 90,   'auto_start' => true ),
+                    array( 'id' => 'penalties',  'label' => __( 'Penalties', 'yetustream' ),      'start_min' => 120,  'auto_start' => false ),
+                    array( 'id' => 'ended',      'label' => __( 'Ended', 'yetustream' ),     'start_min' => null, 'auto_start' => false ),
                 ),
                 'event_types'     => array(
-                    'goal'         => array( 'emoji' => '⚽', 'label' => __( 'Golo', 'yetustream' ) ),
-                    'yellow_card'  => array( 'emoji' => '🟨', 'label' => __( 'Cartão Amarelo', 'yetustream' ) ),
-                    'red_card'     => array( 'emoji' => '🟥', 'label' => __( 'Cartão Vermelho', 'yetustream' ) ),
-                    'sub'          => array( 'emoji' => '🔄', 'label' => __( 'Substituição', 'yetustream' ) ),
-                    'penalty_miss' => array( 'emoji' => '❌', 'label' => __( 'Penálti Falhado', 'yetustream' ) ),
-                    'var_decision' => array( 'emoji' => '📺', 'label' => __( 'Decisão VAR', 'yetustream' ) ),
+                    'goal'         => array( 'emoji' => '⚽', 'label' => __( 'Goal', 'yetustream' ) ),
+                    'yellow_card'  => array( 'emoji' => '🟨', 'label' => __( 'Yellow Card', 'yetustream' ) ),
+                    'red_card'     => array( 'emoji' => '🟥', 'label' => __( 'Red Card', 'yetustream' ) ),
+                    'sub'          => array( 'emoji' => '🔄', 'label' => __( 'Substitution', 'yetustream' ) ),
+                    'penalty_miss' => array( 'emoji' => '❌', 'label' => __( 'Penalty Missed', 'yetustream' ) ),
+                    'var_decision' => array( 'emoji' => '📺', 'label' => __( 'VAR Decision', 'yetustream' ) ),
                 ),
                 'score_buttons'   => array(
-                    array( 'label' => '⚽ +1 GOLO', 'points' => 1, 'class' => 'ssl-btn-goal' ),
+                    array( 'label' => '⚽ +1 ' . __( 'GOAL', 'yetustream' ), 'points' => 1, 'class' => 'ssl-btn-goal' ),
                 ),
             ),
             'futsal' => array(
                 'sport_type'      => 'futsal',
                 'name'            => __( 'Futsal', 'yetustream' ),
                 'emoji'           => '⚽',
-                'score_label'     => __( 'GOLO', 'yetustream' ),
+                'score_label'     => __( 'GOAL', 'yetustream' ),
                 'has_stoppage'    => true,
                 'has_sets'        => false,
                 'clock_direction' => 'up',
                 'periods'         => array(
-                    array( 'id' => '1st_half',   'label' => '1ª Parte',      'start_min' => 0,    'auto_start' => true ),
-                    array( 'id' => 'halftime',   'label' => 'Intervalo',     'start_min' => 20,   'auto_start' => false ),
-                    array( 'id' => '2nd_half',   'label' => '2ª Parte',      'start_min' => 20,   'auto_start' => true ),
-                    array( 'id' => 'extra_time', 'label' => 'Prolongamento', 'start_min' => 40,   'auto_start' => true ),
-                    array( 'id' => 'penalties',  'label' => 'Penáltis',      'start_min' => 50,   'auto_start' => false ),
-                    array( 'id' => 'ended',      'label' => 'Terminado',     'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => '1st_half',   'label' => __( '1st Half', 'yetustream' ),      'start_min' => 0,    'auto_start' => true ),
+                    array( 'id' => 'halftime',   'label' => __( 'Halftime', 'yetustream' ),     'start_min' => 20,   'auto_start' => false ),
+                    array( 'id' => '2nd_half',   'label' => __( '2nd Half', 'yetustream' ),      'start_min' => 20,   'auto_start' => true ),
+                    array( 'id' => 'extra_time', 'label' => __( 'Extra Time', 'yetustream' ), 'start_min' => 40,   'auto_start' => true ),
+                    array( 'id' => 'penalties',  'label' => __( 'Penalties', 'yetustream' ),      'start_min' => 50,   'auto_start' => false ),
+                    array( 'id' => 'ended',      'label' => __( 'Ended', 'yetustream' ),     'start_min' => null, 'auto_start' => false ),
                 ),
                 'event_types'     => array(
-                    'goal'             => array( 'emoji' => '⚽', 'label' => __( 'Golo', 'yetustream' ) ),
-                    'yellow_card'      => array( 'emoji' => '🟨', 'label' => __( 'Cartão Amarelo', 'yetustream' ) ),
-                    'red_card'         => array( 'emoji' => '🟥', 'label' => __( 'Cartão Vermelho', 'yetustream' ) ),
-                    'sub'              => array( 'emoji' => '🔄', 'label' => __( 'Substituição', 'yetustream' ) ),
-                    'foul_accumulated' => array( 'emoji' => '🫸', 'label' => __( 'Falta Acumulada', 'yetustream' ) ),
-                    'penalty_6m'       => array( 'emoji' => '🥅', 'label' => __( 'Penálti 6m/10m', 'yetustream' ) ),
-                    'timeout'          => array( 'emoji' => '⏸️', 'label' => __( 'Tempo Pedido', 'yetustream' ) ),
+                    'goal'             => array( 'emoji' => '⚽', 'label' => __( 'Goal', 'yetustream' ) ),
+                    'yellow_card'      => array( 'emoji' => '🟨', 'label' => __( 'Yellow Card', 'yetustream' ) ),
+                    'red_card'         => array( 'emoji' => '🟥', 'label' => __( 'Red Card', 'yetustream' ) ),
+                    'sub'              => array( 'emoji' => '🔄', 'label' => __( 'Substitution', 'yetustream' ) ),
+                    'foul_accumulated' => array( 'emoji' => '🫸', 'label' => __( 'Accumulated Foul', 'yetustream' ) ),
+                    'penalty_6m'       => array( 'emoji' => '🥅', 'label' => __( '6m/10m Penalty', 'yetustream' ) ),
+                    'timeout'          => array( 'emoji' => '⏸️', 'label' => __( 'Timeout', 'yetustream' ) ),
                 ),
                 'score_buttons'   => array(
-                    array( 'label' => '⚽ +1 GOLO', 'points' => 1, 'class' => 'ssl-btn-goal' ),
+                    array( 'label' => '⚽ +1 ' . __( 'GOAL', 'yetustream' ), 'points' => 1, 'class' => 'ssl-btn-goal' ),
                 ),
             ),
             'basketball' => array(
                 'sport_type'      => 'basketball',
-                'name'            => __( 'Basquetebol', 'yetustream' ),
+                'name'            => __( 'Basketball', 'yetustream' ),
                 'emoji'           => '🏀',
-                'score_label'     => __( 'PONTOS', 'yetustream' ),
+                'score_label'     => __( 'POINTS', 'yetustream' ),
                 'has_stoppage'    => false,
                 'has_sets'        => false,
                 'clock_direction' => 'up',
                 'periods'         => array(
-                    array( 'id' => '1st_qtr',  'label' => '1º Quarto',  'start_min' => 0,    'auto_start' => true ),
-                    array( 'id' => '2nd_qtr',  'label' => '2º Quarto',  'start_min' => 10,   'auto_start' => true ),
-                    array( 'id' => 'halftime', 'label' => 'Intervalo',  'start_min' => 20,   'auto_start' => false ),
-                    array( 'id' => '3rd_qtr',  'label' => '3º Quarto',  'start_min' => 20,   'auto_start' => true ),
-                    array( 'id' => '4th_qtr',  'label' => '4º Quarto',  'start_min' => 30,   'auto_start' => true ),
-                    array( 'id' => 'overtime', 'label' => 'Overtime',   'start_min' => 40,   'auto_start' => true ),
-                    array( 'id' => 'ended',    'label' => 'Terminado',  'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => '1st_qtr',  'label' => __( '1st Quarter', 'yetustream' ),  'start_min' => 0,    'auto_start' => true ),
+                    array( 'id' => '2nd_qtr',  'label' => __( '2nd Quarter', 'yetustream' ),  'start_min' => 10,   'auto_start' => true ),
+                    array( 'id' => 'halftime', 'label' => __( 'Halftime', 'yetustream' ),  'start_min' => 20,   'auto_start' => false ),
+                    array( 'id' => '3rd_qtr',  'label' => __( '3rd Quarter', 'yetustream' ),  'start_min' => 20,   'auto_start' => true ),
+                    array( 'id' => '4th_qtr',  'label' => __( '4th Quarter', 'yetustream' ),  'start_min' => 30,   'auto_start' => true ),
+                    array( 'id' => 'overtime', 'label' => __( 'Overtime', 'yetustream' ),   'start_min' => 40,   'auto_start' => true ),
+                    array( 'id' => 'ended',    'label' => __( 'Ended', 'yetustream' ),  'start_min' => null, 'auto_start' => false ),
                 ),
                 'event_types'     => array(
-                    '2pt'        => array( 'emoji' => '🏀', 'label' => __( '2 Pontos', 'yetustream' ) ),
-                    '3pt'        => array( 'emoji' => '🎯', 'label' => __( '3 Pontos', 'yetustream' ) ),
-                    'free_throw' => array( 'emoji' => '⭕', 'label' => __( 'Lance Livre (+1)', 'yetustream' ) ),
-                    'foul'       => array( 'emoji' => '🤚', 'label' => __( 'Falta Pessoal', 'yetustream' ) ),
-                    'foul_tech'  => array( 'emoji' => '⚠️', 'label' => __( 'Falta Técnica/Antidesportiva', 'yetustream' ) ),
-                    'timeout'    => array( 'emoji' => '⏸️', 'label' => __( 'Timeout / Pedido de Tempo', 'yetustream' ) ),
-                    'sub'        => array( 'emoji' => '🔄', 'label' => __( 'Substituição', 'yetustream' ) ),
-                    'block'      => array( 'emoji' => '🖐️', 'label' => __( 'Toco / Bloco', 'yetustream' ) ),
+                    '2pt'        => array( 'emoji' => '🏀', 'label' => __( '2 Points', 'yetustream' ) ),
+                    '3pt'        => array( 'emoji' => '🎯', 'label' => __( '3 Points', 'yetustream' ) ),
+                    'free_throw' => array( 'emoji' => '⭕', 'label' => __( 'Free Throw (+1)', 'yetustream' ) ),
+                    'foul'       => array( 'emoji' => '🤚', 'label' => __( 'Personal Foul', 'yetustream' ) ),
+                    'foul_tech'  => array( 'emoji' => '⚠️', 'label' => __( 'Technical Foul', 'yetustream' ) ),
+                    'timeout'    => array( 'emoji' => '⏸️', 'label' => __( 'Timeout', 'yetustream' ) ),
+                    'sub'        => array( 'emoji' => '🔄', 'label' => __( 'Substitution', 'yetustream' ) ),
+                    'block'      => array( 'emoji' => '🖐️', 'label' => __( 'Block', 'yetustream' ) ),
                 ),
                 'score_buttons'   => array(
-                    array( 'label' => '🏀 +1 LF',  'points' => 1, 'class' => 'ssl-btn-goal ssl-btn-score-1' ),
-                    array( 'label' => '🏀 +2 PTS', 'points' => 2, 'class' => 'ssl-btn-goal ssl-btn-score-2' ),
-                    array( 'label' => '🎯 +3 PTS', 'points' => 3, 'class' => 'ssl-btn-goal ssl-btn-score-3' ),
+                    array( 'label' => '🏀 +1 ' . __( 'FT', 'yetustream' ),  'points' => 1, 'class' => 'ssl-btn-goal ssl-btn-score-1' ),
+                    array( 'label' => '🏀 +2 ' . __( 'PTS', 'yetustream' ), 'points' => 2, 'class' => 'ssl-btn-goal ssl-btn-score-2' ),
+                    array( 'label' => '🎯 +3 ' . __( 'PTS', 'yetustream' ), 'points' => 3, 'class' => 'ssl-btn-goal ssl-btn-score-3' ),
                 ),
             ),
             'handball' => array(
                 'sport_type'      => 'handball',
-                'name'            => __( 'Andebol', 'yetustream' ),
+                'name'            => __( 'Handball', 'yetustream' ),
                 'emoji'           => '🤾',
-                'score_label'     => __( 'GOLO', 'yetustream' ),
+                'score_label'     => __( 'GOAL', 'yetustream' ),
                 'has_stoppage'    => false,
                 'has_sets'        => false,
                 'clock_direction' => 'up',
                 'periods'         => array(
-                    array( 'id' => '1st_half',   'label' => '1ª Parte',        'start_min' => 0,    'auto_start' => true ),
-                    array( 'id' => 'halftime',   'label' => 'Intervalo',       'start_min' => 30,   'auto_start' => false ),
-                    array( 'id' => '2nd_half',   'label' => '2ª Parte',        'start_min' => 30,   'auto_start' => true ),
-                    array( 'id' => 'extra_1',    'label' => 'Prolongamento 1', 'start_min' => 60,   'auto_start' => true ),
-                    array( 'id' => 'extra_2',    'label' => 'Prolongamento 2', 'start_min' => 65,   'auto_start' => true ),
-                    array( 'id' => 'penalties',  'label' => 'Desempate 7m',    'start_min' => 70,   'auto_start' => false ),
-                    array( 'id' => 'ended',      'label' => 'Terminado',       'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => '1st_half',   'label' => __( '1st Half', 'yetustream' ),        'start_min' => 0,    'auto_start' => true ),
+                    array( 'id' => 'halftime',   'label' => __( 'Halftime', 'yetustream' ),       'start_min' => 30,   'auto_start' => false ),
+                    array( 'id' => '2nd_half',   'label' => __( '2nd Half', 'yetustream' ),        'start_min' => 30,   'auto_start' => true ),
+                    array( 'id' => 'extra_1',    'label' => __( 'Extra Time 1', 'yetustream' ), 'start_min' => 60,   'auto_start' => true ),
+                    array( 'id' => 'extra_2',    'label' => __( 'Extra Time 2', 'yetustream' ), 'start_min' => 65,   'auto_start' => true ),
+                    array( 'id' => 'penalties',  'label' => __( '7m Shootout', 'yetustream' ),    'start_min' => 70,   'auto_start' => false ),
+                    array( 'id' => 'ended',      'label' => __( 'Ended', 'yetustream' ),       'start_min' => null, 'auto_start' => false ),
                 ),
                 'event_types'     => array(
-                    'goal'            => array( 'emoji' => '🤾', 'label' => __( 'Golo', 'yetustream' ) ),
-                    '7m_penalty'      => array( 'emoji' => '🥅', 'label' => __( 'Livre 7 Metros', 'yetustream' ) ),
-                    '7m_miss'         => array( 'emoji' => '❌', 'label' => __( '7m Falhado', 'yetustream' ) ),
-                    '2min_suspension' => array( 'emoji' => '⏱️', 'label' => __( 'Suspensão 2 Minutos', 'yetustream' ) ),
-                    'yellow_card'     => array( 'emoji' => '🟨', 'label' => __( 'Cartão Amarelo', 'yetustream' ) ),
-                    'red_card'        => array( 'emoji' => '🟥', 'label' => __( 'Cartão Vermelho', 'yetustream' ) ),
-                    'blue_card'       => array( 'emoji' => '🟦', 'label' => __( 'Cartão Azul (Relatório)', 'yetustream' ) ),
-                    'sub'             => array( 'emoji' => '🔄', 'label' => __( 'Substituição', 'yetustream' ) ),
-                    'timeout'         => array( 'emoji' => '⏸️', 'label' => __( 'Tempo Pedido (Time-out)', 'yetustream' ) ),
+                    'goal'            => array( 'emoji' => '🤾', 'label' => __( 'Goal', 'yetustream' ) ),
+                    '7m_penalty'      => array( 'emoji' => '🥅', 'label' => __( '7m Penalty Throw', 'yetustream' ) ),
+                    '7m_miss'         => array( 'emoji' => '❌', 'label' => __( '7m Missed', 'yetustream' ) ),
+                    '2min_suspension' => array( 'emoji' => '⏱️', 'label' => __( '2-Minute Suspension', 'yetustream' ) ),
+                    'yellow_card'     => array( 'emoji' => '🟨', 'label' => __( 'Yellow Card', 'yetustream' ) ),
+                    'red_card'        => array( 'emoji' => '🟥', 'label' => __( 'Red Card', 'yetustream' ) ),
+                    'blue_card'       => array( 'emoji' => '🟦', 'label' => __( 'Blue Card (Report)', 'yetustream' ) ),
+                    'sub'             => array( 'emoji' => '🔄', 'label' => __( 'Substitution', 'yetustream' ) ),
+                    'timeout'         => array( 'emoji' => '⏸️', 'label' => __( 'Timeout', 'yetustream' ) ),
                 ),
                 'score_buttons'   => array(
-                    array( 'label' => '🤾 +1 GOLO', 'points' => 1, 'class' => 'ssl-btn-goal' ),
+                    array( 'label' => '🤾 +1 ' . __( 'GOAL', 'yetustream' ), 'points' => 1, 'class' => 'ssl-btn-goal' ),
                 ),
             ),
             'volleyball' => array(
                 'sport_type'      => 'volleyball',
-                'name'            => __( 'Voleibol', 'yetustream' ),
+                'name'            => __( 'Volleyball', 'yetustream' ),
                 'emoji'           => '🏐',
-                'score_label'     => __( 'PONTOS', 'yetustream' ),
+                'score_label'     => __( 'POINTS', 'yetustream' ),
                 'has_stoppage'    => false,
                 'has_sets'        => true,
                 'clock_direction' => 'none',
                 'periods'         => array(
-                    array( 'id' => 'set_1', 'label' => '1º Set',             'start_min' => null, 'auto_start' => false ),
-                    array( 'id' => 'set_2', 'label' => '2º Set',             'start_min' => null, 'auto_start' => false ),
-                    array( 'id' => 'set_3', 'label' => '3º Set',             'start_min' => null, 'auto_start' => false ),
-                    array( 'id' => 'set_4', 'label' => '4º Set',             'start_min' => null, 'auto_start' => false ),
-                    array( 'id' => 'set_5', 'label' => '5º Set (Tie-Break)', 'start_min' => null, 'auto_start' => false ),
-                    array( 'id' => 'ended', 'label' => 'Terminado',          'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => 'set_1', 'label' => __( 'Set 1', 'yetustream' ),             'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => 'set_2', 'label' => __( 'Set 2', 'yetustream' ),             'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => 'set_3', 'label' => __( 'Set 3', 'yetustream' ),             'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => 'set_4', 'label' => __( 'Set 4', 'yetustream' ),             'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => 'set_5', 'label' => __( 'Set 5 (Tie-Break)', 'yetustream' ), 'start_min' => null, 'auto_start' => false ),
+                    array( 'id' => 'ended', 'label' => __( 'Ended', 'yetustream' ),          'start_min' => null, 'auto_start' => false ),
                 ),
                 'event_types'     => array(
-                    'point'        => array( 'emoji' => '🏐', 'label' => __( 'Ponto', 'yetustream' ) ),
-                    'ace'          => array( 'emoji' => '🎯', 'label' => __( 'Ás de Serviço (Ace)', 'yetustream' ) ),
-                    'block'        => array( 'emoji' => '🖐️', 'label' => __( 'Bloco Ponto', 'yetustream' ) ),
-                    'attack_error' => array( 'emoji' => '❌', 'label' => __( 'Erro de Ataque / Fora', 'yetustream' ) ),
-                    'timeout'      => array( 'emoji' => '⏸️', 'label' => __( 'Tempo Técnico / Pedido', 'yetustream' ) ),
-                    'sub'          => array( 'emoji' => '🔄', 'label' => __( 'Substituição', 'yetustream' ) ),
-                    'set_won'      => array( 'emoji' => '🏆', 'label' => __( 'Set Vencido', 'yetustream' ) ),
-                    'challenge'    => array( 'emoji' => '📺', 'label' => __( 'Desafio de Vídeo', 'yetustream' ) ),
+                    'point'        => array( 'emoji' => '🏐', 'label' => __( 'Point', 'yetustream' ) ),
+                    'ace'          => array( 'emoji' => '🎯', 'label' => __( 'Service Ace', 'yetustream' ) ),
+                    'block'        => array( 'emoji' => '🖐️', 'label' => __( 'Block Point', 'yetustream' ) ),
+                    'attack_error' => array( 'emoji' => '❌', 'label' => __( 'Attack Error / Out', 'yetustream' ) ),
+                    'timeout'      => array( 'emoji' => '⏸️', 'label' => __( 'Technical Timeout', 'yetustream' ) ),
+                    'sub'          => array( 'emoji' => '🔄', 'label' => __( 'Substitution', 'yetustream' ) ),
+                    'set_won'      => array( 'emoji' => '🏆', 'label' => __( 'Set Won', 'yetustream' ) ),
+                    'challenge'    => array( 'emoji' => '📺', 'label' => __( 'Video Challenge', 'yetustream' ) ),
                 ),
                 'score_buttons'   => array(
-                    array( 'label' => '🏐 +1 PONTO', 'points' => 1, 'class' => 'ssl-btn-goal' ),
+                    array( 'label' => '🏐 +1 ' . __( 'POINT', 'yetustream' ), 'points' => 1, 'class' => 'ssl-btn-goal' ),
                 ),
             ),
         );
@@ -243,7 +243,7 @@ class SSL_Operator {
 
         $post = get_post( $event_id );
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            wp_die( esc_html__( 'Evento desportivo inválido.', 'yetustream' ), 404 );
+            wp_die( esc_html__( 'Invalid sports event.', 'yetustream' ), 404 );
         }
 
         // Validação de Acesso: Utilizador Logado com permissão OU Token Secreto
@@ -259,8 +259,8 @@ class SSL_Operator {
 
         if ( ! $is_authorized ) {
             wp_die(
-                esc_html__( 'Acesso não autorizado. Chave do operador inválida ou expirada.', 'yetustream' ),
-                esc_html__( 'Acesso Restrito ao Operador', 'yetustream' ),
+                esc_html__( 'Unauthorized access. Invalid or expired operator key.', 'yetustream' ),
+                esc_html__( 'Operator Restricted Access', 'yetustream' ),
                 array( 'response' => 403 )
             );
         }
@@ -286,7 +286,7 @@ class SSL_Operator {
         <div class="wrap ssl-admin-operator-wrap">
             <p>
                 <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=ssl-operator' ) ); ?>" class="button">
-                    &larr; <?php esc_html_e( 'Voltar à Lista de Jogos', 'yetustream' ); ?>
+                    &larr; <?php esc_html_e( 'Back to Matches List', 'yetustream' ); ?>
                 </a>
             </p>
             <?php $this->render_operator_screen( $event_id, $token, true ); ?>
@@ -305,16 +305,16 @@ class SSL_Operator {
         ) );
         ?>
         <div class="wrap">
-            <h1><?php esc_html_e( 'Consola do Operador de Partida ao Vivo', 'yetustream' ); ?></h1>
+            <h1><?php esc_html_e( 'Live Match Operator Console', 'yetustream' ); ?></h1>
             <p class="description">
-                <?php esc_html_e( 'Selecione o jogo que pretende gerir em tempo real (placar, cronómetro e eventos):', 'yetustream' ); ?>
+                <?php esc_html_e( 'Select the match you want to manage in real time (score, clock, and events):', 'yetustream' ); ?>
             </p>
 
             <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
                 <?php if ( ! empty( $events ) ) : ?>
                     <?php foreach ( $events as $ev ) :
-                        $team_home  = get_post_meta( $ev->ID, '_ssl_team_home', true ) ?: 'Equipa Casa';
-                        $team_away  = get_post_meta( $ev->ID, '_ssl_team_away', true ) ?: 'Equipa Visitante';
+                        $team_home  = get_post_meta( $ev->ID, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+                        $team_away  = get_post_meta( $ev->ID, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
                         $status     = get_post_meta( $ev->ID, '_ssl_event_status', true ) ?: 'scheduled';
                         $sport_type = get_post_meta( $ev->ID, '_ssl_sport_type', true ) ?: 'football';
                         $sport_cfg  = self::get_sport_config( $sport_type );
@@ -337,18 +337,18 @@ class SSL_Operator {
                             <h3 style="margin: 0 0 12px 0; font-size: 17px;"><?php echo esc_html( "$team_home vs $team_away" ); ?></h3>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px;">
                                 <a href="<?php echo esc_url( $op_url ); ?>" class="button button-primary">
-                                    <?php echo esc_html( $sport_cfg['emoji'] ); ?> <?php esc_html_e( 'Abrir Consola Admin', 'yetustream' ); ?>
+                                    <?php echo esc_html( $sport_cfg['emoji'] ); ?> <?php esc_html_e( 'Open Admin Console', 'yetustream' ); ?>
                                 </a>
                                 <?php if ( $ext_url ) : ?>
                                     <a href="<?php echo esc_url( $ext_url ); ?>" target="_blank" class="button button-secondary">
-                                        📱 <?php esc_html_e( 'Modo Mobile / Campo', 'yetustream' ); ?>
+                                        📱 <?php esc_html_e( 'Mobile / Field Mode', 'yetustream' ); ?>
                                     </a>
                                 <?php endif; ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 <?php else : ?>
-                    <p><?php esc_html_e( 'Nenhum evento desportivo encontrado.', 'yetustream' ); ?></p>
+                    <p><?php esc_html_e( 'No sports events found.', 'yetustream' ); ?></p>
                 <?php endif; ?>
             </div>
         </div>
@@ -389,11 +389,11 @@ class SSL_Operator {
      */
     public function render_operator_screen( int $event_id, string $token, bool $is_admin = false ): void {
         $post         = get_post( $event_id );
-        $team_home    = get_post_meta( $event_id, '_ssl_team_home', true ) ?: 'Equipa Casa';
-        $team_away    = get_post_meta( $event_id, '_ssl_team_away', true ) ?: 'Equipa Visitante';
+        $team_home    = get_post_meta( $event_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away    = get_post_meta( $event_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
         $score_home   = (int) get_post_meta( $event_id, '_ssl_score_home', true );
         $score_away   = (int) get_post_meta( $event_id, '_ssl_score_away', true );
-        $match_period = get_post_meta( $event_id, '_ssl_match_period', true ) ?: '1ª Parte';
+        $match_period = get_post_meta( $event_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
         $event_status = get_post_meta( $event_id, '_ssl_event_status', true ) ?: 'scheduled';
         $channel_slug = get_post_meta( $event_id, '_ssl_channel_slug', true );
 
@@ -429,7 +429,7 @@ class SSL_Operator {
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
                 <meta name="theme-color" content="#090d16">
-                <title>Operador [<?php echo esc_html( $sport_config['name'] ); ?>]: <?php echo esc_html( "$team_home vs $team_away" ); ?> — YetuStream</title>
+                <title><?php printf( esc_html__( 'Operator [%1$s]: %2$s vs %3$s — YetuStream', 'yetustream' ), esc_html( $sport_config['name'] ), esc_html( $team_home ), esc_html( $team_away ) ); ?></title>
                 <link rel="stylesheet" href="<?php echo esc_url( YETUSTREAM_URL . 'assets/css/operator.css?v=' . YETUSTREAM_VERSION ); ?>">
             </head>
             <body class="ssl-operator-body">
@@ -462,7 +462,7 @@ class SSL_Operator {
             <!-- Barra Superior do Operador -->
             <header class="ssl-op-header">
                 <div class="ssl-op-match-info">
-                    <span id="op-connection-status" class="ssl-op-conn-dot connected" title="<?php esc_attr_e( 'Ligação Ativa ao Servidor', 'yetustream' ); ?>"></span>
+                    <span id="op-connection-status" class="ssl-op-conn-dot connected" title="<?php esc_attr_e( 'Active Connection to Server', 'yetustream' ); ?>"></span>
                     <span class="ssl-op-live-tag <?php echo ( 'live' === $event_status ? 'is-live' : '' ); ?>" id="op-header-status-badge">
                         <?php echo esc_html( strtoupper( $event_status ) ); ?>
                     </span>
@@ -473,17 +473,17 @@ class SSL_Operator {
                 </div>
 
                 <div class="ssl-op-header-actions">
-                    <button type="button" class="ssl-op-btn-icon" id="op-sound-toggle-btn" title="<?php esc_attr_e( 'Ativar/Desativar Efeitos Sonoros', 'yetustream' ); ?>">
-                        🔊 Som: ON
+                    <button type="button" class="ssl-op-btn-icon" id="op-sound-toggle-btn" title="<?php esc_attr_e( 'Toggle Sound Effects', 'yetustream' ); ?>">
+                        🔊 <?php esc_html_e( 'Sound: ON', 'yetustream' ); ?>
                     </button>
-                    <button type="button" class="ssl-op-btn-icon" id="op-regen-token-btn" title="<?php esc_attr_e( 'Regenerar Chave de Segurança Secreta', 'yetustream' ); ?>">
-                        🔑 Novo Token
+                    <button type="button" class="ssl-op-btn-icon" id="op-regen-token-btn" title="<?php esc_attr_e( 'Regenerate Secret Security Token', 'yetustream' ); ?>">
+                        🔑 <?php esc_html_e( 'New Token', 'yetustream' ); ?>
                     </button>
-                    <button type="button" class="ssl-op-btn-icon" id="op-copy-share-btn" data-url="<?php echo esc_url( $public_op_url ); ?>" title="<?php esc_attr_e( 'Copiar link seguro para o operador de campo', 'yetustream' ); ?>">
-                        📱 Copiar Link
+                    <button type="button" class="ssl-op-btn-icon" id="op-copy-share-btn" data-url="<?php echo esc_url( $public_op_url ); ?>" title="<?php esc_attr_e( 'Copy secure link for field operator', 'yetustream' ); ?>">
+                        📱 <?php esc_html_e( 'Copy Link', 'yetustream' ); ?>
                     </button>
-                    <a href="<?php echo esc_url( $match_page ); ?>" target="_blank" class="ssl-op-btn-icon" title="<?php esc_attr_e( 'Ver transmissão pública no player', 'yetustream' ); ?>">
-                        👁️ Ver Live
+                    <a href="<?php echo esc_url( $match_page ); ?>" target="_blank" class="ssl-op-btn-icon" title="<?php esc_attr_e( 'View public broadcast on player', 'yetustream' ); ?>">
+                        👁️ <?php esc_html_e( 'View Live', 'yetustream' ); ?>
                     </a>
                 </div>
             </header>
@@ -492,7 +492,7 @@ class SSL_Operator {
             <section class="ssl-op-card ssl-op-clock-section">
                 <?php if ( 'none' === $sport_config['clock_direction'] ) : ?>
                     <div class="ssl-op-no-clock-note">
-                        🏐 <?php esc_html_e( 'Modalidade disputada por Sets e Pontos. O cronómetro abaixo pode ser usado livremente para medir a duração total da partida.', 'yetustream' ); ?>
+                        🏐 <?php esc_html_e( 'Sport decided by Sets and Points. The timer below can be used freely to measure total match duration.', 'yetustream' ); ?>
                     </div>
                 <?php endif; ?>
 
@@ -510,20 +510,20 @@ class SSL_Operator {
                 <!-- Botões Principais do Cronómetro -->
                 <div class="ssl-clock-main-controls">
                     <button type="button" class="ssl-btn-tactile ssl-btn-start <?php echo ( 'running' === $clock_status ? 'is-running' : '' ); ?>" id="op-clock-start-btn">
-                        <?php echo ( 'running' === $clock_status ? '⏸️ PAUSAR CRONÓMETRO' : '▶️ INICIAR CRONÓMETRO' ); ?>
+                        <?php echo ( 'running' === $clock_status ? esc_html__( '⏸️ PAUSE TIMER', 'yetustream' ) : esc_html__( '▶️ START TIMER', 'yetustream' ) ); ?>
                     </button>
-                    <button type="button" class="ssl-btn-tactile ssl-btn-reset" id="op-clock-reset-btn" title="<?php esc_attr_e( 'Repor a 00:00', 'yetustream' ); ?>">
-                        🔄 Repor
+                    <button type="button" class="ssl-btn-tactile ssl-btn-reset" id="op-clock-reset-btn" title="<?php esc_attr_e( 'Reset to 00:00', 'yetustream' ); ?>">
+                        🔄 <?php esc_html_e( 'Reset', 'yetustream' ); ?>
                     </button>
                 </div>
 
                 <!-- Atalhos Dinâmicos de Período do Jogo por Modalidade -->
                 <div class="ssl-op-period-shortcuts">
-                    <span class="ssl-op-sublabel"><?php esc_html_e( 'Transições Rápidas de Período:', 'yetustream' ); ?></span>
+                    <span class="ssl-op-sublabel"><?php esc_html_e( 'Quick Period Transitions:', 'yetustream' ); ?></span>
                     <div class="ssl-period-btn-grid">
                         <?php foreach ( $sport_config['periods'] as $p ) :
                             $is_active = ( $p['label'] === $match_period );
-                            $is_ended  = ( 'Terminado' === $p['label'] );
+                            $is_ended  = ( 'Ended' === $p['label'] || 'Terminado' === $p['label'] );
                             $btn_class = 'ssl-btn-period' . ( $is_active ? ' active' : '' ) . ( $is_ended ? ' ssl-btn-ended' : '' );
                         ?>
                             <button type="button"
@@ -546,14 +546,14 @@ class SSL_Operator {
                 <!-- Compensação / Tempo Extra (Apenas quando a modalidade permite) -->
                 <?php if ( ! empty( $sport_config['has_stoppage'] ) ) : ?>
                     <div class="ssl-op-stoppage-row">
-                        <span class="ssl-op-sublabel"><?php esc_html_e( 'Tempo Extra / Compensação:', 'yetustream' ); ?></span>
+                        <span class="ssl-op-sublabel"><?php esc_html_e( 'Stoppage / Extra Time:', 'yetustream' ); ?></span>
                         <div class="ssl-stoppage-btns">
                             <button type="button" class="ssl-btn-stop" data-stoppage="1">+1'</button>
                             <button type="button" class="ssl-btn-stop" data-stoppage="2">+2'</button>
                             <button type="button" class="ssl-btn-stop" data-stoppage="3">+3'</button>
                             <button type="button" class="ssl-btn-stop" data-stoppage="4">+4'</button>
                             <button type="button" class="ssl-btn-stop" data-stoppage="5">+5'</button>
-                            <button type="button" class="ssl-btn-stop ssl-btn-stop-clear" data-stoppage="0">✕ Limpar</button>
+                            <button type="button" class="ssl-btn-stop ssl-btn-stop-clear" data-stoppage="0">✕ <?php esc_html_e( 'Clear', 'yetustream' ); ?></button>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -563,37 +563,37 @@ class SSL_Operator {
             <?php if ( ! empty( $sport_config['has_sets'] ) ) : ?>
                 <section class="ssl-op-card ssl-op-sets-section" id="op-sets-card">
                     <div class="ssl-op-sets-header">
-                        <span class="ssl-op-sublabel">🏆 <?php esc_html_e( 'Controlo de Sets (Voleibol)', 'yetustream' ); ?></span>
+                        <span class="ssl-op-sublabel">🏆 <?php esc_html_e( 'Sets Control (Volleyball)', 'yetustream' ); ?></span>
                         <button type="button" class="ssl-btn-tactile ssl-btn-set-finish" id="op-finish-set-btn">
-                            🏁 <?php esc_html_e( 'Concluir Set Atual', 'yetustream' ); ?>
+                            🏁 <?php esc_html_e( 'Finish Current Set', 'yetustream' ); ?>
                         </button>
                     </div>
                     <div class="ssl-sets-scoreboard">
                         <div class="ssl-sets-team">
                             <span class="ssl-sets-team-name"><?php echo esc_html( $team_home ); ?></span>
                             <span class="ssl-sets-count" id="op-sets-home"><?php echo esc_html( $sets_score['home'] ?? 0 ); ?></span>
-                            <span class="ssl-sets-label"><?php esc_html_e( 'Sets Vencidos', 'yetustream' ); ?></span>
+                            <span class="ssl-sets-label"><?php esc_html_e( 'Sets Won', 'yetustream' ); ?></span>
                         </div>
                         <div class="ssl-sets-center">
                             <span class="ssl-current-set-badge" id="op-current-set-badge">
-                                <?php printf( esc_html__( 'Set %d em curso', 'yetustream' ), (int) ( $sets_score['current_set'] ?? 1 ) ); ?>
+                                <?php printf( esc_html__( 'Set %d in progress', 'yetustream' ), (int) ( $sets_score['current_set'] ?? 1 ) ); ?>
                             </span>
                             <div class="ssl-sets-history" id="op-sets-history">
                                 <?php if ( ! empty( $sets_score['history'] ) ) : ?>
                                     <?php foreach ( $sets_score['history'] as $h ) : ?>
                                         <span class="ssl-set-chip">
-                                            <?php echo esc_html( sprintf( 'Set %s: %d-%d', $h['set'] ?? '', $h['home'] ?? 0, $h['away'] ?? 0 ) ); ?>
+                                            <?php echo esc_html( sprintf( __( 'Set %1$s: %2$d-%3$d', 'yetustream' ), $h['set'] ?? '', $h['home'] ?? 0, $h['away'] ?? 0 ) ); ?>
                                         </span>
                                     <?php endforeach; ?>
                                 <?php else : ?>
-                                    <small style="color: #64748b;"><?php esc_html_e( 'Nenhum set concluído ainda', 'yetustream' ); ?></small>
+                                    <small style="color: #64748b;"><?php esc_html_e( 'No sets completed yet', 'yetustream' ); ?></small>
                                 <?php endif; ?>
                             </div>
                         </div>
                         <div class="ssl-sets-team">
                             <span class="ssl-sets-team-name"><?php echo esc_html( $team_away ); ?></span>
                             <span class="ssl-sets-count" id="op-sets-away"><?php echo esc_html( $sets_score['away'] ?? 0 ); ?></span>
-                            <span class="ssl-sets-label"><?php esc_html_e( 'Sets Vencidos', 'yetustream' ); ?></span>
+                            <span class="ssl-sets-label"><?php esc_html_e( 'Sets Won', 'yetustream' ); ?></span>
                         </div>
                     </div>
                 </section>
@@ -613,8 +613,8 @@ class SSL_Operator {
                                 </button>
                             <?php endforeach; ?>
                         </div>
-                        <button type="button" class="ssl-btn-sub-score" data-team="home" data-action="minus_score" title="<?php esc_attr_e( 'Anular / Reduzir pontuação', 'yetustream' ); ?>">
-                            -1 <?php esc_html_e( 'Anular', 'yetustream' ); ?>
+                        <button type="button" class="ssl-btn-sub-score" data-team="home" data-action="minus_score" title="<?php esc_attr_e( 'Undo / Reduce score', 'yetustream' ); ?>">
+                            -1 <?php esc_html_e( 'Undo', 'yetustream' ); ?>
                         </button>
                     </div>
                 </div>
@@ -638,8 +638,8 @@ class SSL_Operator {
                                 </button>
                             <?php endforeach; ?>
                         </div>
-                        <button type="button" class="ssl-btn-sub-score" data-team="away" data-action="minus_score" title="<?php esc_attr_e( 'Anular / Reduzir pontuação', 'yetustream' ); ?>">
-                            -1 <?php esc_html_e( 'Anular', 'yetustream' ); ?>
+                        <button type="button" class="ssl-btn-sub-score" data-team="away" data-action="minus_score" title="<?php esc_attr_e( 'Undo / Reduce score', 'yetustream' ); ?>">
+                            -1 <?php esc_html_e( 'Undo', 'yetustream' ); ?>
                         </button>
                     </div>
                 </div>
@@ -648,9 +648,9 @@ class SSL_Operator {
             <!-- 4. BLOCO DE EVENTOS DA PARTIDA -->
             <section class="ssl-op-card ssl-op-events-section">
                 <div class="ssl-op-card-header">
-                    <h3>📋 <?php esc_html_e( 'Acontecimentos / Eventos da Partida', 'yetustream' ); ?></h3>
+                    <h3>📋 <?php esc_html_e( 'Match Events Timeline', 'yetustream' ); ?></h3>
                     <button type="button" class="ssl-btn-add-event" id="op-open-event-modal-btn">
-                        ➕ <?php esc_html_e( 'Adicionar Evento', 'yetustream' ); ?>
+                        ➕ <?php esc_html_e( 'Add Event', 'yetustream' ); ?>
                     </button>
                 </div>
 
@@ -673,11 +673,11 @@ class SSL_Operator {
                                         <small>(<?php echo esc_html( $ev_item['extra_info'] ); ?>)</small>
                                     <?php endif; ?>
                                 </span>
-                                <button type="button" class="ssl-ev-delete-btn" data-id="<?php echo esc_attr( $ev_item['id'] ?? '' ); ?>" title="<?php esc_attr_e( 'Remover evento', 'yetustream' ); ?>">✕</button>
+                                <button type="button" class="ssl-ev-delete-btn" data-id="<?php echo esc_attr( $ev_item['id'] ?? '' ); ?>" title="<?php esc_attr_e( 'Remove event', 'yetustream' ); ?>">✕</button>
                             </div>
                         <?php endforeach; ?>
                     <?php else : ?>
-                        <p class="ssl-no-events" id="op-no-events-msg"><?php esc_html_e( 'Nenhum acontecimento registado nesta partida ainda.', 'yetustream' ); ?></p>
+                        <p class="ssl-no-events" id="op-no-events-msg"><?php esc_html_e( 'No events recorded for this match yet.', 'yetustream' ); ?></p>
                     <?php endif; ?>
                 </div>
             </section>
@@ -686,10 +686,10 @@ class SSL_Operator {
             <div class="ssl-op-modal" id="op-event-modal" style="display: none;">
                 <div class="ssl-op-modal-backdrop"></div>
                 <div class="ssl-op-modal-content">
-                    <h3 class="ssl-modal-title"><?php esc_html_e( 'Registar Acontecimento', 'yetustream' ); ?></h3>
+                    <h3 class="ssl-modal-title"><?php esc_html_e( 'Record Event', 'yetustream' ); ?></h3>
 
                     <div class="ssl-modal-field">
-                        <label><?php esc_html_e( 'Tipo de Evento:', 'yetustream' ); ?></label>
+                        <label><?php esc_html_e( 'Event Type:', 'yetustream' ); ?></label>
                         <div class="ssl-modal-type-selector">
                             <?php
                             $first_key = array_key_first( $sport_config['event_types'] );
@@ -703,32 +703,32 @@ class SSL_Operator {
                     </div>
 
                     <div class="ssl-modal-field">
-                        <label><?php esc_html_e( 'Equipa:', 'yetustream' ); ?></label>
+                        <label><?php esc_html_e( 'Team:', 'yetustream' ); ?></label>
                         <select id="modal_ev_team" class="ssl-modal-select">
-                            <option value="home"><?php echo esc_html( $team_home ); ?> (<?php esc_html_e( 'Casa', 'yetustream' ); ?>)</option>
-                            <option value="away"><?php echo esc_html( $team_away ); ?> (<?php esc_html_e( 'Visitante', 'yetustream' ); ?>)</option>
+                            <option value="home"><?php echo esc_html( $team_home ); ?> (<?php esc_html_e( 'Home', 'yetustream' ); ?>)</option>
+                            <option value="away"><?php echo esc_html( $team_away ); ?> (<?php esc_html_e( 'Away', 'yetustream' ); ?>)</option>
                         </select>
                     </div>
 
                     <div class="ssl-modal-grid">
                         <div class="ssl-modal-field">
-                            <label><?php esc_html_e( 'Minuto / Tempo:', 'yetustream' ); ?></label>
+                            <label><?php esc_html_e( 'Minute / Time:', 'yetustream' ); ?></label>
                             <input type="number" id="modal_ev_minute" min="0" max="200" value="<?php echo esc_attr( $clock_minute ); ?>" class="ssl-modal-input">
                         </div>
                         <div class="ssl-modal-field">
-                            <label><?php esc_html_e( 'Nome / Nº do Jogador:', 'yetustream' ); ?></label>
-                            <input type="text" id="modal_ev_player" placeholder="<?php esc_attr_e( 'Ex: 9 - Tiago Azulão', 'yetustream' ); ?>" class="ssl-modal-input">
+                            <label><?php esc_html_e( 'Player Name / Number:', 'yetustream' ); ?></label>
+                            <input type="text" id="modal_ev_player" placeholder="<?php esc_attr_e( 'e.g. 9 - Tiago Azulão', 'yetustream' ); ?>" class="ssl-modal-input">
                         </div>
                     </div>
 
                     <div class="ssl-modal-field">
-                        <label><?php esc_html_e( 'Detalhes Opcionais:', 'yetustream' ); ?></label>
-                        <input type="text" id="modal_ev_extra" placeholder="<?php esc_attr_e( 'Ex: Grande penalidade / Sai nº 7 entra nº 11', 'yetustream' ); ?>" class="ssl-modal-input">
+                        <label><?php esc_html_e( 'Optional Details:', 'yetustream' ); ?></label>
+                        <input type="text" id="modal_ev_extra" placeholder="<?php esc_attr_e( 'e.g. Penalty / Out #7 In #11', 'yetustream' ); ?>" class="ssl-modal-input">
                     </div>
 
                     <div class="ssl-modal-actions">
-                        <button type="button" class="ssl-btn-modal-cancel" id="op-modal-close-btn"><?php esc_html_e( 'Cancelar', 'yetustream' ); ?></button>
-                        <button type="button" class="ssl-btn-modal-save" id="op-modal-save-btn">💾 <?php esc_html_e( 'Gravar e Transmitir', 'yetustream' ); ?></button>
+                        <button type="button" class="ssl-btn-modal-cancel" id="op-modal-close-btn"><?php esc_html_e( 'Cancel', 'yetustream' ); ?></button>
+                        <button type="button" class="ssl-btn-modal-save" id="op-modal-save-btn">💾 <?php esc_html_e( 'Save and Broadcast', 'yetustream' ); ?></button>
                     </div>
                 </div>
             </div>
@@ -738,9 +738,9 @@ class SSL_Operator {
                 <div class="ssl-op-modal" id="op-set-modal" style="display: none;">
                     <div class="ssl-op-modal-backdrop"></div>
                     <div class="ssl-op-modal-content">
-                        <h3 class="ssl-modal-title">🏆 <?php esc_html_e( 'Concluir Set Atual', 'yetustream' ); ?></h3>
+                        <h3 class="ssl-modal-title">🏆 <?php esc_html_e( 'Finish Current Set', 'yetustream' ); ?></h3>
                         <p style="color: #cbd5e1; font-size: 13.5px; margin: 0 0 16px 0;">
-                            <?php esc_html_e( 'Confirme o resultado do set para arquivar os pontos e avançar a contagem de sets:', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Confirm the set score to archive points and advance the set counter:', 'yetustream' ); ?>
                         </p>
 
                         <div class="ssl-modal-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 16px;">
@@ -755,7 +755,7 @@ class SSL_Operator {
                         </div>
 
                         <div class="ssl-modal-field">
-                            <label><?php esc_html_e( 'Equipa Vencedora deste Set:', 'yetustream' ); ?></label>
+                            <label><?php esc_html_e( 'Winning Team for this Set:', 'yetustream' ); ?></label>
                             <select id="modal_set_winner" class="ssl-modal-select">
                                 <option value="home" <?php selected( $score_home >= $score_away, true ); ?>><?php echo esc_html( $team_home ); ?></option>
                                 <option value="away" <?php selected( $score_away > $score_home, true ); ?>><?php echo esc_html( $team_away ); ?></option>
@@ -763,8 +763,8 @@ class SSL_Operator {
                         </div>
 
                         <div class="ssl-modal-actions">
-                            <button type="button" class="ssl-btn-modal-cancel" id="op-set-modal-close-btn"><?php esc_html_e( 'Cancelar', 'yetustream' ); ?></button>
-                            <button type="button" class="ssl-btn-modal-save" id="op-set-modal-confirm-btn">💾 <?php esc_html_e( 'Arquivar Set e Continuar', 'yetustream' ); ?></button>
+                            <button type="button" class="ssl-btn-modal-cancel" id="op-set-modal-close-btn"><?php esc_html_e( 'Cancel', 'yetustream' ); ?></button>
+                            <button type="button" class="ssl-btn-modal-save" id="op-set-modal-confirm-btn">💾 <?php esc_html_e( 'Archive Set and Continue', 'yetustream' ); ?></button>
                         </div>
                     </div>
                 </div>
@@ -781,7 +781,7 @@ class SSL_Operator {
                     <span class="ssl-dock-action-tag">+<?php echo esc_html( $dock_pts ); ?></span>
                 </button>
 
-                <button type="button" class="ssl-dock-btn ssl-dock-clock <?php echo ( 'running' === $clock_status ? 'is-running' : '' ); ?>" id="op-dock-clock-btn" title="<?php esc_attr_e( 'Iniciar/Pausar Cronómetro', 'yetustream' ); ?>">
+                <button type="button" class="ssl-dock-btn ssl-dock-clock <?php echo ( 'running' === $clock_status ? 'is-running' : '' ); ?>" id="op-dock-clock-btn" title="<?php esc_attr_e( 'Start/Pause Timer', 'yetustream' ); ?>">
                     <span class="ssl-dock-clock-icon" id="op-dock-clock-icon"><?php echo ( 'running' === $clock_status ? '⏸️' : '▶️' ); ?></span>
                     <span class="ssl-dock-clock-time" id="op-dock-clock-time"><?php echo esc_html( str_pad( (string) $clock_minute, 2, '0', STR_PAD_LEFT ) . ':' . str_pad( (string) $clock_seconds, 2, '0', STR_PAD_LEFT ) ); ?></span>
                 </button>
@@ -792,22 +792,50 @@ class SSL_Operator {
                     <span class="ssl-dock-action-tag">+<?php echo esc_html( $dock_pts ); ?></span>
                 </button>
 
-                <button type="button" class="ssl-dock-btn ssl-dock-event" id="op-dock-event-btn" title="<?php esc_attr_e( 'Registar Acontecimento', 'yetustream' ); ?>">
+                <button type="button" class="ssl-dock-btn ssl-dock-event" id="op-dock-event-btn" title="<?php esc_attr_e( 'Record Event', 'yetustream' ); ?>">
                     <span class="ssl-dock-event-icon">📋</span>
-                    <span class="ssl-dock-event-lbl"><?php esc_html_e( 'Evento', 'yetustream' ); ?></span>
+                    <span class="ssl-dock-event-lbl"><?php esc_html_e( 'Event', 'yetustream' ); ?></span>
                 </button>
             </div>
 
             <!-- Toast / Notificação de Status com Botão Undo -->
             <div class="ssl-op-toast" id="op-toast-msg" style="display: none;">
                 <span id="op-toast-text"></span>
-                <button type="button" id="op-toast-undo-btn" style="display: none;" class="ssl-toast-undo">↩️ <?php esc_html_e( 'Desfazer', 'yetustream' ); ?></button>
+                <button type="button" id="op-toast-undo-btn" style="display: none;" class="ssl-toast-undo">↩️ <?php esc_html_e( 'Undo', 'yetustream' ); ?></button>
             </div>
 
         </div>
 
         <script>
             window.sslSportConfig = <?php echo wp_json_encode( $sport_config ); ?>;
+            window.sslOperatorI18n = {
+                soundOn: <?php echo wp_json_encode( __( 'Sound: ON', 'yetustream' ) ); ?>,
+                soundOff: <?php echo wp_json_encode( __( 'Sound: OFF', 'yetustream' ) ); ?>,
+                soundEnabledToast: <?php echo wp_json_encode( __( '🔊 Sound effects enabled', 'yetustream' ) ); ?>,
+                soundDisabledToast: <?php echo wp_json_encode( __( '🔇 Sound effects disabled', 'yetustream' ) ); ?>,
+                pauseTimer: <?php echo wp_json_encode( __( '⏸️ PAUSE TIMER', 'yetustream' ) ); ?>,
+                startTimer: <?php echo wp_json_encode( __( '▶️ START TIMER', 'yetustream' ) ); ?>,
+                networkError: <?php echo wp_json_encode( __( '⚠️ Network synchronization error', 'yetustream' ) ); ?>,
+                timerRunning: <?php echo wp_json_encode( __( '▶️ Timer running', 'yetustream' ) ); ?>,
+                timerPaused: <?php echo wp_json_encode( __( '⏸️ Timer paused', 'yetustream' ) ); ?>,
+                confirmResetTimer: <?php echo wp_json_encode( __( 'Are you sure you want to reset the timer to 00:00?', 'yetustream' ) ); ?>,
+                timerResetToast: <?php echo wp_json_encode( __( '🔄 Timer reset to 00:00', 'yetustream' ) ); ?>,
+                confirmEndMatch: <?php echo wp_json_encode( __( 'Do you really want to mark this match as ENDED? The status will change to ended.', 'yetustream' ) ); ?>,
+                periodChangedToast: <?php echo wp_json_encode( __( 'Period changed to:', 'yetustream' ) ); ?>,
+                stoppageAddedToast: <?php echo wp_json_encode( __( 'min stoppage time', 'yetustream' ) ); ?>,
+                stoppageRemovedToast: <?php echo wp_json_encode( __( 'Stoppage time cleared', 'yetustream' ) ); ?>,
+                scoreRevertedToast: <?php echo wp_json_encode( __( 'Score reverted to', 'yetustream' ) ); ?>,
+                setArchivedSuccess: <?php echo wp_json_encode( __( '🏆 Set successfully archived!', 'yetustream' ) ); ?>,
+                matchWonBySets: <?php echo wp_json_encode( __( '🏆 Match concluded by sets won!', 'yetustream' ) ); ?>,
+                setArchiveError: <?php echo wp_json_encode( __( '⚠️ Error archiving set', 'yetustream' ) ); ?>,
+                eventRecordedToast: <?php echo wp_json_encode( __( '✅ Event recorded!', 'yetustream' ) ); ?>,
+                eventRecordError: <?php echo wp_json_encode( __( '⚠️ Error recording event', 'yetustream' ) ); ?>,
+                confirmRemoveEvent: <?php echo wp_json_encode( __( 'Are you sure you want to remove this event?', 'yetustream' ) ); ?>,
+                eventRemovedToast: <?php echo wp_json_encode( __( 'Event removed', 'yetustream' ) ); ?>,
+                confirmRegenToken: <?php echo wp_json_encode( __( "Do you really want to generate a new Secret Token for this match?\n\nThe previous link will stop working immediately for security reasons.", 'yetustream' ) ); ?>,
+                tokenRegenToast: <?php echo wp_json_encode( __( '🔑 New security token generated!', 'yetustream' ) ); ?>,
+                linkCopiedToast: <?php echo wp_json_encode( __( '📋 Operator link copied to clipboard!', 'yetustream' ) ); ?>
+            };
         </script>
         <script src="<?php echo esc_url( YETUSTREAM_URL . 'assets/js/operator.js?v=' . YETUSTREAM_VERSION ); ?>"></script>
 

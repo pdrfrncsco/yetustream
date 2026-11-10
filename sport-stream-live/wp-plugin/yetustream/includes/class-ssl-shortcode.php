@@ -451,7 +451,7 @@ class SSL_Shortcode {
                 <?php
                 $upgrade_url = current_user_can( 'manage_options' )
                     ? admin_url( 'edit.php?post_type=sport_event&page=yetustream-upgrade' )
-                    : 'https://yetustream.com';
+                    : 'https://yetustream.bolayetu.com';
                 ?>
                 <div class="ssl-lite-branding">
                     <span class="ssl-lite-tag">⚡ <?php esc_html_e( 'Live sports streaming via', 'yetustream' ); ?> <strong>YetuStream Lite</strong></span>

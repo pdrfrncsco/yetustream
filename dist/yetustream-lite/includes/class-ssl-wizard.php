@@ -540,9 +540,9 @@ class SSL_Wizard {
                     <div class="yetustream-code-banner">
                         <div>
                             <span style="color:#94a3b8;"><?php esc_html_e( 'One-command VPS installation:', 'yetustream' ); ?></span><br>
-                            <code>curl -fsSL https://yetustream.com/install.sh | bash</code>
+                            <code>curl -fsSL https://yetustream.bolayetu.com/install.sh | bash</code>
                         </div>
-                        <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('curl -fsSL https://yetustream.com/install.sh | bash'); this.textContent='<?php echo esc_js( __( 'Copied!', 'yetustream' ) ); ?>'; setTimeout(()=>this.textContent='<?php echo esc_js( __( 'Copy', 'yetustream' ) ); ?>', 2000);"><?php esc_html_e( 'Copy', 'yetustream' ); ?></button>
+                        <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('curl -fsSL https://yetustream.bolayetu.com/install.sh | bash'); this.textContent='<?php echo esc_js( __( 'Copied!', 'yetustream' ) ); ?>'; setTimeout(()=>this.textContent='<?php echo esc_js( __( 'Copy', 'yetustream' ) ); ?>', 2000);"><?php esc_html_e( 'Copy', 'yetustream' ); ?></button>
                     </div>
 
                     <form method="post" action="">

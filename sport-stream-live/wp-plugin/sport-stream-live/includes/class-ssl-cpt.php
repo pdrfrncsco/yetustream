@@ -43,19 +43,19 @@ class SSL_CPT {
      */
     public function register_post_type(): void {
         $labels = array(
-            'name'                  => _x( 'Eventos Desportivos', 'Post type general name', 'yetustream' ),
-            'singular_name'         => _x( 'Evento Desportivo', 'Post type singular name', 'yetustream' ),
+            'name'                  => _x( 'Sports Events', 'Post type general name', 'yetustream' ),
+            'singular_name'         => _x( 'Sports Event', 'Post type singular name', 'yetustream' ),
             'menu_name'             => _x( 'YetuStream', 'Admin Menu text', 'yetustream' ),
-            'name_admin_bar'        => _x( 'Evento YetuStream', 'Add New on Toolbar', 'yetustream' ),
-            'add_new'               => __( 'Criar Novo Jogo / Evento', 'yetustream' ),
-            'add_new_item'          => __( 'Adicionar Novo Evento Desportivo', 'yetustream' ),
-            'new_item'              => __( 'Novo Evento Desportivo', 'yetustream' ),
-            'edit_item'             => __( 'Editar Evento Desportivo', 'yetustream' ),
-            'view_item'             => __( 'Ver Evento Desportivo', 'yetustream' ),
-            'all_items'             => __( 'Todos os Eventos', 'yetustream' ),
-            'search_items'          => __( 'Pesquisar Eventos', 'yetustream' ),
-            'not_found'             => __( 'Nenhum evento desportivo encontrado.', 'yetustream' ),
-            'not_found_in_trash'    => __( 'Nenhum evento encontrado no lixo.', 'yetustream' ),
+            'name_admin_bar'        => _x( 'YetuStream Event', 'Add New on Toolbar', 'yetustream' ),
+            'add_new'               => __( 'Add New Match / Event', 'yetustream' ),
+            'add_new_item'          => __( 'Add New Sports Event', 'yetustream' ),
+            'new_item'              => __( 'New Sports Event', 'yetustream' ),
+            'edit_item'             => __( 'Edit Sports Event', 'yetustream' ),
+            'view_item'             => __( 'View Sports Event', 'yetustream' ),
+            'all_items'             => __( 'All Events', 'yetustream' ),
+            'search_items'          => __( 'Search Events', 'yetustream' ),
+            'not_found'             => __( 'No sports events found.', 'yetustream' ),
+            'not_found_in_trash'    => __( 'No events found in Trash.', 'yetustream' ),
         );
 
         $args = array(
@@ -117,6 +117,22 @@ class SSL_CPT {
                     'restUrl' => rest_url( 'yetustream/v1/score/' . $post->ID ),
                     'nonce'   => wp_create_nonce( 'wp_rest' ),
                     'postId'  => $post->ID,
+                    'i18n'    => array(
+                        'mediaLibraryError'   => __( 'WordPress media library is not loaded.', 'yetustream' ),
+                        'confirmRegenKey'     => __( 'Warning: Regenerating the stream key will immediately stop any active broadcast in OBS. Do you want to continue?', 'yetustream' ),
+                        'newKeyGenerated'     => __( 'New key generated! Save or update this post to activate the key on the server.', 'yetustream' ),
+                        'confirmCreateTicket' => __( 'Do you want to create a WooCommerce virtual ticket product with price %price% for this match?', 'yetustream' ),
+                        'creatingTicket'      => __( '⏳ Creating ticket...', 'yetustream' ),
+                        'createTicketBtn'     => __( '🎟️ Create Ticket', 'yetustream' ),
+                        'ticketCreated'       => __( 'Digital ticket created successfully!', 'yetustream' ),
+                        'ticketFailed'        => __( 'Failed to create ticket.', 'yetustream' ),
+                        'commError'           => __( 'Communication error while creating ticket.', 'yetustream' ),
+                        'restNotConfigured'   => __( 'Error: REST endpoint not configured.', 'yetustream' ),
+                        'syncing'             => __( 'Syncing with stream...', 'yetustream' ),
+                        'scoreUpdated'        => __( '✅ Score updated in real time!', 'yetustream' ),
+                        'syncFailed'          => __( '❌ Update failed. Please check your session.', 'yetustream' ),
+                        'copied'              => __( 'Copied to clipboard!', 'yetustream' ),
+                    ),
                 ) );
             }
         }
@@ -128,7 +144,7 @@ class SSL_CPT {
     public function add_meta_boxes(): void {
         add_meta_box(
             'ssl_match_details',
-            __( '⚽ Placar e Detalhes da Partida ao Vivo', 'yetustream' ),
+            __( '⚽ Live Match Details & Scoreboard', 'yetustream' ),
             array( $this, 'render_match_details_metabox' ),
             'sport_event',
             'normal',
@@ -137,7 +153,7 @@ class SSL_CPT {
 
         add_meta_box(
             'ssl_broadcaster_box',
-            __( '📡 Dados de Transmissão para o Operador (OBS Studio / vMix / Browser)', 'yetustream' ),
+            __( '📡 Broadcast Parameters for Operator (OBS Studio / vMix / Browser)', 'yetustream' ),
             array( $this, 'render_broadcaster_metabox' ),
             'sport_event',
             'normal',
@@ -146,7 +162,7 @@ class SSL_CPT {
 
         add_meta_box(
             'ssl_access_box',
-            __( '🔒 Controlo de Acesso & Pay-Per-View', 'yetustream' ),
+            __( '🔒 Access Control & Pay-Per-View', 'yetustream' ),
             array( $this, 'render_access_metabox' ),
             'sport_event',
             'side',
@@ -155,7 +171,7 @@ class SSL_CPT {
 
         add_meta_box(
             'ssl_player_customizer_box',
-            __( '🎨 Personalização do Player, Scoreboard & Spot Pré-Live', 'yetustream' ),
+            __( '🎨 Player, Scoreboard & Pre-Live Spot Customizer', 'yetustream' ),
             array( $this, 'render_player_customizer_metabox' ),
             'sport_event',
             'normal',
@@ -184,16 +200,16 @@ class SSL_CPT {
         $vod_url      = get_post_meta( $post->ID, '_ssl_vod_replay_url', true ) ?: '';
 
         $sports = array(
-            'football'   => '⚽ ' . __( 'Futebol', 'yetustream' ),
-            'basketball' => '🏀 ' . __( 'Basquetebol', 'yetustream' ),
+            'football'   => '⚽ ' . __( 'Football / Soccer', 'yetustream' ),
+            'basketball' => '🏀 ' . __( 'Basketball', 'yetustream' ),
             'futsal'     => '⚽ ' . __( 'Futsal', 'yetustream' ),
-            'handball'   => '🤾 ' . __( 'Andebol', 'yetustream' ),
-            'volleyball' => '🏐 ' . __( 'Voleibol', 'yetustream' ),
+            'handball'   => '🤾 ' . __( 'Handball', 'yetustream' ),
+            'volleyball' => '🏐 ' . __( 'Volleyball', 'yetustream' ),
         );
 
-        $periods = array( '1ª Parte', 'Intervalo', '2ª Parte', 'Prolongamento', 'Penáltis', 'Terminado' );
+        $periods = array( __( '1st Half', 'yetustream' ), __( 'Halftime', 'yetustream' ), __( '2nd Half', 'yetustream' ), __( 'Extra Time', 'yetustream' ), __( 'Penalties', 'yetustream' ), __( 'Ended', 'yetustream' ) );
         if ( 'basketball' === $sport_type ) {
-            $periods = array( '1º Quarto', '2º Quarto', 'Intervalo', '3º Quarto', '4º Quarto', 'Overtime', 'Terminado' );
+            $periods = array( __( '1st Quarter', 'yetustream' ), __( '2nd Quarter', 'yetustream' ), __( 'Halftime', 'yetustream' ), __( '3rd Quarter', 'yetustream' ), __( '4th Quarter', 'yetustream' ), __( 'Overtime', 'yetustream' ), __( 'Ended', 'yetustream' ) );
         }
         $is_pro = SSL_License::is_pro();
         ?>
@@ -204,7 +220,7 @@ class SSL_CPT {
                 <div class="ssl-plan-banner ssl-plan-banner-pro" style="background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); color: #fff; padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <span style="background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">YetuStream PRO 🏆</span>
-                        <span style="font-size: 13px; color: #ecfdf5; font-weight: 600;"><?php esc_html_e( 'Licença Ativa • Todos os 5 Temas de TV, Canais Ilimitados, Spot Pré-Live e Pay-Per-View Desbloqueados.', 'yetustream' ); ?></span>
+                        <span style="font-size: 13px; color: #ecfdf5; font-weight: 600;"><?php esc_html_e( 'Active License • All 5 TV Themes, Unlimited Channels, Pre-Live Video Spot and Pay-Per-View Unlocked.', 'yetustream' ); ?></span>
                     </div>
                 </div>
             <?php else : ?>
@@ -212,12 +228,12 @@ class SSL_CPT {
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <span style="background: #0284c7; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase;">YetuStream LITE</span>
                         <div>
-                            <strong style="color: #f8fafc; font-size: 13.5px;"><?php esc_html_e( 'Modo Gratuito Ativo (1 Canal Simultâneo)', 'yetustream' ); ?></strong>
-                            <p style="margin: 2px 0 0; color: #94a3b8; font-size: 12px;"><?php esc_html_e( 'Os recursos com etiqueta [⭐ PRO] (Temas de TV, Spot de Vídeo Pré-Live sem OBS e PPV) requerem o YetuStream PRO.', 'yetustream' ); ?></p>
+                            <strong style="color: #f8fafc; font-size: 13.5px;"><?php esc_html_e( 'Free Mode Active (1 Concurrent Channel)', 'yetustream' ); ?></strong>
+                            <p style="margin: 2px 0 0; color: #94a3b8; font-size: 12px;"><?php esc_html_e( 'Features with the [⭐ PRO] badge (TV Themes, Pre-Live Video Spot without OBS, and PPV) require YetuStream PRO.', 'yetustream' ); ?></p>
                         </div>
                     </div>
                     <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-upgrade' ) ); ?>" class="button button-primary" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #000; border: none; font-weight: 800; font-size: 12px; padding: 4px 14px;">
-                        ⭐ <?php esc_html_e( 'Desbloquear PRO', 'yetustream' ); ?> ➔
+                        ⭐ <?php esc_html_e( 'Unlock PRO', 'yetustream' ); ?> ➔
                     </a>
                 </div>
             <?php endif; ?>
@@ -227,20 +243,20 @@ class SSL_CPT {
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="font-size: 22px;">⚡</span>
                     <span style="font-size: 13px; color: #1e40af;">
-                        <strong><?php esc_html_e( 'Pronto para Transmitir no OBS?', 'yetustream' ); ?></strong>
-                        <?php esc_html_e( 'O Servidor e a Chave de Transmissão exclusivos desta partida já foram gerados na caixa abaixo:', 'yetustream' ); ?>
-                        <strong style="color: #0f172a;"><?php esc_html_e( 'Dados de Transmissão para o Operador', 'yetustream' ); ?></strong>.
+                        <strong><?php esc_html_e( 'Ready to Stream on OBS?', 'yetustream' ); ?></strong>
+                        <?php esc_html_e( 'The dedicated Streaming Server and Stream Key for this match have already been generated in the box below:', 'yetustream' ); ?>
+                        <strong style="color: #0f172a;"><?php esc_html_e( 'Broadcast Parameters for Operator', 'yetustream' ); ?></strong>.
                     </span>
                 </div>
                 <a href="#ssl_broadcaster_box" class="button button-secondary" style="font-weight: 700; white-space: nowrap;">
-                    ⬇️ <?php esc_html_e( 'Copiar Chave do OBS', 'yetustream' ); ?>
+                    ⬇️ <?php esc_html_e( 'Copy OBS Stream Key', 'yetustream' ); ?>
                 </a>
             </div>
 
             <!-- Linha 1: Desporto, Torneio, Data e Estádio -->
             <div style="display: grid; grid-template-columns: 180px 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; background: #fff; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px;">
                 <div>
-                    <label for="ssl_sport_type"><strong>🏅 <?php esc_html_e( 'Modalidade:', 'yetustream' ); ?></strong></label>
+                    <label for="ssl_sport_type"><strong>🏅 <?php esc_html_e( 'Sport / Discipline:', 'yetustream' ); ?></strong></label>
                     <select id="ssl_sport_type" name="_ssl_sport_type" class="widefat" style="margin-top: 4px;">
                         <?php foreach ( $sports as $key => $name ) : ?>
                             <?php $is_pro_sport = ( 'football' !== $key ); ?>
@@ -251,16 +267,16 @@ class SSL_CPT {
                     </select>
                 </div>
                 <div>
-                    <label for="ssl_competition"><strong>🏆 <?php esc_html_e( 'Competição / Torneio:', 'yetustream' ); ?></strong></label>
-                    <input type="text" id="ssl_competition" name="_ssl_competition" value="<?php echo esc_attr( $competition ); ?>" placeholder="Ex: Girabola / Torneio Feminino TV Belas" class="widefat" style="margin-top: 4px;" />
+                    <label for="ssl_competition"><strong>🏆 <?php esc_html_e( 'Competition / Tournament:', 'yetustream' ); ?></strong></label>
+                    <input type="text" id="ssl_competition" name="_ssl_competition" value="<?php echo esc_attr( $competition ); ?>" placeholder="Ex: Premier League / Champions Cup" class="widefat" style="margin-top: 4px;" />
                 </div>
                 <div>
-                    <label for="ssl_match_date"><strong>📅 <?php esc_html_e( 'Data e Hora (Kickoff):', 'yetustream' ); ?></strong></label>
+                    <label for="ssl_match_date"><strong>📅 <?php esc_html_e( 'Date & Time (Kickoff):', 'yetustream' ); ?></strong></label>
                     <input type="datetime-local" id="ssl_match_date" name="_ssl_match_date" value="<?php echo esc_attr( $match_date ); ?>" class="widefat" style="margin-top: 4px;" />
                 </div>
                 <div>
-                    <label for="ssl_stadium"><strong>🏟️ <?php esc_html_e( 'Estádio / Localização:', 'yetustream' ); ?></strong></label>
-                    <input type="text" id="ssl_stadium" name="_ssl_stadium" value="<?php echo esc_attr( $stadium ); ?>" placeholder="Ex: Estádio 11 de Novembro" class="widefat" style="margin-top: 4px;" />
+                    <label for="ssl_stadium"><strong>🏟️ <?php esc_html_e( 'Stadium / Venue:', 'yetustream' ); ?></strong></label>
+                    <input type="text" id="ssl_stadium" name="_ssl_stadium" value="<?php echo esc_attr( $stadium ); ?>" placeholder="Ex: Wembley Stadium" class="widefat" style="margin-top: 4px;" />
                 </div>
             </div>
 
@@ -268,15 +284,15 @@ class SSL_CPT {
             <div class="ssl-score-row">
                 <div class="ssl-team-control">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                        <label for="ssl_team_home"><strong>🏠 <?php esc_html_e( 'Equipa Mandante', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_team_home"><strong>🏠 <?php esc_html_e( 'Home Team', 'yetustream' ); ?></strong></label>
                         <div class="ssl-logo-wrap" style="display: flex; align-items: center; gap: 6px;">
                             <input type="hidden" id="ssl_team_home_logo" name="_ssl_team_home_logo" value="<?php echo esc_url( $team_home_logo ); ?>" />
                             <img id="ssl-home-logo-preview" src="<?php echo esc_url( $team_home_logo ); ?>" alt="Home Crest" style="<?php echo empty( $team_home_logo ) ? 'display: none;' : ''; ?> width: 28px; height: 28px; object-fit: contain; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff;" />
-                            <button type="button" class="button button-small ssl-media-upload-btn" data-target="ssl_team_home_logo" data-preview="ssl-home-logo-preview">🛡️ <?php esc_html_e( 'Emblema', 'yetustream' ); ?></button>
+                            <button type="button" class="button button-small ssl-media-upload-btn" data-target="ssl_team_home_logo" data-preview="ssl-home-logo-preview">🛡️ <?php esc_html_e( 'Crest', 'yetustream' ); ?></button>
                             <button type="button" class="button button-small ssl-media-remove-btn" data-target="ssl_team_home_logo" data-preview="ssl-home-logo-preview" style="<?php echo empty( $team_home_logo ) ? 'display: none;' : ''; ?> color: #b91c1c;">✕</button>
                         </div>
                     </div>
-                    <input type="text" id="ssl_team_home" name="_ssl_team_home" value="<?php echo esc_attr( $team_home ); ?>" placeholder="Ex: Petro de Luanda" class="widefat ssl-team-input" style="font-weight: 700; font-size: 15px;" />
+                    <input type="text" id="ssl_team_home" name="_ssl_team_home" value="<?php echo esc_attr( $team_home ); ?>" placeholder="Ex: Manchester City" class="widefat ssl-team-input" style="font-weight: 700; font-size: 15px;" />
                     <div class="ssl-score-counter">
                         <button type="button" class="button ssl-score-btn" data-target="ssl_score_home" data-change="-1">-</button>
                         <input type="number" id="ssl_score_home" name="_ssl_score_home" value="<?php echo esc_attr( $score_home ); ?>" min="0" class="ssl-score-input" />
@@ -288,15 +304,15 @@ class SSL_CPT {
 
                 <div class="ssl-team-control">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                        <label for="ssl_team_away"><strong>✈️ <?php esc_html_e( 'Equipa Visitante', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_team_away"><strong>✈️ <?php esc_html_e( 'Away Team', 'yetustream' ); ?></strong></label>
                         <div class="ssl-logo-wrap" style="display: flex; align-items: center; gap: 6px;">
                             <input type="hidden" id="ssl_team_away_logo" name="_ssl_team_away_logo" value="<?php echo esc_url( $team_away_logo ); ?>" />
                             <img id="ssl-away-logo-preview" src="<?php echo esc_url( $team_away_logo ); ?>" alt="Away Crest" style="<?php echo empty( $team_away_logo ) ? 'display: none;' : ''; ?> width: 28px; height: 28px; object-fit: contain; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff;" />
-                            <button type="button" class="button button-small ssl-media-upload-btn" data-target="ssl_team_away_logo" data-preview="ssl-away-logo-preview">🛡️ <?php esc_html_e( 'Emblema', 'yetustream' ); ?></button>
+                            <button type="button" class="button button-small ssl-media-upload-btn" data-target="ssl_team_away_logo" data-preview="ssl-away-logo-preview">🛡️ <?php esc_html_e( 'Crest', 'yetustream' ); ?></button>
                             <button type="button" class="button button-small ssl-media-remove-btn" data-target="ssl_team_away_logo" data-preview="ssl-away-logo-preview" style="<?php echo empty( $team_away_logo ) ? 'display: none;' : ''; ?> color: #b91c1c;">✕</button>
                         </div>
                     </div>
-                    <input type="text" id="ssl_team_away" name="_ssl_team_away" value="<?php echo esc_attr( $team_away ); ?>" placeholder="Ex: 1º de Agosto" class="widefat ssl-team-input" style="font-weight: 700; font-size: 15px;" />
+                    <input type="text" id="ssl_team_away" name="_ssl_team_away" value="<?php echo esc_attr( $team_away ); ?>" placeholder="Ex: Real Madrid" class="widefat ssl-team-input" style="font-weight: 700; font-size: 15px;" />
                     <div class="ssl-score-counter">
                         <button type="button" class="button ssl-score-btn" data-target="ssl_score_away" data-change="-1">-</button>
                         <input type="number" id="ssl_score_away" name="_ssl_score_away" value="<?php echo esc_attr( $score_away ); ?>" min="0" class="ssl-score-input" />
@@ -308,7 +324,7 @@ class SSL_CPT {
             <!-- Linha 3: Período e Estado -->
             <div class="ssl-meta-grid" style="margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                 <div>
-                    <label for="ssl_match_period"><strong>⏱️ <?php esc_html_e( 'Período do Jogo:', 'yetustream' ); ?></strong></label>
+                    <label for="ssl_match_period"><strong>⏱️ <?php esc_html_e( 'Match Period:', 'yetustream' ); ?></strong></label>
                     <select id="ssl_match_period" name="_ssl_match_period" class="widefat" style="margin-top: 4px;">
                         <?php foreach ( $periods as $p ) : ?>
                             <option value="<?php echo esc_attr( $p ); ?>" <?php selected( $match_period, $p ); ?>><?php echo esc_html( $p ); ?></option>
@@ -317,32 +333,32 @@ class SSL_CPT {
                 </div>
 
                 <div>
-                    <label for="ssl_event_status"><strong>📡 <?php esc_html_e( 'Estado da Transmissão:', 'yetustream' ); ?></strong></label>
+                    <label for="ssl_event_status"><strong>📡 <?php esc_html_e( 'Broadcast Status:', 'yetustream' ); ?></strong></label>
                     <select id="ssl_event_status" name="_ssl_event_status" class="widefat" style="margin-top: 4px;">
-                        <option value="scheduled" <?php selected( $event_status, 'scheduled' ); ?>>⏳ <?php esc_html_e( 'Agendado (Aguardando Sinal)', 'yetustream' ); ?></option>
-                        <option value="live" <?php selected( $event_status, 'live' ); ?>>🔴 <?php esc_html_e( 'AO VIVO / Em Direto', 'yetustream' ); ?></option>
-                        <option value="ended" <?php selected( $event_status, 'ended' ); ?>>🏁 <?php esc_html_e( 'Terminado (Finalizado)', 'yetustream' ); ?></option>
+                        <option value="scheduled" <?php selected( $event_status, 'scheduled' ); ?>>⏳ <?php esc_html_e( 'Scheduled (Waiting for Signal)', 'yetustream' ); ?></option>
+                        <option value="live" <?php selected( $event_status, 'live' ); ?>>🔴 <?php esc_html_e( 'LIVE / On Air', 'yetustream' ); ?></option>
+                        <option value="ended" <?php selected( $event_status, 'ended' ); ?>>🏁 <?php esc_html_e( 'Ended (Finished)', 'yetustream' ); ?></option>
                     </select>
                 </div>
             </div>
 
             <!-- Linha 4: Gravação / Repetição VoD Pós-Jogo (PRO) -->
             <div style="margin-top: 18px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px;">
-                <label for="ssl_vod_replay_url"><strong>📹 <?php esc_html_e( 'URL da Gravação Completa / Repetição VoD (Opcional):', 'yetustream' ); ?></strong></label>
-                <input type="url" id="ssl_vod_replay_url" name="_ssl_vod_replay_url" value="<?php echo esc_url( $vod_url ); ?>" placeholder="Ex: https://live.bolayetu.com/recordings/jogo_423.mp4" class="widefat" style="margin-top: 6px;" />
+                <label for="ssl_vod_replay_url"><strong>📹 <?php esc_html_e( 'Full Recording / VoD Replay URL (Optional):', 'yetustream' ); ?></strong></label>
+                <input type="url" id="ssl_vod_replay_url" name="_ssl_vod_replay_url" value="<?php echo esc_url( $vod_url ); ?>" placeholder="Ex: https://live.bolayetu.com/recordings/match_423.mp4" class="widefat" style="margin-top: 6px;" />
                 <p class="description" style="margin-top: 4px; font-size: 12px; color: #64748b;">
-                    <?php esc_html_e( 'Quando o jogo for marcado como "Terminado", o leitor pode reproduzir automaticamente esta gravação sob demanda.', 'yetustream' ); ?>
+                    <?php esc_html_e( 'When the match is marked as "Ended", the player can automatically playback this on-demand recording.', 'yetustream' ); ?>
                 </p>
             </div>
 
             <div class="ssl-fast-sync-notice" style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <button type="button" id="ssl-sync-score-now" class="button button-secondary">
-                        ⚡ <?php esc_html_e( 'Sincronizar Placar Agora (Sem Recarregar a Página)', 'yetustream' ); ?>
+                        ⚡ <?php esc_html_e( 'Sync Score Now (Without Page Reload)', 'yetustream' ); ?>
                     </button>
                     <span id="ssl-sync-status" style="margin-left: 10px; font-size: 13px; font-weight: 600;"></span>
                 </div>
-                <small style="color: #64748b;"><?php esc_html_e( 'O player dos espetadores atualiza o placar e relógio automaticamente a cada 3,5s.', 'yetustream' ); ?></small>
+                <small style="color: #64748b;"><?php esc_html_e( 'Spectator player automatically updates score and clock every 3.5s.', 'yetustream' ); ?></small>
             </div>
         </div>
         <?php
@@ -408,9 +424,9 @@ class SSL_CPT {
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <span style="font-size: 24px;">🟢</span>
                     <div>
-                        <strong style="color: #166534; font-size: 14px;"><?php esc_html_e( 'Canal Pronto e Autorizado para Transmissão', 'yetustream' ); ?></strong>
+                        <strong style="color: #166534; font-size: 14px;"><?php esc_html_e( 'Channel Ready and Authorized for Streaming', 'yetustream' ); ?></strong>
                         <p style="margin: 2px 0 0; font-size: 12px; color: #15803d;">
-                            <?php esc_html_e( 'O MediaMTX na VPS aceitará a conexão do OBS assim que clicar em Iniciar Transmissão.', 'yetustream' ); ?>
+                            <?php esc_html_e( 'MediaMTX on the VPS will accept the OBS connection as soon as you click Start Streaming.', 'yetustream' ); ?>
                         </p>
                     </div>
                 </div>
@@ -424,85 +440,82 @@ class SSL_CPT {
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <span style="font-size: 22px;">🎥</span>
-                        <strong style="font-size: 16px; color: #38bdf8;"><?php esc_html_e( 'Configuração no OBS Studio (ou vMix):', 'yetustream' ); ?></strong>
+                        <strong style="font-size: 16px; color: #38bdf8;"><?php esc_html_e( 'Configuration in OBS Studio (or vMix):', 'yetustream' ); ?></strong>
                     </div>
                     <span style="font-size: 11px; background: #1e293b; color: #94a3b8; padding: 4px 8px; border-radius: 4px; border: 1px solid #334155;">
-                        Definições &gt; Transmissão
+                        Settings &gt; Stream
                     </span>
                 </div>
 
                 <!-- Mockup Visual da Janela do OBS -->
                 <div style="background: #182234; border: 1px solid #334155; border-radius: 6px; padding: 16px; margin-bottom: 16px;">
                     <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
-                        <span style="color: #94a3b8; font-size: 13px;"><strong>Serviço:</strong></span>
+                        <span style="color: #94a3b8; font-size: 13px;"><strong><?php esc_html_e( 'Service:', 'yetustream' ); ?></strong></span>
                         <span style="background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 12px; padding: 4px 10px; border-radius: 4px; border: 1px solid #334155;">
-                            Personalizado...
+                            <?php esc_html_e( 'Custom...', 'yetustream' ); ?>
                         </span>
                     </div>
 
                     <div class="ssl-field-group" style="margin-bottom: 14px;">
                         <label style="color: #cbd5e1; font-size: 13px; margin-bottom: 5px; display: block;">
-                            <strong>1. <?php esc_html_e( 'Servidor:', 'yetustream' ); ?></strong>
+                            <strong>1. <?php esc_html_e( 'Server:', 'yetustream' ); ?></strong>
                         </label>
                         <div class="ssl-copy-input-group">
                             <input type="text" readonly value="<?php echo esc_attr( $rtmp_url ); ?>" class="widefat code" style="background: #0f172a; color: #38bdf8; border: 1px solid #334155; font-size: 13px; font-family: monospace;" onclick="this.select();" />
-                            <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_attr( $rtmp_url ); ?>" style="white-space: nowrap; font-weight: 600;">📋 <?php esc_html_e( 'Copiar Servidor', 'yetustream' ); ?></button>
+                            <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_attr( $rtmp_url ); ?>" style="white-space: nowrap; font-weight: 600;">📋 <?php esc_html_e( 'Copy Server', 'yetustream' ); ?></button>
                         </div>
                     </div>
 
                     <div class="ssl-field-group">
                         <label style="color: #cbd5e1; font-size: 13px; margin-bottom: 5px; display: block;">
-                            <strong>2. <?php esc_html_e( 'Chave de Transmissão:', 'yetustream' ); ?></strong>
+                            <strong>2. <?php esc_html_e( 'Stream Key:', 'yetustream' ); ?></strong>
                         </label>
                         <div class="ssl-copy-input-group">
                             <input type="text" readonly value="<?php echo esc_attr( $obs_stream_key ); ?>" class="widefat code" style="background: #0f172a; color: #4ade80; border: 1px solid #334155; font-size: 13px; font-weight: 700; font-family: monospace;" onclick="this.select();" />
-                            <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_attr( $obs_stream_key ); ?>" style="white-space: nowrap; background: #16a34a; border-color: #15803d; font-weight: 700;">📋 <?php esc_html_e( 'Copiar Chave OBS', 'yetustream' ); ?></button>
+                            <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_attr( $obs_stream_key ); ?>" style="white-space: nowrap; background: #16a34a; border-color: #15803d; font-weight: 700;">📋 <?php esc_html_e( 'Copy OBS Key', 'yetustream' ); ?></button>
                         </div>
                     </div>
                 </div>
 
                 <div style="background: #0b1329; border-radius: 6px; padding: 12px 14px; font-size: 12px; color: #94a3b8; line-height: 1.6;">
-                    <strong style="color: #38bdf8;">Como iniciar a emissão:</strong><br>
-                    1. No OBS Studio, abra <strong>Definições &gt; Transmissão</strong>.<br>
-                    2. Em <strong>Serviço</strong>, selecione <strong>Personalizado...</strong><br>
-                    3. Cole o <strong>Servidor</strong> e a <strong>Chave de Transmissão</strong> acima.<br>
-                    4. Clique em <strong>Iniciar Transmissão</strong> no OBS. O YetuStream reconhecerá o sinal e atualizará o jogo para 🔴 <strong>AO VIVO</strong> automaticamente!
+                    <strong style="color: #38bdf8;"><?php esc_html_e( 'How to start streaming:', 'yetustream' ); ?></strong><br>
+                    <?php echo wp_kses_post( __( '1. In OBS Studio, open <strong>Settings &gt; Stream</strong>.<br>2. Under <strong>Service</strong>, select <strong>Custom...</strong><br>3. Paste the <strong>Server</strong> and <strong>Stream Key</strong> from above.<br>4. Click <strong>Start Streaming</strong> in OBS. YetuStream will detect the signal and automatically switch the match to 🔴 <strong>LIVE</strong>!', 'yetustream' ) ); ?>
                 </div>
             </div>
 
             <!-- PASSO 3: SHORTCODE PARA EXIBIR O PLAYER NO SITE -->
             <div style="background: #fff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 20px;">
-                <label style="color: #0f172a; font-size: 14px;"><strong>🌐 <?php esc_html_e( 'Shortcode para Exibir o Jogo em Qualquer Página / Elementor / Post:', 'yetustream' ); ?></strong></label>
+                <label style="color: #0f172a; font-size: 14px;"><strong>🌐 <?php esc_html_e( 'Shortcode to Display the Match on Any Page / Elementor / Post:', 'yetustream' ); ?></strong></label>
                 <p style="margin: 4px 0 10px; font-size: 12px; color: #64748b;">
-                    <?php esc_html_e( 'Cole este código em qualquer página do seu site para exibir o player com placar e cronómetro ao vivo:', 'yetustream' ); ?>
+                    <?php esc_html_e( 'Paste this shortcode anywhere on your site to display the player with live scoreboard and match clock:', 'yetustream' ); ?>
                 </p>
                 <div class="ssl-copy-input-group">
                     <input type="text" readonly value="<?php echo esc_attr( $shortcode_code ); ?>" class="widefat code" style="background: #f8fafc; font-size: 13px;" onclick="this.select();" />
-                    <button type="button" class="button ssl-copy-btn" data-clipboard="<?php echo esc_attr( $shortcode_code ); ?>">📋 <?php esc_html_e( 'Copiar Shortcode', 'yetustream' ); ?></button>
+                    <button type="button" class="button ssl-copy-btn" data-clipboard="<?php echo esc_attr( $shortcode_code ); ?>">📋 <?php esc_html_e( 'Copy Shortcode', 'yetustream' ); ?></button>
                 </div>
             </div>
 
             <!-- PASSO 4: CONSOLA DO OPERADOR (CONTROLO NO ESTÁDIO / WHATSAPP) -->
             <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px;">
-                <label style="color: #0f172a; font-size: 14px;"><strong>📱 <?php esc_html_e( 'Consola do Operador de Partida (Placar & Cronómetro ao Vivo no Telemóvel):', 'yetustream' ); ?></strong></label>
+                <label style="color: #0f172a; font-size: 14px;"><strong>📱 <?php esc_html_e( 'Live Match Operator Console (Mobile Scoreboard & Clock):', 'yetustream' ); ?></strong></label>
                 <p style="margin: 4px 0 10px; font-size: 12px; color: #475569;">
-                    <?php esc_html_e( 'Envie este link por WhatsApp para quem estiver no estádio atualizar os golos e o relógio pelo telemóvel (sem precisar de entrar no painel do WordPress):', 'yetustream' ); ?>
+                    <?php esc_html_e( 'Send this secure link via WhatsApp or email so stadium operators can update scores and the match clock on mobile without WordPress login:', 'yetustream' ); ?>
                 </p>
                 <div class="ssl-copy-input-group" style="margin-bottom: 10px;">
                     <input type="text" readonly value="<?php echo esc_attr( $operator_url ); ?>" class="widefat code" onclick="this.select();" />
-                    <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_attr( $operator_url ); ?>">📋 <?php esc_html_e( 'Copiar Link WhatsApp', 'yetustream' ); ?></button>
+                    <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_attr( $operator_url ); ?>">📋 <?php esc_html_e( 'Copy Operator Link', 'yetustream' ); ?></button>
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <a href="<?php echo esc_url( $admin_op_url ); ?>" target="_blank" class="button">🖥️ <?php esc_html_e( 'Abrir Consola no Painel Admin', 'yetustream' ); ?></a>
-                    <a href="<?php echo esc_url( $operator_url ); ?>" target="_blank" class="button button-secondary">📱 <?php esc_html_e( 'Testar Consola Mobile', 'yetustream' ); ?></a>
-                    <a href="<?php echo esc_url( $webrtc_pub_url ); ?>" target="_blank" class="button button-link" style="margin-left: auto;">🌐 <?php esc_html_e( 'Transmitir via Browser (WebRTC WHIP)', 'yetustream' ); ?></a>
+                    <a href="<?php echo esc_url( $admin_op_url ); ?>" target="_blank" class="button">🖥️ <?php esc_html_e( 'Open Admin Console', 'yetustream' ); ?></a>
+                    <a href="<?php echo esc_url( $operator_url ); ?>" target="_blank" class="button button-secondary">📱 <?php esc_html_e( 'Test Mobile Console', 'yetustream' ); ?></a>
+                    <a href="<?php echo esc_url( $webrtc_pub_url ); ?>" target="_blank" class="button button-link" style="margin-left: auto;">🌐 <?php esc_html_e( 'Broadcast via Browser (WebRTC WHIP)', 'yetustream' ); ?></a>
                 </div>
             </div>
 
             <!-- REGENERAÇÃO DE CHAVE -->
             <div style="margin-top: 15px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: flex-end;">
                 <button type="button" id="ssl-regenerate-key" class="button button-link-delete">
-                    🔄 <?php esc_html_e( 'Regenerar Chave de Stream', 'yetustream' ); ?>
+                    🔄 <?php esc_html_e( 'Regenerate Stream Key', 'yetustream' ); ?>
                 </button>
             </div>
         </div>
@@ -521,10 +534,10 @@ class SSL_CPT {
         ?>
         <div class="ssl-access-box-inner">
             <p>
-                <label for="ssl_access_type"><strong><?php esc_html_e( 'Tipo de Acesso ao Jogo:', 'yetustream' ); ?></strong></label>
+                <label for="ssl_access_type"><strong><?php esc_html_e( 'Match Access Control:', 'yetustream' ); ?></strong></label>
                 <select id="ssl_access_type" name="_ssl_access_type" class="widefat" style="margin-top: 5px;">
-                    <option value="public" <?php selected( $access_type, 'public' ); ?>><?php esc_html_e( '🌍 Público (Livre para todos)', 'yetustream' ); ?></option>
-                    <option value="logged_in" <?php selected( $access_type, 'logged_in' ); ?>><?php esc_html_e( '👤 Apenas Utilizadores Registados', 'yetustream' ); ?></option>
+                    <option value="public" <?php selected( $access_type, 'public' ); ?>><?php esc_html_e( '🌍 Public (Free for all)', 'yetustream' ); ?></option>
+                    <option value="logged_in" <?php selected( $access_type, 'logged_in' ); ?>><?php esc_html_e( '👤 Registered Users Only', 'yetustream' ); ?></option>
                     <option value="ppv_woocommerce" <?php selected( $access_type, 'ppv_woocommerce' ); ?>>
                         <?php echo esc_html__( '🎟️ Pay-Per-View (WooCommerce)', 'yetustream' ) . ( ! $is_pro ? ' [⭐ PRO]' : '' ); ?>
                     </option>
@@ -532,7 +545,7 @@ class SSL_CPT {
             </p>
 
             <div id="ssl-wc-product-wrapper" style="<?php echo ( 'ppv_woocommerce' === $access_type ) ? '' : 'display:none;'; ?> margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px;">
-                <label for="ssl_wc_product_id"><strong><?php esc_html_e( 'Produto Bilhete Associado:', 'yetustream' ); ?></strong></label>
+                <label for="ssl_wc_product_id"><strong><?php esc_html_e( 'Linked Ticket Product:', 'yetustream' ); ?></strong></label>
                 <?php
                 if ( class_exists( 'WooCommerce' ) ) {
                     $currency_sym = function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '€';
@@ -541,33 +554,33 @@ class SSL_CPT {
                     if ( $linked_prod ) :
                         ?>
                         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px; border-radius: 6px; margin: 8px 0;">
-                            <span style="color: #166534; font-size: 13px; font-weight: 700;">✅ Bilhete Ativo:</span><br>
+                            <span style="color: #166534; font-size: 13px; font-weight: 700;">✅ <?php esc_html_e( 'Active Ticket:', 'yetustream' ); ?></span><br>
                             <span style="font-size: 13px;"><?php echo esc_html( $linked_prod->get_name() ); ?> (<strong><?php echo wp_kses_post( $linked_prod->get_price_html() ); ?></strong>)</span>
                             <div style="margin-top: 6px;">
-                                <a href="<?php echo esc_url( admin_url( 'post.php?post=' . $product_id . '&action=edit' ) ); ?>" target="_blank" class="button button-small">✏️ Editar Produto</a>
+                                <a href="<?php echo esc_url( admin_url( 'post.php?post=' . $product_id . '&action=edit' ) ); ?>" target="_blank" class="button button-small">✏️ <?php esc_html_e( 'Edit Product', 'yetustream' ); ?></a>
                             </div>
                         </div>
                     <?php endif; ?>
 
                     <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                        <span style="font-size: 12px; font-weight: 700; color: #1e293b;"><?php esc_html_e( '⚡ Criar Bilhete Automático (1-Clique):', 'yetustream' ); ?></span>
+                        <span style="font-size: 12px; font-weight: 700; color: #1e293b;"><?php esc_html_e( '⚡ 1-Click Auto-Create Ticket Product:', 'yetustream' ); ?></span>
                         <div style="display: flex; gap: 6px; margin-top: 6px;">
-                            <input type="number" step="0.01" id="ssl_quick_ticket_price" value="5000" placeholder="Preço" style="width: 90px;" />
+                            <input type="number" step="0.01" id="ssl_quick_ticket_price" value="5000" placeholder="<?php esc_attr_e( 'Price', 'yetustream' ); ?>" style="width: 90px;" />
                             <button type="button" id="ssl-btn-auto-create-ticket" class="button button-primary" style="flex: 1; font-size: 12px;">
-                                🎟️ <?php esc_html_e( 'Criar Bilhete', 'yetustream' ); ?>
+                                🎟️ <?php esc_html_e( 'Create Ticket', 'yetustream' ); ?>
                             </button>
                         </div>
-                        <small style="color: #64748b; font-size: 11px;"><?php esc_html_e( 'Gera um produto virtual pronto a vender.', 'yetustream' ); ?></small>
+                        <small style="color: #64748b; font-size: 11px;"><?php esc_html_e( 'Generates an instant virtual WooCommerce ticket ready to sell.', 'yetustream' ); ?></small>
                     </div>
 
                     <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                        <span style="font-size: 12px; color: #64748b;"><?php esc_html_e( 'Ou selecione um produto existente:', 'yetustream' ); ?></span>
+                        <span style="font-size: 12px; color: #64748b;"><?php esc_html_e( 'Or select an existing product:', 'yetustream' ); ?></span>
                         <?php
                         $products = wc_get_products( array( 'limit' => -1, 'status' => 'publish' ) );
                         if ( ! empty( $products ) ) {
                             ?>
                             <select id="ssl_wc_product_id" name="_ssl_wc_product_id" class="widefat" style="margin-top: 5px;">
-                                <option value=""><?php esc_html_e( '— Selecione o Produto / Bilhete —', 'yetustream' ); ?></option>
+                                <option value=""><?php esc_html_e( '— Select Product / Ticket —', 'yetustream' ); ?></option>
                                 <?php foreach ( $products as $prod ) : ?>
                                     <option value="<?php echo esc_attr( $prod->get_id() ); ?>" <?php selected( $product_id, $prod->get_id() ); ?>>
                                         <?php echo esc_html( $prod->get_name() . ' (' . wc_price( $prod->get_price() ) . ')' ); ?>
@@ -576,20 +589,20 @@ class SSL_CPT {
                             </select>
                             <?php
                         } else {
-                            echo '<p style="color: #b91c1c; font-size: 12px;">' . esc_html__( 'Nenhum outro produto publicado encontrado.', 'yetustream' ) . '</p>';
+                            echo '<p style="color: #b91c1c; font-size: 12px;">' . esc_html__( 'No published products found.', 'yetustream' ) . '</p>';
                         }
                         ?>
                     </div>
 
                     <!-- PASSE DE TEMPORADA / TORNEIO (SEASON PASS) -->
                     <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
-                        <label for="ssl_wc_season_pass_id"><strong>🏆 <?php esc_html_e( 'Passe de Temporada / Torneio (Opcional):', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_wc_season_pass_id"><strong>🏆 <?php esc_html_e( 'Season / Tournament Pass (Optional):', 'yetustream' ); ?></strong></label>
                         <p style="margin: 2px 0 6px; font-size: 11px; color: #64748b;">
-                            <?php esc_html_e( 'Clientes que comprarem este Passe da Época terão acesso automático a este jogo sem precisar comprar bilhete individual.', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Customers who purchase this Season Pass will automatically have access to this match without needing an individual ticket.', 'yetustream' ); ?>
                         </p>
                         <?php if ( ! empty( $products ) ) : ?>
                             <select id="ssl_wc_season_pass_id" name="_ssl_wc_season_pass_id" class="widefat">
-                                <option value=""><?php esc_html_e( '— Sem Passe de Temporada Associado —', 'yetustream' ); ?></option>
+                                <option value=""><?php esc_html_e( '— No Season Pass Linked —', 'yetustream' ); ?></option>
                                 <?php foreach ( $products as $prod ) : ?>
                                     <option value="<?php echo esc_attr( $prod->get_id() ); ?>" <?php selected( $season_pass_id, $prod->get_id() ); ?>>
                                         <?php echo esc_html( $prod->get_name() . ' (' . wc_price( $prod->get_price() ) . ')' ); ?>
@@ -600,7 +613,7 @@ class SSL_CPT {
                     </div>
                     <?php
                 } else {
-                    echo '<p style="color: #64748b; font-size: 12px;">' . esc_html__( 'O plugin WooCommerce não está ativo. Instale e ative o WooCommerce para habilitar Pay-Per-View.', 'yetustream' ) . '</p>';
+                    echo '<p style="color: #64748b; font-size: 12px;">' . esc_html__( 'WooCommerce is not active. Install and activate WooCommerce to enable Pay-Per-View ticketing.', 'yetustream' ) . '</p>';
                 }
                 ?>
             </div>
@@ -650,26 +663,26 @@ class SSL_CPT {
 
         $is_pro = SSL_License::is_pro();
         $themes = array(
-            'default'       => __( '⚙️ Herdar Padrão Global das Definições', 'yetustream' ),
-            'glassmorphism' => __( '🔮 Glassmorphism (Translúcido Padrão)', 'yetustream' ),
-            'tv_broadcast'  => ( $is_pro ? '' : '🔒 ' ) . __( '📺 TV Broadcast (Faixa de Televisão)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
-            'minimal'       => ( $is_pro ? '' : '🔒 ' ) . __( '✨ Minimal (Ultra Discreto / Transparente)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
-            'digital_led'   => ( $is_pro ? '' : '🔒 ' ) . __( '📟 Digital LED (Painel de Pavilhão)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
-            'ticker_bar'    => ( $is_pro ? '' : '🔒 ' ) . __( '📰 Ticker Bar (Faixa Corrida Superior)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
+            'default'       => __( '⚙️ Inherit Global Plugin Settings Default', 'yetustream' ),
+            'glassmorphism' => __( '🔮 Glassmorphism (Default Translucent)', 'yetustream' ),
+            'tv_broadcast'  => ( $is_pro ? '' : '🔒 ' ) . __( '📺 TV Broadcast (Television Bar)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
+            'minimal'       => ( $is_pro ? '' : '🔒 ' ) . __( '✨ Minimal (Ultra Clean / Transparent)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
+            'digital_led'   => ( $is_pro ? '' : '🔒 ' ) . __( '📟 Digital LED (Arena / Stadium Scoreboard)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
+            'ticker_bar'    => ( $is_pro ? '' : '🔒 ' ) . __( '📰 Ticker Bar (Top Ticker Strip)', 'yetustream' ) . ( $is_pro ? '' : ' [⭐ PRO]' ),
         );
 
         $positions = array(
-            'top-left'     => __( '↖️ Canto Superior Esquerdo (Padrão)', 'yetustream' ),
-            'top-center'   => __( '⬆️ Superior Centro (Estilo TV Internacional / FIFA)', 'yetustream' ),
-            'top-right'    => __( '↗️ Canto Superior Direito', 'yetustream' ),
-            'bottom-left'  => __( '↙️ Canto Inferior Esquerdo', 'yetustream' ),
-            'bottom-right' => __( '↘️ Canto Inferior Direito', 'yetustream' ),
+            'top-left'     => __( '↖️ Top Left Corner (Default)', 'yetustream' ),
+            'top-center'   => __( '⬆️ Top Center (International TV / FIFA Style)', 'yetustream' ),
+            'top-right'    => __( '↗️ Top Right Corner', 'yetustream' ),
+            'bottom-left'  => __( '↙️ Bottom Left Corner', 'yetustream' ),
+            'bottom-right' => __( '↘️ Bottom Right Corner', 'yetustream' ),
         );
 
         $sizes = array(
-            'compact' => __( 'Compacto (Discreto / Otimizado para Mobile)', 'yetustream' ),
-            'normal'  => __( 'Normal (Equilibrado / Padrão)', 'yetustream' ),
-            'large'   => __( 'Grande (Alta Visibilidade / Ecrãs Grandes)', 'yetustream' ),
+            'compact' => __( 'Compact (Discreet / Mobile Optimized)', 'yetustream' ),
+            'normal'  => __( 'Normal (Balanced / Default)', 'yetustream' ),
+            'large'   => __( 'Large (High Visibility / Big Screens)', 'yetustream' ),
         );
         ?>
         <div class="ssl-customizer-wrap" style="background: #fff; padding: 6px;">
@@ -678,18 +691,18 @@ class SSL_CPT {
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
                 <h4 style="margin: 0 0 12px; font-size: 15px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                     <span>📊</span>
-                    <span><?php esc_html_e( 'Modelo, Posição & Escala do Scoreboard', 'yetustream' ); ?></span>
+                    <span><?php esc_html_e( 'Scoreboard Theme, Position & Scale', 'yetustream' ); ?></span>
                 </h4>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
                     <div>
-                        <label for="ssl_scoreboard_enabled"><strong><?php esc_html_e( 'Exibir Placar na Tela:', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_scoreboard_enabled"><strong><?php esc_html_e( 'Display Scoreboard on Screen:', 'yetustream' ); ?></strong></label>
                         <select id="ssl_scoreboard_enabled" name="_ssl_scoreboard_enabled" class="widefat" style="margin-top: 4px;">
-                            <option value="1" <?php selected( $scoreboard_enabled, '1' ); ?>>✅ <?php esc_html_e( 'Ativado (Visível)', 'yetustream' ); ?></option>
-                            <option value="0" <?php selected( $scoreboard_enabled, '0' ); ?>>❌ <?php esc_html_e( 'Desativado / Oculto por padrão', 'yetustream' ); ?></option>
+                            <option value="1" <?php selected( $scoreboard_enabled, '1' ); ?>>✅ <?php esc_html_e( 'Enabled (Visible)', 'yetustream' ); ?></option>
+                            <option value="0" <?php selected( $scoreboard_enabled, '0' ); ?>>❌ <?php esc_html_e( 'Disabled / Hidden by default', 'yetustream' ); ?></option>
                         </select>
                     </div>
                     <div>
-                        <label for="ssl_scoreboard_theme"><strong><?php esc_html_e( 'Tema / Modelo Visual:', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_scoreboard_theme"><strong><?php esc_html_e( 'Visual Theme / Style:', 'yetustream' ); ?></strong></label>
                         <select id="ssl_scoreboard_theme" name="_ssl_scoreboard_theme" class="widefat" style="margin-top: 4px;">
                             <?php foreach ( $themes as $t_key => $t_label ) : ?>
                                 <?php $is_locked_theme = ( ! $is_pro && ! in_array( $t_key, array( 'default', 'glassmorphism' ), true ) ); ?>
@@ -700,7 +713,7 @@ class SSL_CPT {
                         </select>
                     </div>
                     <div>
-                        <label for="ssl_scoreboard_position"><strong><?php esc_html_e( 'Posição no Ecrã:', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_scoreboard_position"><strong><?php esc_html_e( 'Screen Position:', 'yetustream' ); ?></strong></label>
                         <select id="ssl_scoreboard_position" name="_ssl_scoreboard_position" class="widefat" style="margin-top: 4px;">
                             <?php foreach ( $positions as $p_key => $p_label ) : ?>
                                 <option value="<?php echo esc_attr( $p_key ); ?>" <?php selected( $scoreboard_position, $p_key ); ?>><?php echo esc_html( $p_label ); ?></option>
@@ -708,7 +721,7 @@ class SSL_CPT {
                         </select>
                     </div>
                     <div>
-                        <label for="ssl_scoreboard_size"><strong><?php esc_html_e( 'Tamanho / Escala:', 'yetustream' ); ?></strong></label>
+                        <label for="ssl_scoreboard_size"><strong><?php esc_html_e( 'Size / Scale:', 'yetustream' ); ?></strong></label>
                         <select id="ssl_scoreboard_size" name="_ssl_scoreboard_size" class="widefat" style="margin-top: 4px;">
                             <?php foreach ( $sizes as $s_key => $s_label ) : ?>
                                 <option value="<?php echo esc_attr( $s_key ); ?>" <?php selected( $scoreboard_size, $s_key ); ?>><?php echo esc_html( $s_label ); ?></option>
@@ -722,39 +735,39 @@ class SSL_CPT {
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
                 <h4 style="margin: 0 0 10px; font-size: 15px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                     <span>👁️</span>
-                    <span><?php esc_html_e( 'Visibilidade Granular de Informações no Placar', 'yetustream' ); ?></span>
+                    <span><?php esc_html_e( 'Granular Scoreboard Visibility Controls', 'yetustream' ); ?></span>
                 </h4>
                 <p style="margin: 0 0 12px; font-size: 12.5px; color: #64748b;">
-                    <?php esc_html_e( 'Personalize exatamente que elementos deseja mostrar ou ocultar na transmissão desta partida:', 'yetustream' ); ?>
+                    <?php esc_html_e( 'Customize exactly which elements to show or hide in this match broadcast:', 'yetustream' ); ?>
                 </p>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_show_logos" value="1" <?php checked( $show_logos, '1' ); ?> />
-                        <span>🛡️ <?php esc_html_e( 'Emblemas dos Clubes', 'yetustream' ); ?></span>
+                        <span>🛡️ <?php esc_html_e( 'Club Logos / Crests', 'yetustream' ); ?></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_show_team_names" value="1" <?php checked( $show_team_names, '1' ); ?> />
-                        <span>🏷️ <?php esc_html_e( 'Nomes das Equipas', 'yetustream' ); ?></span>
+                        <span>🏷️ <?php esc_html_e( 'Team Names', 'yetustream' ); ?></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_show_period" value="1" <?php checked( $show_period, '1' ); ?> />
-                        <span>⏱️ <?php esc_html_e( 'Crachá de Período (1ª Parte, etc.)', 'yetustream' ); ?></span>
+                        <span>⏱️ <?php esc_html_e( 'Match Period Badge (1st Half, etc.)', 'yetustream' ); ?></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_show_clock" value="1" <?php checked( $show_clock, '1' ); ?> />
-                        <span>🕒 <?php esc_html_e( 'Cronómetro ao Vivo', 'yetustream' ); ?></span>
+                        <span>🕒 <?php esc_html_e( 'Live Match Clock', 'yetustream' ); ?></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_show_viewers" value="1" <?php checked( $show_viewers, '1' ); ?> />
-                        <span>👁️ <?php esc_html_e( 'Contador de Espetadores', 'yetustream' ); ?></span>
+                        <span>👁️ <?php esc_html_e( 'Live Viewers Counter', 'yetustream' ); ?></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_show_live_badge" value="1" <?php checked( $show_live_badge, '1' ); ?> />
-                        <span>🔴 <?php esc_html_e( 'Crachá Pulsante AO VIVO', 'yetustream' ); ?></span>
+                        <span>🔴 <?php esc_html_e( 'Pulsing LIVE Indicator', 'yetustream' ); ?></span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                         <input type="checkbox" name="_ssl_allow_viewer_toggle" value="1" <?php checked( $allow_toggle, '1' ); ?> />
-                        <span>🔘 <?php esc_html_e( 'Botão On/Off para o Espetador', 'yetustream' ); ?></span>
+                        <span>🔘 <?php esc_html_e( 'Viewer Scoreboard On/Off Toggle Button', 'yetustream' ); ?></span>
                     </label>
                 </div>
             </div>
@@ -765,15 +778,15 @@ class SSL_CPT {
                     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                <span style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #000; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px;">⭐ EXCLUSIVO PRO</span>
-                                <h4 style="margin: 0; font-size: 15px; color: #0f172a;">🎬 <?php esc_html_e( 'Spot de Vídeo Pré-Live (Automação Sem OBS)', 'yetustream' ); ?></h4>
+                                <span style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #000; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px;">⭐ PRO EXCLUSIVE</span>
+                                <h4 style="margin: 0; font-size: 15px; color: #0f172a;">🎬 <?php esc_html_e( 'Pre-Live Video Spot (Automation Without OBS)', 'yetustream' ); ?></h4>
                             </div>
                             <p style="margin: 0; font-size: 13px; color: #64748b; line-height: 1.5; max-width: 780px;">
-                                <?php esc_html_e( 'No YetuStream PRO, carregue ficheiros MP4 promocionais diretamente da Biblioteca de Media do WordPress para rodar em loop antes da partida, com comutação instantânea para o HLS ao vivo sem precisar de manter o OBS ligado.', 'yetustream' ); ?>
+                                <?php esc_html_e( 'In YetuStream PRO, upload promotional MP4 teaser videos directly from the WordPress Media Library to loop before the match, with instant seamless switch to live HLS without keeping OBS running.', 'yetustream' ); ?>
                             </p>
                         </div>
                         <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-upgrade' ) ); ?>" class="button button-secondary" style="font-weight: 700; white-space: nowrap;">
-                            ⭐ <?php esc_html_e( 'Conhecer YetuStream PRO', 'yetustream' ); ?>
+                            ⭐ <?php esc_html_e( 'Explore YetuStream PRO', 'yetustream' ); ?>
                         </a>
                     </div>
                 </div>
@@ -783,31 +796,31 @@ class SSL_CPT {
                         <div>
                             <h4 style="margin: 0 0 6px; font-size: 15px; color: #166534; display: flex; align-items: center; gap: 8px;">
                                 <span>🎬</span>
-                                <span><?php esc_html_e( 'Spot de Vídeo Pré-Live (Biblioteca de Media WordPress)', 'yetustream' ); ?></span>
+                                <span><?php esc_html_e( 'Pre-Live Video Spot (WordPress Media Library)', 'yetustream' ); ?></span>
                             </h4>
                             <p style="margin: 0 0 10px; font-size: 12.5px; color: #15803d; line-height: 1.45; max-width: 780px;">
-                                <?php esc_html_e( 'Carregue um vídeo promocional / teaser (MP4) diretamente do WordPress. Ele passará em loop no player em mudo com botão de som enquanto a transmissão estiver agendada ou à espera de sinal. Assim que o OBS iniciar e o status passar para AO VIVO, o player comuta automaticamente para a transmissão ao vivo sem que o espetador precise de recarregar a página!', 'yetustream' ); ?>
+                                <?php esc_html_e( 'Upload a teaser / promo video (MP4) from WordPress Media. It loops muted with an unmute button while the broadcast is scheduled or waiting for signal. Once OBS starts streaming and status becomes LIVE, the player automatically switches to the live stream without refreshing the page!', 'yetustream' ); ?>
                             </p>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px;">
-                        <input type="text" id="ssl_prelive_video_url" name="_ssl_prelive_video_url" value="<?php echo esc_url( $prelive_video_url ); ?>" placeholder="https://seusite.com/wp-content/uploads/spot-promocional.mp4" class="regular-text" style="flex: 1; min-width: 300px;" />
-                        <button type="button" class="button ssl-media-upload-btn" data-target="ssl_prelive_video_url" data-type="video" data-frame-title="Selecionar Vídeo Spot Pré-Live (MP4)" data-frame-btn="Usar este Vídeo">
-                            📁 <?php esc_html_e( 'Escolher da Biblioteca', 'yetustream' ); ?>
+                        <input type="text" id="ssl_prelive_video_url" name="_ssl_prelive_video_url" value="<?php echo esc_url( $prelive_video_url ); ?>" placeholder="https://yoursite.com/wp-content/uploads/promo-teaser.mp4" class="regular-text" style="flex: 1; min-width: 300px;" />
+                        <button type="button" class="button ssl-media-upload-btn" data-target="ssl_prelive_video_url" data-type="video" data-frame-title="<?php esc_attr_e( 'Select Pre-Live Video Spot (MP4)', 'yetustream' ); ?>" data-frame-btn="<?php esc_attr_e( 'Use this Video', 'yetustream' ); ?>">
+                            📁 <?php esc_html_e( 'Select from Media Library', 'yetustream' ); ?>
                         </button>
                         <button type="button" class="button ssl-media-remove-btn" data-target="ssl_prelive_video_url" style="<?php echo empty( $prelive_video_url ) ? 'display: none;' : ''; ?> color: #b91c1c;">
-                            ✕ <?php esc_html_e( 'Remover', 'yetustream' ); ?>
+                            ✕ <?php esc_html_e( 'Remove', 'yetustream' ); ?>
                         </button>
                     </div>
 
                     <div style="margin-top: 10px; display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: #166534;">
                         <label style="display: flex; align-items: center; gap: 6px;">
                             <input type="checkbox" name="_ssl_prelive_loop" value="1" <?php checked( $prelive_loop, '1' ); ?> />
-                            <span>🔁 <?php esc_html_e( 'Reproduzir spot em loop contínuo', 'yetustream' ); ?></span>
+                            <span>🔁 <?php esc_html_e( 'Loop promo video continuously', 'yetustream' ); ?></span>
                         </label>
                         <span style="color: #64748b;">|</span>
-                        <span>🔇 <?php esc_html_e( 'Inicia mutado (com botão pulsante "🔊 Ativar Som" para conformidade com navegadores móveis)', 'yetustream' ); ?></span>
+                        <span>🔇 <?php esc_html_e( 'Starts muted (with pulsing "🔊 Unmute Audio" button for mobile compliance)', 'yetustream' ); ?></span>
                     </div>
                 </div>
             <?php endif; ?>
@@ -818,15 +831,15 @@ class SSL_CPT {
                     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                <span style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #000; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px;">⭐ EXCLUSIVO PRO</span>
-                                <h4 style="margin: 0; font-size: 15px; color: #0f172a;">🏷️ <?php esc_html_e( 'Marca d\'Água da Emissora & Banners de Patrocinador', 'yetustream' ); ?></h4>
+                                <span style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #000; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px;">⭐ PRO EXCLUSIVE</span>
+                                <h4 style="margin: 0; font-size: 15px; color: #0f172a;">🏷️ <?php esc_html_e( 'Station Watermark Logo & Sponsor Banners', 'yetustream' ); ?></h4>
                             </div>
                             <p style="margin: 0; font-size: 13px; color: #64748b; line-height: 1.5; max-width: 780px;">
-                                <?php esc_html_e( 'No YetuStream PRO, pode sobrepor o logótipo da sua emissora no canto do player e rentabilizar a transmissão com banners de patrocinador personalizáveis.', 'yetustream' ); ?>
+                                <?php esc_html_e( 'In YetuStream PRO, overlay your TV / broadcast station logo and monetize your stream with customizable sponsor banners.', 'yetustream' ); ?>
                             </p>
                         </div>
                         <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-upgrade' ) ); ?>" class="button button-secondary" style="font-weight: 700; white-space: nowrap;">
-                            ⭐ <?php esc_html_e( 'Conhecer YetuStream PRO', 'yetustream' ); ?>
+                            ⭐ <?php esc_html_e( 'Explore YetuStream PRO', 'yetustream' ); ?>
                         </a>
                     </div>
                 </div>
@@ -837,29 +850,29 @@ class SSL_CPT {
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
                     <h4 style="margin: 0 0 10px; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                         <span>🏷️</span>
-                        <span><?php esc_html_e( 'Logótipo da Emissora / Marca d\'Água (Bug)', 'yetustream' ); ?></span>
+                        <span><?php esc_html_e( 'Station Logo / Watermark (Bug)', 'yetustream' ); ?></span>
                     </h4>
                     <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-                        <input type="text" id="ssl_watermark_url" name="_ssl_watermark_url" value="<?php echo esc_url( $watermark_url ); ?>" placeholder="URL do Logótipo (PNG Transparente)" class="widefat" />
-                        <button type="button" class="button ssl-media-upload-btn" data-target="ssl_watermark_url" data-type="image" data-frame-title="Selecionar Marca d\'Água" data-frame-btn="Usar Imagem">📁</button>
+                        <input type="text" id="ssl_watermark_url" name="_ssl_watermark_url" value="<?php echo esc_url( $watermark_url ); ?>" placeholder="<?php esc_attr_e( 'Logo URL (Transparent PNG)', 'yetustream' ); ?>" class="widefat" />
+                        <button type="button" class="button ssl-media-upload-btn" data-target="ssl_watermark_url" data-type="image" data-frame-title="<?php esc_attr_e( 'Select Watermark Logo', 'yetustream' ); ?>" data-frame-btn="<?php esc_attr_e( 'Use Image', 'yetustream' ); ?>">📁</button>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                         <div>
-                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Posição:', 'yetustream' ); ?></label>
+                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Position:', 'yetustream' ); ?></label>
                             <select name="_ssl_watermark_position" class="widefat" style="margin-top: 2px;">
-                                <option value="top-right" <?php selected( $watermark_position, 'top-right' ); ?>>Superior Direito</option>
-                                <option value="top-left" <?php selected( $watermark_position, 'top-left' ); ?>>Superior Esquerdo</option>
-                                <option value="bottom-right" <?php selected( $watermark_position, 'bottom-right' ); ?>>Inferior Direito</option>
+                                <option value="top-right" <?php selected( $watermark_position, 'top-right' ); ?>><?php esc_html_e( 'Top Right', 'yetustream' ); ?></option>
+                                <option value="top-left" <?php selected( $watermark_position, 'top-left' ); ?>><?php esc_html_e( 'Top Left', 'yetustream' ); ?></option>
+                                <option value="bottom-right" <?php selected( $watermark_position, 'bottom-right' ); ?>><?php esc_html_e( 'Bottom Right', 'yetustream' ); ?></option>
                             </select>
                         </div>
                         <div>
-                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Opacidade (%):', 'yetustream' ); ?></label>
+                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Opacity (%):', 'yetustream' ); ?></label>
                             <input type="number" min="20" max="100" name="_ssl_watermark_opacity" value="<?php echo esc_attr( $watermark_opacity ); ?>" class="widefat" style="margin-top: 2px;" />
                         </div>
                     </div>
                     <div style="margin-top: 8px;">
-                        <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Link ao Clicar (Opcional):', 'yetustream' ); ?></label>
-                        <input type="url" name="_ssl_watermark_link" value="<?php echo esc_url( $watermark_link ); ?>" placeholder="https://emissora.com" class="widefat" style="margin-top: 2px;" />
+                        <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Click Link (Optional):', 'yetustream' ); ?></label>
+                        <input type="url" name="_ssl_watermark_link" value="<?php echo esc_url( $watermark_link ); ?>" placeholder="https://broadcaster.com" class="widefat" style="margin-top: 2px;" />
                     </div>
                 </div>
 
@@ -867,24 +880,24 @@ class SSL_CPT {
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
                     <h4 style="margin: 0 0 10px; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                         <span>⭐</span>
-                        <span><?php esc_html_e( 'Banner de Patrocinador Rentabilizável', 'yetustream' ); ?></span>
+                        <span><?php esc_html_e( 'Monetizable Sponsor Banner', 'yetustream' ); ?></span>
                     </h4>
                     <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-                        <input type="text" id="ssl_sponsor_banner_url" name="_ssl_sponsor_banner_url" value="<?php echo esc_url( $sponsor_banner_url ); ?>" placeholder="URL do Banner (728x90 ou responsivo)" class="widefat" />
-                        <button type="button" class="button ssl-media-upload-btn" data-target="ssl_sponsor_banner_url" data-type="image" data-frame-title="Selecionar Banner do Patrocinador" data-frame-btn="Usar Banner">📁</button>
+                        <input type="text" id="ssl_sponsor_banner_url" name="_ssl_sponsor_banner_url" value="<?php echo esc_url( $sponsor_banner_url ); ?>" placeholder="<?php esc_attr_e( 'Banner URL (728x90 or responsive image)', 'yetustream' ); ?>" class="widefat" />
+                        <button type="button" class="button ssl-media-upload-btn" data-target="ssl_sponsor_banner_url" data-type="image" data-frame-title="<?php esc_attr_e( 'Select Sponsor Banner', 'yetustream' ); ?>" data-frame-btn="<?php esc_attr_e( 'Use Banner', 'yetustream' ); ?>">📁</button>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                         <div>
-                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Link do Patrocinador:', 'yetustream' ); ?></label>
-                            <input type="url" name="_ssl_sponsor_link" value="<?php echo esc_url( $sponsor_link ); ?>" placeholder="https://patrocinador.com" class="widefat" style="margin-top: 2px;" />
+                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Sponsor Link:', 'yetustream' ); ?></label>
+                            <input type="url" name="_ssl_sponsor_link" value="<?php echo esc_url( $sponsor_link ); ?>" placeholder="https://sponsor.com" class="widefat" style="margin-top: 2px;" />
                         </div>
                         <div>
-                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Duração da Exibição:', 'yetustream' ); ?></label>
+                            <label style="font-size: 11.5px; color: #475569;"><?php esc_html_e( 'Display Duration:', 'yetustream' ); ?></label>
                             <select name="_ssl_sponsor_duration" class="widefat" style="margin-top: 2px;">
-                                <option value="0" <?php selected( $sponsor_duration, '0' ); ?>>Permanente (com botão fechar ✕)</option>
-                                <option value="15" <?php selected( $sponsor_duration, '15' ); ?>>Auto-ocultar após 15 segundos</option>
-                                <option value="30" <?php selected( $sponsor_duration, '30' ); ?>>Auto-ocultar após 30 segundos</option>
-                                <option value="60" <?php selected( $sponsor_duration, '60' ); ?>>Auto-ocultar após 60 segundos</option>
+                                <option value="0" <?php selected( $sponsor_duration, '0' ); ?>><?php esc_html_e( 'Permanent (with close button ✕)', 'yetustream' ); ?></option>
+                                <option value="15" <?php selected( $sponsor_duration, '15' ); ?>><?php esc_html_e( 'Auto-hide after 15 seconds', 'yetustream' ); ?></option>
+                                <option value="30" <?php selected( $sponsor_duration, '30' ); ?>><?php esc_html_e( 'Auto-hide after 30 seconds', 'yetustream' ); ?></option>
+                                <option value="60" <?php selected( $sponsor_duration, '60' ); ?>><?php esc_html_e( 'Auto-hide after 60 seconds', 'yetustream' ); ?></option>
                             </select>
                         </div>
                     </div>
@@ -1101,13 +1114,13 @@ class SSL_CPT {
     public function register_custom_columns( array $columns ): array {
         $new_columns = array();
         $new_columns['cb']             = $columns['cb'];
-        $new_columns['title']          = __( 'Título / Jogo', 'yetustream' );
-        $new_columns['competition']    = __( 'Competição', 'yetustream' );
-        $new_columns['score']          = __( 'Placar', 'yetustream' );
-        $new_columns['status']         = __( 'Estado', 'yetustream' );
-        $new_columns['obs_key']        = __( 'Chave OBS Studio', 'yetustream' );
-        $new_columns['access']         = __( 'Acesso', 'yetustream' );
-        $new_columns['quick_actions']  = __( 'Ações Rápidas', 'yetustream' );
+        $new_columns['title']          = __( 'Match / Title', 'yetustream' );
+        $new_columns['competition']    = __( 'Competition', 'yetustream' );
+        $new_columns['score']          = __( 'Score', 'yetustream' );
+        $new_columns['status']         = __( 'Status', 'yetustream' );
+        $new_columns['obs_key']        = __( 'OBS Stream Key', 'yetustream' );
+        $new_columns['access']         = __( 'Access', 'yetustream' );
+        $new_columns['quick_actions']  = __( 'Quick Actions', 'yetustream' );
         $new_columns['date']           = $columns['date'];
         return $new_columns;
     }
@@ -1125,18 +1138,18 @@ class SSL_CPT {
             case 'score':
                 $home = (int) get_post_meta( $post_id, '_ssl_score_home', true );
                 $away = (int) get_post_meta( $post_id, '_ssl_score_away', true );
-                $per  = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
+                $per  = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
                 echo '<strong style="font-size: 15px;">' . esc_html( "$home - $away" ) . '</strong><br><small style="color: #64748b;">' . esc_html( $per ) . '</small>';
                 break;
 
             case 'status':
                 $status = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
                 if ( 'live' === $status ) {
-                    echo '<span style="background: #dc2626; color: #fff; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px;">🔴 AO VIVO</span>';
+                    echo '<span style="background: #dc2626; color: #fff; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px;">🔴 ' . esc_html__( 'LIVE', 'yetustream' ) . '</span>';
                 } elseif ( 'ended' === $status ) {
-                    echo '<span style="background: #64748b; color: #fff; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px;">🏁 Terminado</span>';
+                    echo '<span style="background: #64748b; color: #fff; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px;">🏁 ' . esc_html__( 'Ended', 'yetustream' ) . '</span>';
                 } else {
-                    echo '<span style="background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px;">⏳ Agendado</span>';
+                    echo '<span style="background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px;">⏳ ' . esc_html__( 'Scheduled', 'yetustream' ) . '</span>';
                 }
                 break;
 
@@ -1145,7 +1158,7 @@ class SSL_CPT {
                 $key  = get_post_meta( $post_id, '_ssl_stream_key', true );
 
                 if ( empty( $slug ) || empty( $key ) ) {
-                    echo '<span style="color: #94a3b8; font-size: 11px;">' . esc_html__( 'Gerada ao publicar', 'yetustream' ) . '</span>';
+                    echo '<span style="color: #94a3b8; font-size: 11px;">' . esc_html__( 'Generated on publish', 'yetustream' ) . '</span>';
                     break;
                 }
 
@@ -1158,8 +1171,8 @@ class SSL_CPT {
                 $obs_val = $slug . '?key=' . $key;
                 ?>
                 <div style="display: flex; gap: 4px; align-items: center;">
-                    <input type="password" readonly value="<?php echo esc_attr( $obs_val ); ?>" style="width: 140px; font-size: 11px; font-family: monospace; background: #f8fafc; padding: 2px 4px;" onclick="this.type='text'; this.select();" onblur="this.type='password';" title="<?php esc_attr_e( 'Clique para visualizar ou copiar', 'yetustream' ); ?>" />
-                    <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_attr( $obs_val ); ?>" title="<?php esc_attr_e( 'Copiar Chave para o OBS', 'yetustream' ); ?>">📋</button>
+                    <input type="password" readonly value="<?php echo esc_attr( $obs_val ); ?>" style="width: 140px; font-size: 11px; font-family: monospace; background: #f8fafc; padding: 2px 4px;" onclick="this.type='text'; this.select();" onblur="this.type='password';" title="<?php esc_attr_e( 'Click to view or copy', 'yetustream' ); ?>" />
+                    <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_attr( $obs_val ); ?>" title="<?php esc_attr_e( 'Copy Key for OBS', 'yetustream' ); ?>">📋</button>
                 </div>
                 <?php
                 break;
@@ -1169,9 +1182,9 @@ class SSL_CPT {
                 if ( 'ppv_woocommerce' === $access ) {
                     echo '<span style="color: #0284c7; font-weight: 700;">🎟️ Pay-Per-View</span>';
                 } elseif ( 'logged_in' === $access ) {
-                    echo '<span>👤 Registados</span>';
+                    echo '<span>👤 ' . esc_html__( 'Registered', 'yetustream' ) . '</span>';
                 } else {
-                    echo '<span style="color: #16a34a;">🌍 Livre</span>';
+                    echo '<span style="color: #16a34a;">🌍 ' . esc_html__( 'Public', 'yetustream' ) . '</span>';
                 }
                 break;
 
@@ -1181,9 +1194,9 @@ class SSL_CPT {
                 $view_url = get_permalink( $post_id );
                 ?>
                 <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                    <a href="<?php echo esc_url( $admin_op ); ?>" class="button button-small" title="Abrir Consola do Operador">⚽ Placar</a>
-                    <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_attr( $mob_op ); ?>" title="Copiar link do telemóvel para WhatsApp">📱 WhatsApp</button>
-                    <a href="<?php echo esc_url( $view_url ); ?>" target="_blank" class="button button-small" title="Ver Jogo no Site">👁️ Ver</a>
+                    <a href="<?php echo esc_url( $admin_op ); ?>" class="button button-small" title="<?php esc_attr_e( 'Open Operator Console', 'yetustream' ); ?>">⚽ <?php esc_html_e( 'Score', 'yetustream' ); ?></a>
+                    <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_attr( $mob_op ); ?>" title="<?php esc_attr_e( 'Copy mobile operator link for WhatsApp', 'yetustream' ); ?>">📱 WhatsApp</button>
+                    <a href="<?php echo esc_url( $view_url ); ?>" target="_blank" class="button button-small" title="<?php esc_attr_e( 'View Match on Site', 'yetustream' ); ?>">👁️ <?php esc_html_e( 'View', 'yetustream' ); ?></a>
                 </div>
                 <?php
                 break;

@@ -2,15 +2,15 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: YetuStream 1.2.0\n"
-"Report-Msgid-Bugs-To: https://yetustream.com/support\n"
+"Project-Id-Version: YetuStream 1.5.0\n"
+"Report-Msgid-Bugs-To: https://docs.bolayetu.com\n"
 "POT-Creation-Date: 2026-11-10 15:30+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "PO-Revision-Date: 2026-YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: YetuStream Team <support@yetustream.com>\n"
-"Language-Team: English <support@yetustream.com>\n"
+"Last-Translator: YetuStream Team <support@bolayetu.com>\n"
+"Language-Team: English <support@bolayetu.com>\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
@@ -616,6 +616,10 @@ msgstr ""
 
 #: includes/class-ssl-cpt.php:124
 msgid "Do you want to create a WooCommerce virtual ticket product with price %price% for this match?"
+msgstr ""
+
+#: yetustream.php:138
+msgid "Docs"
 msgstr ""
 
 #: includes/class-ssl-shortcode.php:272
@@ -1699,6 +1703,10 @@ msgstr ""
 
 #: includes/class-ssl-api.php:806
 msgid "Sets record: %1$d-%2$d"
+msgstr ""
+
+#: yetustream.php:137
+msgid "Settings"
 msgstr ""
 
 #: includes/class-ssl-wizard.php:30

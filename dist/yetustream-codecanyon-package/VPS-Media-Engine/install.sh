@@ -5,7 +5,7 @@
 # Compatível com Ubuntu 20.04 / 22.04 / 24.04 LTS e Debian 11 / 12
 #
 # Execução Universal:
-#   curl -fsSL https://get.yetustream.com/install.sh | bash
+#   curl -fsSL https://yetustream.bolayetu.com/install.sh | bash
 # Ou com argumentos:
 #   bash install.sh --domain live.seudominio.com --email admin@seudominio.com --wp-auth https://seudominio.com/wp-json/yetustream/v1/auth
 # ==============================================================================

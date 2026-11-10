@@ -15,13 +15,13 @@ Package Contents:
    WordPress! Upload it directly via Plugins > Add New > Upload Plugin.
 
 2. Documentation/
-   Complete HTML offline documentation with interactive search and guides.
-   Open "Documentation/index.html" in any web browser to get started.
+   Complete HTML documentation with interactive search and guides.
+   Open "Documentation/index.html" locally, or visit: https://docs.bolayetu.com
 
 3. VPS-Media-Engine/
    The video distribution plane engine files. You can copy this directory to your
    Ubuntu/Debian VPS, or simply run the 1-command installer script:
-   curl -fsSL https://yetustream.com/install.sh | bash
+   curl -fsSL https://yetustream.bolayetu.com/install.sh | bash
 
 4. Licensing/
    Licensing information regarding Envato Market standard agreements.
@@ -29,7 +29,7 @@ Package Contents:
 Quick Setup in 3 Easy Steps:
 ----------------------------
 Step 1: Run the 1-command installer on your Ubuntu VPS:
-        curl -fsSL https://yetustream.com/install.sh | bash
+        curl -fsSL https://yetustream.bolayetu.com/install.sh | bash
 
 Step 2: Upload and activate "yetustream.zip" in your WordPress admin.
         The Setup Wizard will launch automatically to guide you.
@@ -39,8 +39,9 @@ Step 3: Connect OBS Studio or vMix with the generated RTMP Server and Stream Key
 
 Need Help or Technical Support?
 -------------------------------
-Check the "Documentation/index.html" troubleshooting section first.
+Check the "Documentation/index.html" troubleshooting section or visit https://docs.bolayetu.com first.
 If you need direct support, reach out to us with your Envato Purchase Code:
-Website: https://yetustream.com
-Support: support@yetustream.com
+Website: https://yetustream.bolayetu.com
+Docs:    https://docs.bolayetu.com
+Support: support@bolayetu.com
 ================================================================================

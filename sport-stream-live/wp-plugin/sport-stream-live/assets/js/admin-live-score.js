@@ -4,6 +4,13 @@
 (function($) {
     'use strict';
 
+    function getI18n(key, fallback) {
+        if (typeof sslAdminData !== 'undefined' && sslAdminData.i18n && sslAdminData.i18n[key]) {
+            return sslAdminData.i18n[key];
+        }
+        return fallback;
+    }
+
     $(document).ready(function() {
 
         // 1. Auto-Preenchimento Inteligente do Título da Partida
@@ -50,7 +57,7 @@
             const previewId = $btn.data('preview');
 
             if (typeof wp === 'undefined' || !wp.media) {
-                alert('A biblioteca de mídia do WordPress não está carregada.');
+                alert(getI18n('mediaLibraryError', 'WordPress media library is not loaded.'));
                 return;
             }
 
@@ -59,8 +66,8 @@
             }
 
             const mediaType = $btn.data('type') || 'image';
-            const frameTitle = $btn.data('frame-title') || 'Selecionar Emblema / Ficheiro';
-            const frameBtn = $btn.data('frame-btn') || 'Usar este Ficheiro';
+            const frameTitle = $btn.data('frame-title') || 'Select Media';
+            const frameBtn = $btn.data('frame-btn') || 'Use this File';
 
             mediaFrame = wp.media({
                 title: frameTitle,
@@ -102,10 +109,12 @@
 
             if (!textToCopy) return;
 
+            const copiedMsg = '✅ ' + getI18n('copied', 'Copied!');
+
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textToCopy).then(function() {
                     const originalText = $btn.html();
-                    $btn.html('✅ Copiado!');
+                    $btn.html(copiedMsg);
                     setTimeout(function() {
                         $btn.html(originalText);
                     }, 2000);
@@ -119,7 +128,7 @@
                 tempInput.remove();
 
                 const originalText = $btn.html();
-                $btn.html('✅ Copiado!');
+                $btn.html(copiedMsg);
                 setTimeout(function() {
                     $btn.html(originalText);
                 }, 2000);
@@ -129,7 +138,7 @@
         // 4. Regenerar Chave de Transmissão
         $('#ssl-regenerate-key').on('click', function(e) {
             e.preventDefault();
-            if (confirm('Atenção: Ao regenerar a chave, qualquer transmissão ativa no OBS será interrompida imediatamente. Pretende continuar?')) {
+            if (confirm(getI18n('confirmRegenKey', 'Warning: Regenerating the stream key will immediately stop any active broadcast in OBS. Do you want to continue?'))) {
                 const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
                 let newKey = '';
                 for (let i = 0; i < 32; i++) {
@@ -148,7 +157,7 @@
                     }).appendTo('#post');
                 }
 
-                alert('Nova chave gerada! Guarde ou atualize este post para ativar a chave no servidor.');
+                alert(getI18n('newKeyGenerated', 'New key generated! Save or update this post to activate the key on the server.'));
             }
         });
 
@@ -168,11 +177,12 @@
             const price = $('#ssl_quick_ticket_price').val() || '0';
             const nonce = $('#ssl_event_nonce').val();
 
-            if (!confirm('Deseja criar um produto virtual no WooCommerce no valor de ' + price + ' para este jogo?')) {
+            const confirmMsg = getI18n('confirmCreateTicket', 'Do you want to create a WooCommerce virtual ticket product for this match?').replace('%price%', price);
+            if (!confirm(confirmMsg)) {
                 return;
             }
 
-            $btn.prop('disabled', true).text('⏳ A criar bilhete...');
+            $btn.prop('disabled', true).text(getI18n('creatingTicket', '⏳ Creating ticket...'));
 
             $.ajax({
                 url: ajaxurl,
@@ -185,17 +195,17 @@
                 },
                 success: function(response) {
                     if (response.success) {
-                        alert('🎟️ ' + response.data.message);
+                        alert('🎟️ ' + (response.data.message || getI18n('ticketCreated', 'Ticket created!')));
                         location.reload();
                     } else {
-                        alert('Erro: ' + (response.data.message || 'Falha ao criar bilhete.'));
+                        alert(getI18n('ticketFailed', 'Failed to create ticket.') + ' ' + (response.data.message || ''));
                     }
                 },
                 error: function() {
-                    alert('Erro de comunicação ao criar bilhete.');
+                    alert(getI18n('commError', 'Communication error while creating ticket.'));
                 },
                 complete: function() {
-                    $btn.prop('disabled', false).text('🎟️ Criar Bilhete');
+                    $btn.prop('disabled', false).text(getI18n('createTicketBtn', '🎟️ Create Ticket'));
                 }
             });
         });
@@ -207,12 +217,12 @@
             const $status = $('#ssl-sync-status');
 
             if (typeof sslAdminData === 'undefined' || !sslAdminData.restUrl) {
-                alert('Erro: Endpoint REST não configurado.');
+                alert(getI18n('restNotConfigured', 'Error: REST endpoint not configured.'));
                 return;
             }
 
             $btn.prop('disabled', true);
-            $status.css('color', '#0284c7').text('A sincronizar com a transmissão...');
+            $status.css('color', '#0284c7').text(getI18n('syncing', 'Syncing with stream...'));
 
             const payload = {
                 score_home: parseInt($('#ssl_score_home').val(), 10) || 0,
@@ -230,13 +240,13 @@
                 contentType: 'application/json',
                 data: JSON.stringify(payload),
                 success: function(response) {
-                    $status.css('color', '#16a34a').text('✅ Placar atualizado em tempo real!');
+                    $status.css('color', '#16a34a').text(getI18n('scoreUpdated', '✅ Score updated in real time!'));
                     setTimeout(function() {
                         $status.text('');
                     }, 4000);
                 },
                 error: function(err) {
-                    $status.css('color', '#dc2626').text('❌ Falha na atualização. Verifique a sessão.');
+                    $status.css('color', '#dc2626').text(getI18n('syncFailed', '❌ Update failed. Please check your session.'));
                 },
                 complete: function() {
                     $btn.prop('disabled', false);

@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name:       YetuStream Lite — Live Sports Streaming & Scoreboard
- * Plugin URI:        https://yetustream.com
+ * Plugin URI:        https://yetustream.bolayetu.com
  * Description:       Professional live sports broadcasting plugin for WordPress with Low-Latency HLS, synchronized real-time scoreboards, and OBS Studio integration.
  * Version:           1.0.0
  * Author:            YetuStream Team
- * Author URI:        https://yetustream.com
+ * Author URI:        https://yetustream.bolayetu.com
  * License:           GPL v2 or later
  * Text Domain:       yetustream
  * Domain Path:       /languages
@@ -127,6 +127,21 @@ final class YetuStream_Live {
         add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
         add_action( 'init', array( $this, 'check_version_and_flush_rewrite' ), 99 );
         add_filter( 'template_include', array( $this, 'load_event_template' ) );
+        add_filter( 'plugin_action_links_' . YETUSTREAM_BASENAME, array( $this, 'add_plugin_action_links' ) );
+    }
+
+    /**
+     * Adiciona atalhos rápidos na listagem de Plugins do WordPress
+     *
+     * @param array $links
+     * @return array
+     */
+    public function add_plugin_action_links( array $links ): array {
+        $custom_links = array(
+            '<a href="' . esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-settings' ) ) . '">' . esc_html__( 'Settings', 'yetustream' ) . '</a>',
+            '<a href="https://docs.bolayetu.com" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Docs', 'yetustream' ) . '</a>',
+        );
+        return array_merge( $custom_links, $links );
     }
 
     /**
