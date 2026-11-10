@@ -12,11 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $post_id        = get_the_ID();
-$team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
-$team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
+$team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+$team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
 $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
 $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
-$match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
+$match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
 $event_status   = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
 $access_type    = get_post_meta( $post_id, '_ssl_access_type', true ) ?: 'public';
 $competition    = get_post_meta( $post_id, '_ssl_competition', true ) ?: '';
@@ -26,9 +26,9 @@ $permalink      = get_permalink( $post_id );
 $page_title     = get_the_title( $post_id );
 
 $status_labels = array(
-    'scheduled' => __( '⏳ Agendado', 'yetustream' ),
-    'live'      => __( '🔴 Em Direto / AO VIVO', 'yetustream' ),
-    'ended'     => __( '🏁 Terminado', 'yetustream' ),
+    'scheduled' => __( '⏳ Scheduled', 'yetustream' ),
+    'live'      => __( '🔴 Live Broadcast / LIVE', 'yetustream' ),
+    'ended'     => __( '🏁 Ended', 'yetustream' ),
 );
 ?>
 
@@ -81,9 +81,9 @@ $status_labels = array(
 
             <!-- Barra de Partilha Social -->
             <div class="ssl-social-share-bar" style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px 18px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <span style="font-size: 13px; font-weight: 700; color: #334155;">📢 <?php esc_html_e( 'Partilhar Transmissão:', 'yetustream' ); ?></span>
+                <span style="font-size: 13px; font-weight: 700; color: #334155;">📢 <?php esc_html_e( 'Share Broadcast:', 'yetustream' ); ?></span>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <a href="https://api.whatsapp.com/send?text=<?php echo rawurlencode( $page_title . ' - Assistir ao vivo: ' . $permalink ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small" style="background: #25d366; color: #fff; border: none; font-weight: 600;">
+                    <a href="https://api.whatsapp.com/send?text=<?php echo rawurlencode( $page_title . ' - ' . __( 'Watch Live: ', 'yetustream' ) . $permalink ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small" style="background: #25d366; color: #fff; border: none; font-weight: 600;">
                         WhatsApp
                     </a>
                     <a href="https://t.me/share/url?url=<?php echo rawurlencode( $permalink ); ?>&text=<?php echo rawurlencode( $page_title ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small" style="background: #229ed9; color: #fff; border: none; font-weight: 600;">
@@ -96,7 +96,7 @@ $status_labels = array(
                         Facebook
                     </a>
                     <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_url( $permalink ); ?>">
-                        📋 <?php esc_html_e( 'Copiar Link', 'yetustream' ); ?>
+                        📋 <?php esc_html_e( 'Copy Link', 'yetustream' ); ?>
                     </button>
                 </div>
             </div>
@@ -108,14 +108,14 @@ $status_labels = array(
 
             <!-- Ficha Técnica e Detalhes da Partida -->
             <div class="ssl-event-meta-card" style="margin-top: 24px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
-                <h3 style="margin-top: 0; font-size: 16px; color: #0f172a;">📋 <?php esc_html_e( 'Informações do Jogo', 'yetustream' ); ?></h3>
+                <h3 style="margin-top: 0; font-size: 16px; color: #0f172a;">📋 <?php esc_html_e( 'Match Information', 'yetustream' ); ?></h3>
                 <div class="ssl-meta-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 14px;">
                     <div class="ssl-stat-item" style="display: flex; align-items: center; gap: 8px;">
                         <?php if ( ! empty( $team_home_logo ) ) : ?>
                             <img src="<?php echo esc_url( $team_home_logo ); ?>" alt="<?php echo esc_attr( $team_home ); ?>" style="width: 28px; height: 28px; object-fit: contain;" />
                         <?php endif; ?>
                         <div>
-                            <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Equipa Mandante', 'yetustream' ); ?></span>
+                            <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Home Team', 'yetustream' ); ?></span>
                             <strong class="ssl-stat-value" style="font-size: 15px; color: #0f172a;"><?php echo esc_html( $team_home ); ?></strong>
                         </div>
                     </div>
@@ -124,24 +124,24 @@ $status_labels = array(
                             <img src="<?php echo esc_url( $team_away_logo ); ?>" alt="<?php echo esc_attr( $team_away ); ?>" style="width: 28px; height: 28px; object-fit: contain;" />
                         <?php endif; ?>
                         <div>
-                            <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Equipa Visitante', 'yetustream' ); ?></span>
+                            <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Away Team', 'yetustream' ); ?></span>
                             <strong class="ssl-stat-value" style="font-size: 15px; color: #0f172a;"><?php echo esc_html( $team_away ); ?></strong>
                         </div>
                     </div>
                     <div class="ssl-stat-item">
-                        <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Estado da Partida', 'yetustream' ); ?></span>
+                        <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Match Status', 'yetustream' ); ?></span>
                         <strong class="ssl-stat-value" style="font-size: 15px; color: #0f172a;"><?php echo esc_html( $status_labels[ $event_status ] ?? $event_status ); ?></strong>
                     </div>
                     <div class="ssl-stat-item">
-                        <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Acesso', 'yetustream' ); ?></span>
+                        <span class="ssl-stat-label" style="display: block; font-size: 12px; color: #64748b;"><?php esc_html_e( 'Access', 'yetustream' ); ?></span>
                         <strong class="ssl-stat-value" style="font-size: 15px; color: #0f172a;">
                             <?php
                             if ( 'ppv_woocommerce' === $access_type ) {
-                                esc_html_e( 'Pay-Per-View (Bilhete Requerido)', 'yetustream' );
+                                esc_html_e( 'Pay-Per-View (Ticket Required)', 'yetustream' );
                             } elseif ( 'logged_in' === $access_type ) {
-                                esc_html_e( 'Membros Registados', 'yetustream' );
+                                esc_html_e( 'Registered Members', 'yetustream' );
                             } else {
-                                esc_html_e( 'Acesso Livre', 'yetustream' );
+                                esc_html_e( 'Free Access', 'yetustream' );
                             }
                             ?>
                         </strong>

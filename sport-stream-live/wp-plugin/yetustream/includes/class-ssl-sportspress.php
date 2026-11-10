@@ -30,7 +30,7 @@ class SSL_SportsPress {
     public function add_sportspress_metabox(): void {
         add_meta_box(
             'ssl_sportspress_box',
-            __( '🏆 Integração com SportsPress', 'yetustream' ),
+            __( '🏆 SportsPress Integration', 'yetustream' ),
             array( $this, 'render_metabox' ),
             'sport_event',
             'side',
@@ -55,11 +55,11 @@ class SSL_SportsPress {
         ?>
         <div class="ssl-sp-wrap">
             <p style="font-size: 12px; color: #64748b; margin-top: 0;">
-                <?php esc_html_e( 'Vincule esta transmissão a uma partida registada no SportsPress para importar equipas, emblemas e calendário.', 'yetustream' ); ?>
+                <?php esc_html_e( 'Link this broadcast to a match recorded in SportsPress to import teams, crests, and schedule.', 'yetustream' ); ?>
             </p>
 
             <select id="ssl_sp_event_id" name="_ssl_sp_event_id" class="widefat" style="margin-bottom: 10px;">
-                <option value="0"><?php esc_html_e( '— Não vinculado ao SportsPress —', 'yetustream' ); ?></option>
+                <option value="0"><?php esc_html_e( '— Not linked to SportsPress —', 'yetustream' ); ?></option>
                 <?php foreach ( $matches as $match ) : ?>
                     <option value="<?php echo esc_attr( $match->ID ); ?>" <?php selected( $sp_event_id, $match->ID ); ?>>
                         <?php echo esc_html( get_the_title( $match->ID ) . ' (' . get_the_date( 'd/m', $match->ID ) . ')' ); ?>
@@ -68,7 +68,7 @@ class SSL_SportsPress {
             </select>
 
             <button type="button" id="ssl-btn-sync-sp" class="button button-secondary widefat" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                ⚡ <?php esc_html_e( 'Importar Equipas e Emblemas', 'yetustream' ); ?>
+                ⚡ <?php esc_html_e( 'Import Teams and Crests', 'yetustream' ); ?>
             </button>
             <span id="ssl-sp-sync-msg" style="display: block; font-size: 11px; margin-top: 6px; font-weight: 600;"></span>
         </div>
@@ -85,12 +85,12 @@ class SSL_SportsPress {
                 e.preventDefault();
                 var spId = select.value;
                 if (!spId || spId === '0') {
-                    alert('Selecione primeiro uma partida do SportsPress.');
+                    alert(<?php echo wp_json_encode( __( 'Please select a SportsPress match first.', 'yetustream' ) ); ?>);
                     return;
                 }
 
                 syncBtn.disabled = true;
-                msg.textContent = 'A sincronizar dados...';
+                msg.textContent = <?php echo wp_json_encode( __( 'Syncing data...', 'yetustream' ) ); ?>;
                 msg.style.color = '#0284c7';
 
                 var data = new FormData();
@@ -123,16 +123,16 @@ class SSL_SportsPress {
                         if (d.stadium) document.getElementById('ssl_stadium').value = d.stadium;
                         if (d.match_date) document.getElementById('ssl_match_date').value = d.match_date;
 
-                        msg.textContent = '✅ Dados importados com sucesso!';
+                        msg.textContent = '✅ ' + <?php echo wp_json_encode( __( 'Data imported successfully!', 'yetustream' ) ); ?>;
                         msg.style.color = '#16a34a';
                     } else {
-                        msg.textContent = '❌ Falha ao importar dados.';
+                        msg.textContent = '❌ ' + <?php echo wp_json_encode( __( 'Failed to import data.', 'yetustream' ) ); ?>;
                         msg.style.color = '#dc2626';
                     }
                 })
                 .catch(function() {
                     syncBtn.disabled = false;
-                    msg.textContent = '❌ Erro de comunicação.';
+                    msg.textContent = '❌ ' + <?php echo wp_json_encode( __( 'Communication error.', 'yetustream' ) ); ?>;
                     msg.style.color = '#dc2626';
                 });
             });
@@ -148,12 +148,12 @@ class SSL_SportsPress {
         check_ajax_referer( 'ssl_sp_nonce', 'nonce' );
 
         if ( ! current_user_can( 'edit_posts' ) ) {
-            wp_send_json_error( array( 'message' => 'Não autorizado' ) );
+            wp_send_json_error( array( 'message' => __( 'Unauthorized', 'yetustream' ) ) );
         }
 
         $sp_id = isset( $_POST['sp_event_id'] ) ? absint( $_POST['sp_event_id'] ) : 0;
         if ( ! $sp_id || 'sp_event' !== get_post_type( $sp_id ) ) {
-            wp_send_json_error( array( 'message' => 'Partida do SportsPress inválida' ) );
+            wp_send_json_error( array( 'message' => __( 'Invalid SportsPress match', 'yetustream' ) ) );
         }
 
         $teams = get_post_meta( $sp_id, 'sp_team', false );

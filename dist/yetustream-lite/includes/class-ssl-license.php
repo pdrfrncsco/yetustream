@@ -90,7 +90,7 @@ class SSL_License {
      * @return string
      */
     public static function pro_tag(): string {
-        return '<span class="ssl-pro-tag" title="' . esc_attr__( 'Recurso Exclusivo do YetuStream PRO', 'yetustream' ) . '">⭐ PRO</span>';
+        return '<span class="ssl-pro-tag" title="' . esc_attr__( 'Exclusive YetuStream PRO Feature', 'yetustream' ) . '">⭐ PRO</span>';
     }
 
     /**
@@ -129,14 +129,14 @@ class SSL_License {
         check_ajax_referer( 'yetustream_license_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Sem permissão para gerir licenças.', 'yetustream' ) ) );
+            wp_send_json_error( array( 'message' => __( 'No permission to manage licenses.', 'yetustream' ) ) );
         }
 
         $purchase_code = isset( $_POST['purchase_code'] ) ? sanitize_text_field( wp_unslash( $_POST['purchase_code'] ) ) : '';
         $purchase_code = trim( $purchase_code );
 
         if ( empty( $purchase_code ) ) {
-            wp_send_json_error( array( 'message' => __( 'Por favor, insira o Código de Compra (Purchase Code) do CodeCanyon.', 'yetustream' ) ) );
+            wp_send_json_error( array( 'message' => __( 'Please enter the CodeCanyon Purchase Code.', 'yetustream' ) ) );
         }
 
         // Validação de formato UUID / Envato (ex: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
@@ -156,7 +156,7 @@ class SSL_License {
         if ( $is_test_code ) {
             $license_info = array(
                 'buyer'           => 'Licensed Client (VPS Test / Staging)',
-                'license_type'    => 'Regular License (Pre-Release / Homologação)',
+                'license_type'    => 'Regular License (Pre-Release / Staging)',
                 'item_name'       => 'YetuStream PRO — Live Sports Streaming & PPV',
                 'supported_until' => date( 'Y-m-d H:i:s', strtotime( '+2 years' ) ),
                 'activated_at'    => current_time( 'mysql' ),
@@ -168,7 +168,7 @@ class SSL_License {
             update_option( self::OPTION_KEY_DATA, $license_info );
 
             wp_send_json_success( array(
-                'message'      => __( 'Licença YetuStream PRO ativada com sucesso! Todos os recursos premium estão 100% desbloqueados.', 'yetustream' ),
+                'message'      => __( 'YetuStream PRO license activated successfully! All premium features are 100% unlocked.', 'yetustream' ),
                 'license_data' => $license_info,
             ) );
         }
@@ -186,7 +186,7 @@ class SSL_License {
             ) );
 
             if ( is_wp_error( $response ) ) {
-                wp_send_json_error( array( 'message' => __( 'Erro ao contactar a API da Envato: ', 'yetustream' ) . $response->get_error_message() ) );
+                wp_send_json_error( array( 'message' => __( 'Error contacting Envato API: ', 'yetustream' ) . $response->get_error_message() ) );
             }
 
             $code = wp_remote_retrieve_response_code( $response );
@@ -208,17 +208,17 @@ class SSL_License {
                 update_option( self::OPTION_KEY_DATA, $license_info );
 
                 wp_send_json_success( array(
-                    'message'      => __( 'Licença Envato verificada e ativada com sucesso!', 'yetustream' ),
+                    'message'      => __( 'Envato license verified and activated successfully!', 'yetustream' ),
                     'license_data' => $license_info,
                 ) );
             } else {
-                $error_msg = $body['description'] ?? __( 'Código de Compra inválido ou não encontrado no CodeCanyon.', 'yetustream' );
+                $error_msg = $body['description'] ?? __( 'Invalid or not found Purchase Code on CodeCanyon.', 'yetustream' );
                 wp_send_json_error( array( 'message' => $error_msg ) );
             }
         }
 
         // Se o código tiver formato válido genérico, aceita e guarda com aviso de modo autônomo
-        wp_send_json_error( array( 'message' => __( 'Código de compra inválido. Formato esperado: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'yetustream' ) ) );
+        wp_send_json_error( array( 'message' => __( 'Invalid purchase code. Expected format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'yetustream' ) ) );
     }
 
     /**
@@ -228,7 +228,7 @@ class SSL_License {
         check_ajax_referer( 'yetustream_license_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Sem permissão para desativar licenças.', 'yetustream' ) ) );
+            wp_send_json_error( array( 'message' => __( 'No permission to deactivate licenses.', 'yetustream' ) ) );
         }
 
         update_option( self::OPTION_KEY_STATUS, 'unregistered' );
@@ -236,7 +236,7 @@ class SSL_License {
         delete_option( self::OPTION_KEY_DATA );
 
         wp_send_json_success( array(
-            'message' => __( 'Licença desativada deste site com sucesso.', 'yetustream' ),
+            'message' => __( 'License successfully deactivated from this site.', 'yetustream' ),
         ) );
     }
 

@@ -92,9 +92,9 @@ class SSL_PPV {
             return 0;
         }
 
-        $team_home = get_post_meta( $event_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
-        $team_away = get_post_meta( $event_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
-        $title     = sprintf( __( 'Bilhete Digital: %s vs %s', 'yetustream' ), $team_home, $team_away );
+        $team_home = get_post_meta( $event_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away = get_post_meta( $event_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
+        $title     = sprintf( __( 'Digital Ticket: %1$s vs %2$s', 'yetustream' ), $team_home, $team_away );
 
         $product = new WC_Product_Simple();
         $product->set_name( $title );
@@ -105,7 +105,7 @@ class SSL_PPV {
         $product->set_regular_price( (string) $price );
         $product->set_price( (string) $price );
         $product->set_description( sprintf(
-            __( 'Bilhete de acesso Pay-Per-View para a transmissão ao vivo de %s vs %s na plataforma YetuStream.', 'yetustream' ),
+            __( 'Pay-Per-View access ticket for the live stream of %1$s vs %2$s on the YetuStream platform.', 'yetustream' ),
             $team_home,
             $team_away
         ) );
@@ -133,14 +133,14 @@ class SSL_PPV {
         check_ajax_referer( 'ssl_save_event_meta', 'nonce' );
 
         if ( ! current_user_can( 'edit_posts' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Permissão negada.', 'yetustream' ) ), 403 );
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'yetustream' ) ), 403 );
         }
 
         $event_id = isset( $_POST['event_id'] ) ? absint( $_POST['event_id'] ) : 0;
         $price    = isset( $_POST['price'] ) ? floatval( $_POST['price'] ) : 0.0;
 
         if ( ! $event_id ) {
-            wp_send_json_error( array( 'message' => __( 'ID do evento inválido.', 'yetustream' ) ), 400 );
+            wp_send_json_error( array( 'message' => __( 'Invalid event ID.', 'yetustream' ) ), 400 );
         }
 
         $product_id = self::create_wc_ticket_product( $event_id, $price );
@@ -152,10 +152,10 @@ class SSL_PPV {
                 'product_name' => $product->get_name(),
                 'price_html'   => $product->get_price_html(),
                 'edit_url'     => admin_url( 'post.php?post=' . $product_id . '&action=edit' ),
-                'message'      => __( 'Bilhete criado e vinculado com sucesso!', 'yetustream' ),
+                'message'      => __( 'Ticket created and linked successfully!', 'yetustream' ),
             ) );
         } else {
-            wp_send_json_error( array( 'message' => __( 'Falha ao criar produto WooCommerce.', 'yetustream' ) ), 500 );
+            wp_send_json_error( array( 'message' => __( 'Failed to create WooCommerce product.', 'yetustream' ) ), 500 );
         }
     }
 
@@ -319,13 +319,13 @@ class SSL_PPV {
         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 24px; border-radius: 12px; margin: 30px 0; border: 1px solid #38bdf8; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
             <div style="font-size: 36px; margin-bottom: 8px;">🎟️ ⚽</div>
             <h2 style="color: #38bdf8; margin: 0 0 8px 0; font-size: 22px;">
-                <?php esc_html_e( 'O seu Bilhete de Acesso está Ativo!', 'yetustream' ); ?>
+                <?php esc_html_e( 'Your Access Ticket is Active!', 'yetustream' ); ?>
             </h2>
             <p style="color: #cbd5e1; font-size: 15px; margin-bottom: 20px;">
-                <?php echo esc_html( sprintf( __( 'A sua compra para o evento "%s" foi confirmada com sucesso.', 'yetustream' ), $title ) ); ?>
+                <?php echo esc_html( sprintf( __( 'Your purchase for the event "%s" was confirmed successfully.', 'yetustream' ), $title ) ); ?>
             </p>
             <a href="<?php echo esc_url( $event_url ); ?>" class="button button-primary" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none; padding: 14px 28px; font-size: 16px; font-weight: 800; border-radius: 8px; text-decoration: none; display: inline-block; box-shadow: 0 4px 14px rgba(2,132,199,0.4);">
-                🎥 <?php esc_html_e( 'Ir para a Transmissão ao Vivo Agora', 'yetustream' ); ?>
+                🎥 <?php esc_html_e( 'Go to Live Broadcast Now', 'yetustream' ); ?>
             </a>
         </div>
         <?php
@@ -339,8 +339,8 @@ class SSL_PPV {
      */
     public static function render_paywall_card( int $event_id ): string {
         $access_type    = get_post_meta( $event_id, '_ssl_access_type', true );
-        $team_home      = get_post_meta( $event_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
-        $team_away      = get_post_meta( $event_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
+        $team_home      = get_post_meta( $event_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away      = get_post_meta( $event_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
         $product_id     = (int) get_post_meta( $event_id, '_ssl_wc_product_id', true );
         $season_pass_id = (int) get_post_meta( $event_id, '_ssl_wc_season_pass_id', true );
 
@@ -360,15 +360,15 @@ class SSL_PPV {
 
                     <?php if ( 'logged_in' === $access_type ) : ?>
                         <p class="ssl-paywall-subtitle">
-                            <?php esc_html_e( 'Esta transmissão ao vivo é exclusiva para membros registados.', 'yetustream' ); ?>
+                            <?php esc_html_e( 'This live stream is exclusive to registered members.', 'yetustream' ); ?>
                         </p>
                         <a href="<?php echo esc_url( wp_login_url( get_permalink( $event_id ) ) ); ?>" class="ssl-btn ssl-btn-primary">
-                            <?php esc_html_e( 'Iniciar Sessão para Assistir', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Log In to Watch', 'yetustream' ); ?>
                         </a>
 
                     <?php elseif ( 'ppv_woocommerce' === $access_type ) : ?>
                         <p class="ssl-paywall-subtitle">
-                            <?php esc_html_e( 'Este evento ao vivo requer bilhete digital Pay-Per-View.', 'yetustream' ); ?>
+                            <?php esc_html_e( 'This live event requires a Pay-Per-View digital ticket.', 'yetustream' ); ?>
                         </p>
 
                         <?php
@@ -384,17 +384,17 @@ class SSL_PPV {
                             if ( is_user_logged_in() ) {
                                 ?>
                                 <a href="<?php echo esc_url( $buy_url ); ?>" class="ssl-btn ssl-btn-primary">
-                                    🎟️ <?php esc_html_e( 'Comprar Bilhete de Acesso', 'yetustream' ); ?>
+                                    🎟️ <?php esc_html_e( 'Buy Access Ticket', 'yetustream' ); ?>
                                 </a>
                                 <?php
                             } else {
                                 ?>
                                 <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                                     <a href="<?php echo esc_url( wp_login_url( get_permalink( $event_id ) ) ); ?>" class="ssl-btn ssl-btn-secondary">
-                                        <?php esc_html_e( 'Iniciar Sessão', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Log In', 'yetustream' ); ?>
                                     </a>
                                     <a href="<?php echo esc_url( $buy_url ); ?>" class="ssl-btn ssl-btn-primary">
-                                        🎟️ <?php esc_html_e( 'Comprar como Convidado', 'yetustream' ); ?>
+                                        🎟️ <?php esc_html_e( 'Buy as Guest', 'yetustream' ); ?>
                                     </a>
                                 </div>
                                 <?php
@@ -402,7 +402,7 @@ class SSL_PPV {
                         } else {
                             ?>
                             <div class="ssl-paywall-notice">
-                                <?php esc_html_e( 'Bilhetes de acesso temporariamente indisponíveis.', 'yetustream' ); ?>
+                                <?php esc_html_e( 'Access tickets are temporarily unavailable.', 'yetustream' ); ?>
                             </div>
                             <?php
                         }
@@ -415,7 +415,7 @@ class SSL_PPV {
                                 ?>
                                 <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,0.15); text-align: center;">
                                     <span style="font-size: 12px; color: #94a3b8; display: block; margin-bottom: 8px;">
-                                        <?php esc_html_e( 'Ou poupe com o Passe de Temporada Completo (Todos os Jogos):', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Or save with the Season Pass (All Matches):', 'yetustream' ); ?>
                                     </span>
                                     <a href="<?php echo esc_url( $pass_buy_url ); ?>" class="ssl-btn ssl-btn-secondary" style="font-size: 12px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px;">
                                         🏆 <?php echo esc_html( $pass_prod->get_name() ); ?> (<strong><?php echo wp_strip_all_tags( $pass_prod->get_price_html() ); ?></strong>)

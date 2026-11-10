@@ -8,6 +8,13 @@
 (function() {
     'use strict';
 
+    function getI18n(key, fallback) {
+        if (window.sslOperatorI18n && typeof window.sslOperatorI18n[key] !== 'undefined') {
+            return window.sslOperatorI18n[key];
+        }
+        return fallback;
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const app = document.getElementById('ssl-operator-app');
         if (!app) return;
@@ -165,8 +172,8 @@
             soundBtn.addEventListener('click', function() {
                 vibrate(30);
                 soundEnabled = !soundEnabled;
-                soundBtn.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
-                showToast(soundEnabled ? '🔊 Efeitos sonoros ativados' : '🔇 Efeitos sonoros desativados');
+                soundBtn.textContent = soundEnabled ? '🔊 ' + getI18n('soundOn', 'Sound: ON') : '🔇 ' + getI18n('soundOff', 'Sound: OFF');
+                showToast(soundEnabled ? getI18n('soundEnabledToast', '🔊 Sound effects enabled') : getI18n('soundDisabledToast', '🔇 Sound effects disabled'));
             });
         }
 
@@ -296,9 +303,9 @@
             }).catch(function(err) {
                 if (connStatus) {
                     connStatus.className = 'ssl-op-conn-dot disconnected';
-                    connStatus.title = 'Sem Ligação ao Servidor (' + err.message + ')';
+                    connStatus.title = 'No Connection to Server (' + err.message + ')';
                 }
-                showToast('⚠️ Erro de rede na sincronização');
+                showToast(getI18n('networkError', '⚠️ Network synchronization error'));
                 throw err;
             });
         }
@@ -324,14 +331,14 @@
                     minute: currentMin,
                     seconds: currentSec
                 }).then(function() {
-                    showToast(nextAction === 'start' ? '▶️ Cronómetro em andamento' : '⏸️ Cronómetro pausado');
+                    showToast(nextAction === 'start' ? getI18n('timerRunning', '▶️ Timer running') : getI18n('timerPaused', '⏸️ Timer paused'));
                 });
             });
         }
 
         if (resetBtn) {
             resetBtn.addEventListener('click', function() {
-                if (!confirm('Tem a certeza que pretende repor o cronómetro a 00:00?')) return;
+                if (!confirm(getI18n('confirmResetTimer', 'Are you sure you want to reset the timer to 00:00?'))) return;
                 vibrate(60);
                 playSound('undo');
                 pauseLocalTimer();
@@ -346,7 +353,7 @@
                     seconds: 0,
                     stoppage: 0
                 }).then(function() {
-                    showToast('🔄 Cronómetro reposto a 00:00');
+                    showToast(getI18n('timerResetToast', '🔄 Timer reset to 00:00'));
                 });
             });
         }
@@ -359,8 +366,8 @@
                 const autoStart = this.getAttribute('data-auto-start') === '1';
 
                 // Confirmação segura para encerramento de partida
-                if (period === 'Terminado') {
-                    if (!confirm('Deseja realmente marcar esta partida como TERMINADA? O status passará para finalizado.')) {
+                if (period === 'Ended' || period === 'Terminado') {
+                    if (!confirm(getI18n('confirmEndMatch', 'Do you really want to mark this match as ENDED? The status will change to ended.'))) {
                         return;
                     }
                 }
@@ -397,7 +404,7 @@
                     minute: currentMin,
                     seconds: currentSec
                 }).then(function() {
-                    showToast(sportEmoji + ' Período alterado para: ' + period);
+                    showToast(sportEmoji + ' ' + getI18n('periodChangedToast', 'Period changed to:') + ' ' + period);
                 });
             });
         });
@@ -418,7 +425,7 @@
                     action: 'set_stoppage',
                     stoppage: val
                 }).then(function() {
-                    showToast(val > 0 ? ('⏱️ +' + val + ' min de compensação') : 'Compensação removida');
+                    showToast(val > 0 ? ('⏱️ +' + val + ' ' + getI18n('stoppageAddedToast', 'min stoppage time')) : getI18n('stoppageRemovedToast', 'Stoppage time cleared'));
                 });
             });
         });
@@ -488,7 +495,7 @@
                             revertPayload.score_away = oldVal;
                         }
                         apiRequest('/score/' + eventId, revertPayload).then(function() {
-                            showToast('↩️ Pontuação revertida para ' + oldVal + ' (' + teamName + ')');
+                            showToast('↩️ ' + getI18n('scoreRevertedToast', 'Score reverted to') + ' ' + oldVal + ' (' + teamName + ')');
                         });
                     });
                 });
@@ -559,18 +566,18 @@
                     if (scoreHomeEl) scoreHomeEl.textContent = '0';
                     if (scoreAwayEl) scoreAwayEl.textContent = '0';
 
-                    showToast('🏆 Set arquivado com sucesso!');
+                    showToast(getI18n('setArchivedSuccess', '🏆 Set successfully archived!'));
 
                     if (res.match_ended) {
                         if (statusBadge) {
                             statusBadge.textContent = 'ENDED';
                             statusBadge.classList.remove('is-live');
                         }
-                        if (periodDisplay) periodDisplay.textContent = 'Terminado';
-                        showToast('🏆 Partida concluída por Sets vencidos!');
+                        if (periodDisplay) periodDisplay.textContent = 'Ended';
+                        showToast(getI18n('matchWonBySets', '🏆 Match concluded by sets won!'));
                     }
                 }).catch(function() {
-                    showToast('⚠️ Erro ao arquivar set');
+                    showToast(getI18n('setArchiveError', '⚠️ Error archiving set'));
                 });
             });
         }
@@ -599,7 +606,7 @@
                 const evType = evTypeRadio ? evTypeRadio.value : 'goal';
                 const evTeam = document.getElementById('modal_ev_team').value;
                 const evMinute = parseInt(document.getElementById('modal_ev_minute').value, 10) || currentMin;
-                const evPlayer = document.getElementById('modal_ev_player').value.trim() || 'Jogador';
+                const evPlayer = document.getElementById('modal_ev_player').value.trim() || 'Player';
                 const evExtra = document.getElementById('modal_ev_extra').value.trim();
 
                 const payload = {
@@ -614,7 +621,7 @@
                 apiRequest('/operator/event/' + eventId, payload).then(function(res) {
                     if (modal) modal.style.display = 'none';
                     playSound('score');
-                    showToast('✅ Acontecimento registado!');
+                    showToast(getI18n('eventRecordedToast', '✅ Event recorded!'));
 
                     document.getElementById('modal_ev_player').value = '';
                     document.getElementById('modal_ev_extra').value = '';
@@ -623,7 +630,7 @@
                         appendEventToTimeline(res.event);
                     }
                 }).catch(function(err) {
-                    showToast('⚠️ Erro ao registar evento');
+                    showToast(getI18n('eventRecordError', '⚠️ Error recording event'));
                 });
             });
         }
@@ -643,7 +650,7 @@
                 '<span class="ssl-ev-min">' + ev.minute + "'</span>" +
                 '<span class="ssl-ev-badge ssl-ev-' + ev.type + '">' + typeInfo.emoji + ' ' + typeInfo.label + '</span>' +
                 '<span class="ssl-ev-text"><strong>' + teamLabel + ':</strong> ' + ev.player + (ev.extra_info ? ' <small>(' + ev.extra_info + ')</small>' : '') + '</span>' +
-                '<button type="button" class="ssl-ev-delete-btn" data-id="' + ev.id + '" title="Remover">✕</button>';
+                '<button type="button" class="ssl-ev-delete-btn" data-id="' + ev.id + '" title="Remove">✕</button>';
 
             timeline.insertBefore(item, timeline.firstChild);
             attachDeleteHandler(item.querySelector('.ssl-ev-delete-btn'));
@@ -652,7 +659,7 @@
         function attachDeleteHandler(btn) {
             if (!btn) return;
             btn.addEventListener('click', function() {
-                if (!confirm('Tem a certeza que pretende remover este acontecimento?')) return;
+                if (!confirm(getI18n('confirmRemoveEvent', 'Are you sure you want to remove this event?'))) return;
                 vibrate(30);
                 playSound('undo');
                 const id = this.getAttribute('data-id');
@@ -663,7 +670,7 @@
                     event_id: id
                 }).then(function() {
                     if (parent) parent.remove();
-                    showToast('Acontecimento removido');
+                    showToast(getI18n('eventRemovedToast', 'Event removed'));
                 });
             });
         }
@@ -675,7 +682,7 @@
         // ----------------------------------------------------------------------
         if (regenTokenBtn) {
             regenTokenBtn.addEventListener('click', function() {
-                if (!confirm('Deseja realmente gerar um novo Token Secreto para este jogo?\n\nO link anterior deixará de funcionar imediatamente por motivos de segurança.')) {
+                if (!confirm(getI18n('confirmRegenToken', "Do you really want to generate a new Secret Token for this match?\n\nThe previous link will stop working immediately for security reasons."))) {
                     return;
                 }
                 vibrate(50);
@@ -691,7 +698,7 @@
                             window.history.replaceState({}, '', newUrl.toString());
                         }
                         playSound('period');
-                        showToast('🔑 Novo Token de segurança gerado!');
+                        showToast(getI18n('tokenRegenToast', '🔑 New security token generated!'));
                     }
                 });
             });
@@ -743,10 +750,10 @@
                 const url = this.getAttribute('data-url');
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(url).then(function() {
-                        showToast('📋 Link do Operador copiado para a área de transferência!');
+                        showToast(getI18n('linkCopiedToast', '📋 Operator link copied to clipboard!'));
                     });
                 } else {
-                    prompt('Copie o link seguro do operador:', url);
+                    prompt(getI18n('linkCopiedToast', 'Copy secure operator link:'), url);
                 }
             });
         }

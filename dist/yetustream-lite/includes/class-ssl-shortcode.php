@@ -66,7 +66,7 @@ class SSL_Shortcode {
         }
 
         if ( ! $post_id || 'sport_event' !== get_post_type( $post_id ) ) {
-            return '<div class="ssl-notice">' . esc_html__( 'Evento desportivo não especificado ou inválido.', 'yetustream' ) . '</div>';
+            return '<div class="ssl-notice">' . esc_html__( 'Sport event not specified or invalid.', 'yetustream' ) . '</div>';
         }
 
         // Validação de Acesso / Paywall
@@ -78,13 +78,13 @@ class SSL_Shortcode {
         // Enfileirar scripts e folhas de estilo
         $this->enqueue_player_assets();
 
-        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
-        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
+        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
         $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
         $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
         $score_home     = (int) get_post_meta( $post_id, '_ssl_score_home', true );
         $score_away     = (int) get_post_meta( $post_id, '_ssl_score_away', true );
-        $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
+        $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
         $event_status   = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
         $channel_slug   = get_post_meta( $post_id, '_ssl_channel_slug', true );
 
@@ -245,7 +245,7 @@ class SSL_Shortcode {
                 <div class="ssl-top-right-hud" id="ssl-top-right-hud-<?php echo esc_attr( $post_id ); ?>">
                     <div class="ssl-prelive-badge" id="ssl-prelive-badge-<?php echo esc_attr( $post_id ); ?>" style="<?php echo $has_prelive_spot ? 'display: inline-flex;' : 'display: none;'; ?>">
                         <span class="ssl-prelive-dot" aria-hidden="true"></span>
-                        <span class="ssl-prelive-text"><?php esc_html_e( 'Spot • Em Breve', 'yetustream' ); ?></span>
+                        <span class="ssl-prelive-text"><?php esc_html_e( 'Spot • Coming Soon', 'yetustream' ); ?></span>
                     </div>
 
                     <?php if ( ! empty( $watermark_url ) && 'top-right' === $watermark_pos ) : ?>
@@ -269,7 +269,7 @@ class SSL_Shortcode {
                         <?php if ( $show_live_badge ) : ?>
                             <div class="ssl-live-indicator <?php echo $is_live ? 'is-live' : ''; ?>" id="ssl-badge-<?php echo esc_attr( $post_id ); ?>">
                                 <span class="ssl-live-dot"></span>
-                                <span class="ssl-live-text"><?php echo $is_live ? esc_html__( 'AO VIVO', 'yetustream' ) : ( 'ended' === $event_status ? esc_html__( 'TERMINADO', 'yetustream' ) : esc_html__( 'EM BREVE', 'yetustream' ) ); ?></span>
+                                <span class="ssl-live-text"><?php echo $is_live ? esc_html__( 'LIVE', 'yetustream' ) : ( 'ended' === $event_status ? esc_html__( 'ENDED', 'yetustream' ) : esc_html__( 'UPCOMING', 'yetustream' ) ); ?></span>
                             </div>
                         <?php endif; ?>
 
@@ -332,12 +332,12 @@ class SSL_Shortcode {
                         <div class="ssl-sponsor-inner">
                             <?php if ( ! empty( $sponsor_link ) ) : ?>
                                 <a href="<?php echo esc_url( $sponsor_link ); ?>" target="_blank" rel="noopener">
-                                    <img src="<?php echo esc_url( $sponsor_banner_url ); ?>" alt="Patrocinador Oficial" />
+                                    <img src="<?php echo esc_url( $sponsor_banner_url ); ?>" alt="<?php esc_attr_e( 'Official Sponsor', 'yetustream' ); ?>" />
                                 </a>
                             <?php else : ?>
-                                <img src="<?php echo esc_url( $sponsor_banner_url ); ?>" alt="Patrocinador Oficial" />
+                                <img src="<?php echo esc_url( $sponsor_banner_url ); ?>" alt="<?php esc_attr_e( 'Official Sponsor', 'yetustream' ); ?>" />
                             <?php endif; ?>
-                            <button type="button" class="ssl-sponsor-close-btn" id="ssl-sponsor-close-<?php echo esc_attr( $post_id ); ?>" aria-label="<?php esc_attr_e( 'Fechar Banner', 'yetustream' ); ?>">✕</button>
+                            <button type="button" class="ssl-sponsor-close-btn" id="ssl-sponsor-close-<?php echo esc_attr( $post_id ); ?>" aria-label="<?php esc_attr_e( 'Close Banner', 'yetustream' ); ?>">✕</button>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -347,7 +347,7 @@ class SSL_Shortcode {
                     <div class="ssl-goal-toast-inner">
                         <span class="ssl-goal-toast-icon" id="ssl-goal-toast-icon-<?php echo esc_attr( $post_id ); ?>">⚽</span>
                         <div class="ssl-goal-toast-body">
-                            <span class="ssl-goal-toast-tag" id="ssl-goal-toast-tag-<?php echo esc_attr( $post_id ); ?>">GOLO!</span>
+                            <span class="ssl-goal-toast-tag" id="ssl-goal-toast-tag-<?php echo esc_attr( $post_id ); ?>"><?php esc_html_e( 'GOAL!', 'yetustream' ); ?></span>
                             <span class="ssl-goal-toast-desc" id="ssl-goal-toast-desc-<?php echo esc_attr( $post_id ); ?>"></span>
                         </div>
                     </div>
@@ -357,7 +357,7 @@ class SSL_Shortcode {
                 <div class="ssl-player-bottom-hud" id="ssl-bottom-hud-<?php echo esc_attr( $post_id ); ?>">
                     <div class="ssl-hud-left">
                         <!-- Botão de Desmutar (Unmute) -->
-                        <button type="button" class="ssl-unmute-btn" id="ssl-unmute-<?php echo esc_attr( $post_id ); ?>" style="display: none;" aria-label="<?php esc_attr_e( 'Ativar som', 'yetustream' ); ?>">
+                        <button type="button" class="ssl-unmute-btn" id="ssl-unmute-<?php echo esc_attr( $post_id ); ?>" style="display: none;" aria-label="<?php esc_attr_e( 'Unmute', 'yetustream' ); ?>">
                             <span class="ssl-unmute-icon" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -365,13 +365,13 @@ class SSL_Shortcode {
                                     <line x1="17" y1="9" x2="23" y2="15"></line>
                                 </svg>
                             </span>
-                            <span class="ssl-unmute-text"><?php esc_html_e( 'Ativar som', 'yetustream' ); ?></span>
+                            <span class="ssl-unmute-text"><?php esc_html_e( 'Unmute', 'yetustream' ); ?></span>
                         </button>
 
                         <!-- Botão "Ir para Direto" (Live Edge DVR Sync) -->
-                        <button type="button" class="ssl-live-edge-btn" id="ssl-live-edge-<?php echo esc_attr( $post_id ); ?>" style="display: none;" title="<?php esc_attr_e( 'Voltar à transmissão em tempo real', 'yetustream' ); ?>">
+                        <button type="button" class="ssl-live-edge-btn" id="ssl-live-edge-<?php echo esc_attr( $post_id ); ?>" style="display: none;" title="<?php esc_attr_e( 'Back to live broadcast', 'yetustream' ); ?>">
                             <span class="ssl-live-edge-dot" aria-hidden="true"></span>
-                            <span><?php esc_html_e( 'IR PARA DIRETO', 'yetustream' ); ?></span>
+                            <span><?php esc_html_e( 'GO TO LIVE', 'yetustream' ); ?></span>
                         </button>
                     </div>
 
@@ -379,7 +379,7 @@ class SSL_Shortcode {
                     <div class="ssl-floating-controls" id="ssl-controls-<?php echo esc_attr( $post_id ); ?>">
                         <!-- Botão de Ligar / Desligar Placar no Ecrã (Viewer Toggle) -->
                         <?php if ( $allow_toggle ) : ?>
-                            <button type="button" class="ssl-scoreboard-toggle-btn" id="ssl-toggle-board-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Ligar / Desligar Placar na Tela (Atalho: S)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Alternar Placar', 'yetustream' ); ?>" aria-pressed="true">
+                            <button type="button" class="ssl-scoreboard-toggle-btn" id="ssl-toggle-board-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Toggle Scoreboard on Screen (Shortcut: S)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Toggle Scoreboard', 'yetustream' ); ?>" aria-pressed="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -390,7 +390,7 @@ class SSL_Shortcode {
                         <?php endif; ?>
 
                         <!-- Botão de Modo Cinema / Web Fullscreen (Proteção Anti-stripping iOS) -->
-                        <button type="button" class="ssl-theatre-btn" id="ssl-theatre-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Modo Cinema / Ecrã Total com Placar (Atalho: T)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Modo Cinema', 'yetustream' ); ?>" aria-pressed="false">
+                        <button type="button" class="ssl-theatre-btn" id="ssl-theatre-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Theater Mode / Full Window with Scoreboard (Shortcut: T)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Theater Mode', 'yetustream' ); ?>" aria-pressed="false">
                             <span class="ssl-icon-cinema" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="5" width="20" height="14" rx="2"></rect>
@@ -407,7 +407,7 @@ class SSL_Shortcode {
                         </button>
 
                         <!-- Botão Picture-in-Picture (PiP — Desktop) -->
-                        <button type="button" class="ssl-pip-btn" id="ssl-pip-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Mini-Player Picture-in-Picture (Atalho: P)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Picture-in-Picture', 'yetustream' ); ?>">
+                        <button type="button" class="ssl-pip-btn" id="ssl-pip-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Mini-Player Picture-in-Picture (Shortcut: P)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Picture-in-Picture', 'yetustream' ); ?>">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                                 <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.35"></rect>
@@ -424,14 +424,14 @@ class SSL_Shortcode {
                         <p class="ssl-waiting-desc" id="ssl-waiting-msg-<?php echo esc_attr( $post_id ); ?>">
                             <?php
                             if ( 'ended' === $event_status ) {
-                                esc_html_e( 'Transmissão finalizada. Obrigado por assistir!', 'yetustream' );
+                                esc_html_e( 'Broadcast ended. Thank you for watching!', 'yetustream' );
                             } else {
-                                esc_html_e( 'A aguardar o início da transmissão ao vivo...', 'yetustream' );
+                                esc_html_e( 'Waiting for the live broadcast signal...', 'yetustream' );
                             }
                             ?>
                         </p>
                         <?php if ( 'ended' !== $event_status ) : ?>
-                            <span class="ssl-reconnect-notice"><?php esc_html_e( 'Auto-reconexão ativa.', 'yetustream' ); ?></span>
+                            <span class="ssl-reconnect-notice"><?php esc_html_e( 'Auto-reconnect active.', 'yetustream' ); ?></span>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -454,10 +454,10 @@ class SSL_Shortcode {
                     : 'https://yetustream.com';
                 ?>
                 <div class="ssl-lite-branding">
-                    <span class="ssl-lite-tag">⚡ <?php esc_html_e( 'Transmissão desportiva via', 'yetustream' ); ?> <strong>YetuStream Lite</strong></span>
+                    <span class="ssl-lite-tag">⚡ <?php esc_html_e( 'Live sports streaming via', 'yetustream' ); ?> <strong>YetuStream Lite</strong></span>
                     <span class="ssl-lite-sep">•</span>
                     <a href="<?php echo esc_url( $upgrade_url ); ?>" class="ssl-pro-link" target="_blank" rel="noopener">
-                        <?php esc_html_e( 'Obter PRO (White-Label & Temas de TV) ➔', 'yetustream' ); ?>
+                        <?php esc_html_e( 'Get PRO (White-Label & TV Themes) ➔', 'yetustream' ); ?>
                     </a>
                 </div>
             <?php endif; ?>
@@ -534,16 +534,16 @@ class SSL_Shortcode {
             <?php if ( $show_tabs ) : ?>
                 <div class="ssl-tabs-nav">
                     <button type="button" class="ssl-tab-btn active" data-filter="all">
-                        <?php esc_html_e( 'Todos os Jogos', 'yetustream' ); ?>
+                        <?php esc_html_e( 'All Matches', 'yetustream' ); ?>
                     </button>
                     <button type="button" class="ssl-tab-btn" data-filter="live">
-                        <span class="ssl-tab-dot red"></span> <?php esc_html_e( 'Em Direto', 'yetustream' ); ?>
+                        <span class="ssl-tab-dot red"></span> <?php esc_html_e( 'Live', 'yetustream' ); ?>
                     </button>
                     <button type="button" class="ssl-tab-btn" data-filter="scheduled">
-                        📅 <?php esc_html_e( 'Próximos', 'yetustream' ); ?>
+                        📅 <?php esc_html_e( 'Upcoming', 'yetustream' ); ?>
                     </button>
                     <button type="button" class="ssl-tab-btn" data-filter="ended">
-                        🏁 <?php esc_html_e( 'Resultados', 'yetustream' ); ?>
+                        🏁 <?php esc_html_e( 'Results', 'yetustream' ); ?>
                     </button>
                 </div>
             <?php endif; ?>
@@ -554,13 +554,13 @@ class SSL_Shortcode {
                     while ( $query->have_posts() ) :
                         $query->the_post();
                         $match_id    = get_the_ID();
-                        $home_name   = get_post_meta( $match_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
-                        $away_name   = get_post_meta( $match_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
+                        $home_name   = get_post_meta( $match_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+                        $away_name   = get_post_meta( $match_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
                         $home_logo   = get_post_meta( $match_id, '_ssl_team_home_logo', true );
                         $away_logo   = get_post_meta( $match_id, '_ssl_team_away_logo', true );
                         $score_home  = (int) get_post_meta( $match_id, '_ssl_score_home', true );
                         $score_away  = (int) get_post_meta( $match_id, '_ssl_score_away', true );
-                        $period      = get_post_meta( $match_id, '_ssl_match_period', true ) ?: '1ª Parte';
+                        $period      = get_post_meta( $match_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
                         $status      = get_post_meta( $match_id, '_ssl_event_status', true ) ?: 'scheduled';
                         $match_date  = get_post_meta( $match_id, '_ssl_match_date', true );
                         $competition = get_post_meta( $match_id, '_ssl_competition', true );
@@ -580,17 +580,17 @@ class SSL_Shortcode {
                         <div class="ssl-match-card" data-status="<?php echo esc_attr( $status ); ?>">
                             <div class="ssl-card-header">
                                 <span class="ssl-card-comp">
-                                    <?php echo esc_html( $sport_icon . ' ' . ( $competition ?: __( 'Partida Oficial', 'yetustream' ) ) ); ?>
+                                    <?php echo esc_html( $sport_icon . ' ' . ( $competition ?: __( 'Official Match', 'yetustream' ) ) ); ?>
                                 </span>
                                 <?php if ( 'live' === $status ) : ?>
                                     <span class="ssl-badge-live">
-                                        <span class="ssl-live-dot"></span> <?php esc_html_e( 'AO VIVO', 'yetustream' ); ?>
+                                        <span class="ssl-live-dot"></span> <?php esc_html_e( 'LIVE', 'yetustream' ); ?>
                                     </span>
                                 <?php elseif ( 'ended' === $status ) : ?>
-                                    <span class="ssl-badge-ended"><?php esc_html_e( 'TERMINADO', 'yetustream' ); ?></span>
+                                    <span class="ssl-badge-ended"><?php esc_html_e( 'ENDED', 'yetustream' ); ?></span>
                                 <?php else : ?>
                                     <span class="ssl-badge-scheduled">
-                                        <?php echo ! empty( $match_date ) ? esc_html( date_i18n( 'd M • H:i', strtotime( $match_date ) ) ) : esc_html__( 'EM BREVE', 'yetustream' ); ?>
+                                        <?php echo ! empty( $match_date ) ? esc_html( date_i18n( 'd M • H:i', strtotime( $match_date ) ) ) : esc_html__( 'UPCOMING', 'yetustream' ); ?>
                                     </span>
                                 <?php endif; ?>
                             </div>
@@ -630,19 +630,19 @@ class SSL_Shortcode {
                             <div class="ssl-card-footer">
                                 <?php if ( 'ppv_woocommerce' === $access_type && ! ssl_user_can_watch_event( $match_id ) ) : ?>
                                     <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-ticket">
-                                        🎟️ <?php esc_html_e( 'Comprar Bilhete PPV', 'yetustream' ); ?>
+                                        🎟️ <?php esc_html_e( 'Buy PPV Ticket', 'yetustream' ); ?>
                                     </a>
                                 <?php elseif ( 'live' === $status ) : ?>
                                     <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-live">
-                                        🔴 <?php esc_html_e( 'Assistir em Direto', 'yetustream' ); ?>
+                                        🔴 <?php esc_html_e( 'Watch Live', 'yetustream' ); ?>
                                     </a>
                                 <?php elseif ( 'ended' === $status ) : ?>
                                     <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-replay">
-                                        ▶️ <?php esc_html_e( 'Ver Resultados / Resumo', 'yetustream' ); ?>
+                                        ▶️ <?php esc_html_e( 'View Results / Replay', 'yetustream' ); ?>
                                     </a>
                                 <?php else : ?>
                                     <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-details">
-                                        📅 <?php esc_html_e( 'Detalhes & Lembrete', 'yetustream' ); ?>
+                                        📅 <?php esc_html_e( 'Details & Reminder', 'yetustream' ); ?>
                                     </a>
                                 <?php endif; ?>
                             </div>
@@ -654,8 +654,8 @@ class SSL_Shortcode {
                     ?>
                     <div class="ssl-empty-matches" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b; background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1;">
                         <span style="font-size: 32px; display: block; margin-bottom: 8px;">⚽</span>
-                        <strong><?php esc_html_e( 'Nenhuma partida encontrada.', 'yetustream' ); ?></strong>
-                        <p style="margin: 4px 0 0; font-size: 13px;"><?php esc_html_e( 'Volte mais tarde para novas transmissões.', 'yetustream' ); ?></p>
+                        <strong><?php esc_html_e( 'No matches found.', 'yetustream' ); ?></strong>
+                        <p style="margin: 4px 0 0; font-size: 13px;"><?php esc_html_e( 'Please check back later for new broadcasts.', 'yetustream' ); ?></p>
                     </div>
                 <?php endif; ?>
             </div>
@@ -714,8 +714,8 @@ class SSL_Shortcode {
 
         $events_json = get_post_meta( $post_id, '_ssl_events_log', true ) ?: '[]';
         $events_list = json_decode( $events_json, true ) ?: array();
-        $team_home   = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Casa', 'yetustream' );
-        $team_away   = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Visitante', 'yetustream' );
+        $team_home   = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+        $team_away   = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
         $sport_type  = get_post_meta( $post_id, '_ssl_sport_type', true ) ?: 'football';
         $sport_cfg   = class_exists( 'SSL_Operator' ) ? SSL_Operator::get_sport_config( $sport_type ) : array();
 
@@ -731,12 +731,12 @@ class SSL_Shortcode {
              data-team-home="<?php echo esc_attr( $team_home ); ?>"
              data-team-away="<?php echo esc_attr( $team_away ); ?>">
             <div class="ssl-timeline-header">
-                <h4>⏱️ <?php esc_html_e( 'Linha do Tempo da Partida', 'yetustream' ); ?></h4>
-                <span class="ssl-timeline-live-tag"><?php esc_html_e( 'Tempo Real', 'yetustream' ); ?></span>
+                <h4>⏱️ <?php esc_html_e( 'Match Events Timeline', 'yetustream' ); ?></h4>
+                <span class="ssl-timeline-live-tag"><?php esc_html_e( 'Real-Time', 'yetustream' ); ?></span>
             </div>
 
             <p class="ssl-timeline-empty" style="<?php echo empty( $events_list ) ? '' : 'display:none;'; ?> text-align: center; color: #64748b; font-size: 13px; padding: 20px 0;">
-                <?php esc_html_e( 'Ainda sem acontecimentos registados na partida.', 'yetustream' ); ?>
+                <?php esc_html_e( 'No match events recorded yet.', 'yetustream' ); ?>
             </p>
 
             <div class="ssl-timeline-items" style="<?php echo empty( $events_list ) ? 'display:none;' : ''; ?>">
@@ -800,13 +800,13 @@ class SSL_Shortcode {
 
         $this->enqueue_player_assets();
 
-        $team_home    = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Casa', 'yetustream' );
-        $team_away    = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Visitante', 'yetustream' );
+        $team_home    = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+        $team_away    = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
         $home_logo    = get_post_meta( $post_id, '_ssl_team_home_logo', true );
         $away_logo    = get_post_meta( $post_id, '_ssl_team_away_logo', true );
         $score_home   = (int) get_post_meta( $post_id, '_ssl_score_home', true );
         $score_away   = (int) get_post_meta( $post_id, '_ssl_score_away', true );
-        $period       = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
+        $period       = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
         $event_status = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
         $score_url    = rest_url( 'yetustream/v1/score/' . $post_id );
         $is_live      = ( 'live' === $event_status );
@@ -817,7 +817,7 @@ class SSL_Shortcode {
             <div class="ssl-board-top">
                 <span class="ssl-live-indicator <?php echo $is_live ? 'is-live' : ''; ?>">
                     <span class="ssl-live-dot"></span>
-                    <span class="ssl-live-text"><?php echo $is_live ? esc_html__( 'AO VIVO', 'yetustream' ) : ( 'ended' === $event_status ? esc_html__( 'TERMINADO', 'yetustream' ) : esc_html__( 'EM BREVE', 'yetustream' ) ); ?></span>
+                    <span class="ssl-live-text"><?php echo $is_live ? esc_html__( 'LIVE', 'yetustream' ) : ( 'ended' === $event_status ? esc_html__( 'ENDED', 'yetustream' ) : esc_html__( 'UPCOMING', 'yetustream' ) ); ?></span>
                 </span>
                 <span class="ssl-period-badge" id="ssl-period-<?php echo esc_attr( $post_id ); ?>"><?php echo esc_html( $period ); ?></span>
             </div>
@@ -904,6 +904,18 @@ class SSL_Shortcode {
             array( 'hls-js' ),
             $ver_js,
             true
+        );
+
+        wp_localize_script(
+            'ssl-player-js',
+            'YetuStreamPlayerI18n',
+            array(
+                'live'               => __( 'LIVE', 'yetustream' ),
+                'ended'              => __( 'ENDED', 'yetustream' ),
+                'upcoming'           => __( 'UPCOMING', 'yetustream' ),
+                'broadcastEnded'     => __( 'Broadcast ended. Thank you for watching!', 'yetustream' ),
+                'waitingLiveSignal'  => __( 'Waiting for the live broadcast signal...', 'yetustream' ),
+            )
         );
     }
 }

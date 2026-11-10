@@ -130,6 +130,10 @@ def main():
     # Copiar templates
     shutil.copytree(os.path.join(PRO_PLUGIN_DIR, "templates"), os.path.join(LITE_DIR, "templates"))
 
+    # Copiar languages se existir
+    if os.path.exists(os.path.join(PRO_PLUGIN_DIR, "languages")):
+        shutil.copytree(os.path.join(PRO_PLUGIN_DIR, "languages"), os.path.join(LITE_DIR, "languages"))
+
     # 2. Gerar o ficheiro principal yetustream-lite.php com cabeçalho oficial
     print("▶ [2/4] A gerar cabeçalho oficial do plugin (yetustream-lite.php)...")
     pro_main_file = os.path.join(PRO_PLUGIN_DIR, "yetustream.php")
@@ -141,7 +145,7 @@ def main():
 /**
  * Plugin Name:       YetuStream Lite — Live Sports Streaming & Scoreboard
  * Plugin URI:        https://yetustream.com
- * Description:       Plataforma de transmissão desportiva ao vivo de alta performance para WordPress com Low-Latency HLS, placar ao vivo sincronizado e integração com OBS Studio.
+ * Description:       Professional live sports broadcasting plugin for WordPress with Low-Latency HLS, synchronized real-time scoreboards, and OBS Studio integration.
  * Version:           1.0.0
  * Author:            YetuStream Team
  * Author URI:        https://yetustream.com

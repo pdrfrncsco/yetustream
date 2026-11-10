@@ -416,16 +416,16 @@ class SSL_API {
         $post    = get_post( $post_id );
 
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
-        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Equipa Casa', 'yetustream' );
-        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Equipa Visitante', 'yetustream' );
+        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
         $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
         $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
         $score_home     = (int) get_post_meta( $post_id, '_ssl_score_home', true );
         $score_away     = (int) get_post_meta( $post_id, '_ssl_score_away', true );
-        $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
+        $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
         $event_status   = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
         $channel_slug   = get_post_meta( $post_id, '_ssl_channel_slug', true );
         $sport_type     = get_post_meta( $post_id, '_ssl_sport_type', true ) ?: 'football';
@@ -658,7 +658,7 @@ class SSL_API {
             if ( ! in_array( $ev_type, $valid_types, true ) ) {
                 return new WP_REST_Response( array(
                     'error'   => 'invalid_event_type',
-                    'message' => sprintf( __( 'Tipo de evento "%s" não é válido para a modalidade %s.', 'yetustream' ), $ev_type, $sport_type ),
+                    'message' => sprintf( __( 'Event type "%1$s" is not valid for sport %2$s.', 'yetustream' ), $ev_type, $sport_type ),
                 ), 400 );
             }
 
@@ -666,7 +666,7 @@ class SSL_API {
             if ( count( $events_list ) >= 100 ) {
                 return new WP_REST_Response( array(
                     'error'   => 'limit_reached',
-                    'message' => __( 'Limite máximo de 100 acontecimentos atingido para esta partida.', 'yetustream' ),
+                    'message' => __( 'Maximum limit of 100 match events reached for this match.', 'yetustream' ),
                 ), 400 );
             }
 
@@ -688,7 +688,7 @@ class SSL_API {
             return new WP_REST_Response( array(
                 'status'  => 'OK',
                 'event'   => $new_event,
-                'message' => 'Evento adicionado com sucesso.',
+                'message' => __( 'Event added successfully.', 'yetustream' ),
             ), 200 );
         } elseif ( 'delete_event' === $action ) {
             $event_id = sanitize_text_field( $params['event_id'] ?? '' );
@@ -700,11 +700,11 @@ class SSL_API {
 
             return new WP_REST_Response( array(
                 'status'  => 'OK',
-                'message' => 'Evento removido com sucesso.',
+                'message' => __( 'Event removed successfully.', 'yetustream' ),
             ), 200 );
         }
 
-        return new WP_REST_Response( array( 'error' => 'Ação de evento inválida' ), 400 );
+        return new WP_REST_Response( array( 'error' => __( 'Invalid event action', 'yetustream' ) ), 400 );
     }
 
     /**
@@ -718,7 +718,7 @@ class SSL_API {
         $post    = get_post( $post_id );
 
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
         $new_token = wp_generate_password( 32, false );
@@ -730,7 +730,7 @@ class SSL_API {
             'status'     => 'OK',
             'token'      => $new_token,
             'public_url' => $public_url,
-            'message'    => __( 'Chave de segurança do operador regenerada com sucesso.', 'yetustream' ),
+            'message'    => __( 'Operator security key regenerated successfully.', 'yetustream' ),
         ), 200 );
     }
 
@@ -745,7 +745,7 @@ class SSL_API {
         $post    = get_post( $post_id );
 
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
         $params = $request->get_json_params() ?: $request->get_params();
@@ -784,15 +784,15 @@ class SSL_API {
             if ( ( $sets_score['home'] ?? 0 ) >= 3 || ( $sets_score['away'] ?? 0 ) >= 3 ) {
                 $match_ended = true;
                 update_post_meta( $post_id, '_ssl_event_status', 'ended' );
-                update_post_meta( $post_id, '_ssl_match_period', 'Terminado' );
+                update_post_meta( $post_id, '_ssl_match_period', __( 'Ended', 'yetustream' ) );
             } else {
-                $next_label = ( 5 === $next_set ) ? '5º Set (Tie-Break)' : "{$next_set}º Set";
+                $next_label = ( 5 === $next_set ) ? __( '5th Set (Tie-Break)', 'yetustream' ) : sprintf( __( '%dth Set', 'yetustream' ), $next_set );
                 update_post_meta( $post_id, '_ssl_match_period', $next_label );
             }
 
             // Registar evento no log
-            $team_name_h = get_post_meta( $post_id, '_ssl_team_home', true ) ?: 'Casa';
-            $team_name_a = get_post_meta( $post_id, '_ssl_team_away', true ) ?: 'Visitante';
+            $team_name_h = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+            $team_name_a = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
             $win_label   = ( 'home' === $winner ) ? $team_name_h : $team_name_a;
 
             $events_json = get_post_meta( $post_id, '_ssl_events_log', true ) ?: '[]';
@@ -802,8 +802,8 @@ class SSL_API {
                 'type'       => 'set_won',
                 'team'       => $winner,
                 'minute'     => $curr_set,
-                'player'     => sprintf( __( 'Set %d Vencido (%d-%d)', 'yetustream' ), $curr_set, $score_h, $score_a ),
-                'extra_info' => sprintf( __( 'Sets acumulados: %d-%d', 'yetustream' ), $sets_score['home'], $sets_score['away'] ),
+                'player'     => sprintf( __( 'Set %1$d Won (%2$d-%3$d)', 'yetustream' ), $curr_set, $score_h, $score_a ),
+                'extra_info' => sprintf( __( 'Sets record: %1$d-%2$d', 'yetustream' ), $sets_score['home'], $sets_score['away'] ),
                 'created_at' => time(),
             );
             update_post_meta( $post_id, '_ssl_events_log', wp_json_encode( $events_list ) );
@@ -817,10 +817,10 @@ class SSL_API {
                 'status'      => 'OK',
                 'sets_score'  => $sets_score,
                 'match_ended' => $match_ended,
-                'message'     => sprintf( __( 'Set %d concluído com sucesso.', 'yetustream' ), $curr_set ),
+                'message'     => sprintf( __( 'Set %d concluded successfully.', 'yetustream' ), $curr_set ),
             ), 200 );
         }
 
-        return new WP_REST_Response( array( 'error' => 'Ação de set inválida' ), 400 );
+        return new WP_REST_Response( array( 'error' => __( 'Invalid set action', 'yetustream' ) ), 400 );
     }
 }
