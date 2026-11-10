@@ -45,7 +45,7 @@ Copie e cole o código HTML abaixo na caixa **Description** do formulário do Co
 <h3>⚡ Key Features at a Glance</h3>
 
 <ul>
-  <li><strong>Scoreboard Customizer Engine (v1.4.0):</strong> 5 visual themes (Glassmorphism, TV Broadcast, Minimal, Digital LED, Ticker Bar), 5 screen positions, 3 scales, and granular visibility toggles.</li>
+  <li><strong>Scoreboard Customizer Engine (v1.5.0):</strong> 5 visual themes (Glassmorphism, TV Broadcast, Minimal, Digital LED, Ticker Bar), 5 screen positions, 3 scales, and granular visibility toggles.</li>
   <li><strong>Viewer On/Off Scoreboard Toggle:</strong> Interactive button letting viewers hide/show the scoreboard on screen anytime.</li>
   <li><strong>Pre-Live Video Spot (WordPress Media Library):</strong> Loop promotional teaser MP4 videos before the match with seamless zero-reload switch to live HLS when the stream starts!</li>
   <li><strong>Theatre Mode Web-Fullscreen:</strong> Full-screen viewing on iPhone / iOS Safari and Android without losing floating overlays and graphics.</li>

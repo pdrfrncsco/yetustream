@@ -20,7 +20,7 @@ if ( ! defined( 'YETUSTREAM_IS_LITE' ) ) {
     define( 'YETUSTREAM_IS_LITE', true );
 }
 
-define( 'YETUSTREAM_VERSION', '1.4.0' );
+define( 'YETUSTREAM_VERSION', '1.5.0' );
 define( 'YETUSTREAM_FILE', __FILE__ );
 define( 'YETUSTREAM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YETUSTREAM_URL', plugin_dir_url( __FILE__ ) );

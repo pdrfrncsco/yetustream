@@ -15,7 +15,7 @@
             <button class="mobile-toggle-btn" id="mobile-toggle-btn" aria-label="Toggle navigation">☰</button>
             <div class="doc-logo-badge">📡</div>
             <div class="doc-logo-text">YetuStream <span>PRO</span></div>
-            <span class="doc-logo-version">v1.4.0</span>
+            <span class="doc-logo-version">v1.5.0</span>
         </div>
         <div class="doc-header-nav">
             <span class="doc-badge-pill">Envato Quality Verified</span>
@@ -425,26 +425,48 @@
 
             <!-- 11. Live Operator Console -->
             <section id="operator-console" class="doc-section">
-                <h2 class="doc-h2">🎛️ Live Match Operator Console</h2>
+                <h2 class="doc-h2">🎛️ Live Match Operator Console & Mobile Ergonomics</h2>
                 <p>
-                    YetuStream includes a mobile-friendly, tablet-optimized operator console designed for stadium officials, referees, or commentators.
+                    YetuStream includes a high-performance, mobile-first courtside operator console designed for referees, stadium officials, commentators, and field operators. It can be accessed within the WordPress admin or directly on any mobile device/tablet via a secure zero-login link.
                 </p>
+
+                <div class="doc-callout doc-callout-info">
+                    <strong>📱 Mobile Thumb Dock & Responsive Ergonomics:</strong>
+                    On mobile smartphones (iOS & Android), the operator console automatically activates the <strong>Thumb Dock</strong> — a sticky bottom navigation bar placing score buttons, clock toggles, and incident launchers within natural thumb reach, optimized for one-handed operation under bright stadium sunlight.
+                </div>
+
+                <h3 class="doc-h3">1. Key Operator Capabilities</h3>
                 <ul>
-                    <li><strong>Access:</strong> From any match edit screen, click <strong>Abrir Painel do Operador</strong> or navigate to <code>/wp-admin/admin.php?page=yetustream-operator&event_id=ID</code>.</li>
-                    <li><strong>Controls:</strong>
+                    <li><strong>Zero-Login Field Access via Signed Token:</strong> Generate a public operator link (<code>/wp-admin/admin-ajax.php?action=yetustream_operator_view&token=...</code>) allowing remote officials to operate the match without requiring WordPress administrative credentials.</li>
+                    <li><strong>One-Click Security Token Regeneration:</strong> If a token link is shared or compromised, click <strong>"Regenerar Chave"</strong> to instantly invalidate old sessions and issue a fresh 64-character cryptographic token.</li>
+                    <li><strong>Multi-Sport Adaptability:</strong> Dynamically morphs buttons and rules according to the selected sport:
                         <ul>
-                            <li><strong>Score Counter:</strong> Instant +1 / -1 buttons for Home and Away teams.</li>
-                            <li><strong>Match Clock:</strong> Start, Pause, Reset, and add Stoppage Time (+1', +2', +3', +5').</li>
-                            <li><strong>Period Switcher:</strong> 1st Half, Halftime, 2nd Half, Extra Time, Penalties, Ended.</li>
-                            <li><strong>Live Match Events:</strong> Record goals, scorers, yellow cards, red cards, and substitutions with instant broadcast toasts.</li>
+                            <li><strong>Futebol:</strong> +1/-1 goals, stoppage time adder (+1', +2', +3', +5'), halves & extra time.</li>
+                            <li><strong>Basquetebol:</strong> +1, +2, +3 point scoring, team fouls (faltas coletivas), quarter counter, timeouts.</li>
+                            <li><strong>Futsal:</strong> Accumulated fouls counter (5-foul limit trigger), stop-clock controls.</li>
+                            <li><strong>Andebol:</strong> Rapid goal counter, 2-minute exclusion timers (exclusões).</li>
+                            <li><strong>Voleibol:</strong> Set points tracking, set winner finalization, past set history chips.</li>
                         </ul>
                     </li>
+                    <li><strong>Bottom-Sheet Event Modals:</strong> Incident registration modals (goals, cards, substitutions, fouls) slide up smoothly as bottom sheets, automatically adapting to mobile virtual keyboards without scrolling jitter.</li>
+                    <li><strong>Web Audio API Synthesizer Feedback:</strong> Crisp synthesized sound chimes (Goal fanfare, Whistle, Error beep, Success blip) provide immediate tactile/auditory confirmation without loading heavy external audio files.</li>
+                    <li><strong>Quick Undo (4.5s Buffer):</strong> Instant floating undo snackbar to immediately reverse accidental score changes or mislogged incidents.</li>
+                    <li><strong>Connection Status & Heartbeat Monitor:</strong> Real-time latency and connection indicator (Online 🟢 / Reconnecting 🟡) ensuring data synchronization with the server.</li>
+                </ul>
+
+                <h3 class="doc-h3">2. Accessing the Console</h3>
+                <p>
+                    From any Match Edit screen in WordPress (<strong>Jogos &gt; Todos os Jogos</strong>), locate the <strong>"Painel do Operador"</strong> metabox:
+                </p>
+                <ul>
+                    <li>Click <strong>"Abrir Painel do Operador"</strong> for the admin-authenticated view.</li>
+                    <li>Click <strong>"Copiar Link Móvel (Sem Login)"</strong> to send the link to a courtside assistant via WhatsApp or QR Code.</li>
                 </ul>
             </section>
 
             <!-- 12. Scoreboard, Customizer, Mobile & Pre-Live Spot -->
             <section id="scoreboard-player" class="doc-section">
-                <h2 class="doc-h2">⏱️ Scoreboard Customizer, Mobile UX & Pre-Live Spot (v1.4.0)</h2>
+                <h2 class="doc-h2">⏱️ Scoreboard Customizer, Mobile UX & Pre-Live Spot (v1.5.0)</h2>
                 <p>YetuStream PRO features the most customizable HTML5 sports player on WordPress, with broadcast-grade styling, seamless pre-show automation, and rock-solid mobile compatibility:</p>
 
                 <h3 class="doc-h3">1. Scoreboard Customizer Engine (5 Themes, 5 Positions, 3 Scales)</h3>
@@ -510,7 +532,7 @@
 
             <!-- 12.1. Shortcodes, Match Grid & Timeline Guide -->
             <section id="shortcodes-guide" class="doc-section">
-                <h2 class="doc-h2">🌐 Shortcodes, Fixtures Grid & Timeline Guide</h2>
+                <h2 class="doc-h2">🌐 Shortcodes, Fixtures Grid & Dynamic Timeline Guide</h2>
                 <p>Embed the live player, fixtures grid, match timelines, or standalone scoreboards anywhere in your theme, Elementor, or Gutenberg blocks:</p>
 
                 <h3 class="doc-h3">1. Live Matches Grid Shortcode</h3>
@@ -525,11 +547,24 @@
 
                 <h3 class="doc-h3">2. Single Player Shortcode</h3>
                 <pre class="doc-code"><code>[yetustream_player id="123"]</code></pre>
-                <p>Embeds the low-latency HLS video player with scoreboard overlay for match ID <code>123</code> (or the current post if used inside single template).</p>
+                <p>Embeds the low-latency HLS video player with scoreboard overlay for match ID <code>123</code> (or the current post if used inside single template). Features 5 TV themes, Pre-Live video spot, cinema mode, and sponsor overlays.</p>
 
-                <h3 class="doc-h3">3. Match Events Timeline Shortcode</h3>
-                <pre class="doc-code"><code>[yetustream_timeline id="123"]</code></pre>
-                <p>Displays a vertical sports timeline with chronological match events (goals, yellow/red cards, substitutions) with team badges and minute markers.</p>
+                <h3 class="doc-h3">3. Match Events Dynamic Timeline Shortcode (Auto-Updating)</h3>
+                <pre class="doc-code"><code>[yetustream_timeline id="123" auto_refresh="true" refresh_interval="5"]</code></pre>
+                <p>
+                    Displays an interactive vertical sports timeline with chronological match events (goals, points, cards, substitutions, sets).
+                </p>
+                <div class="doc-callout doc-callout-info">
+                    <strong>⚡ Atualização em Tempo Real (Zero F5):</strong>
+                    Com <code>auto_refresh="true"</code>, os espetadores na página recebem novos lances e atualizações registadas pelo operador instantaneamente (polling automático assíncrono a cada 3 a 5 segundos) sem precisarem de recarregar a página! Novos eventos entram com animação suave de destaque luminoso.
+                </div>
+                <ul>
+                    <li><code>id</code>: ID da partida (ou automático na página de jogo).</li>
+                    <li><code>auto_refresh</code>: <code>true</code> (padrão) ou <code>false</code> para desativar polling.</li>
+                    <li><code>refresh_interval</code>: Intervalo de consulta em segundos (padrão: <code>5</code>).</li>
+                    <li><code>limit</code>: Número máximo de eventos (padrão: <code>50</code>).</li>
+                    <li><code>theme</code>: <code>dark</code> (padrão desportivo) ou <code>light</code>.</li>
+                </ul>
 
                 <h3 class="doc-h3">4. Standalone Scoreboard Shortcode</h3>
                 <pre class="doc-code"><code>[yetustream_scoreboard id="123"]</code></pre>
@@ -559,45 +594,58 @@
 
             <!-- 14. Multi-Sports -->
             <section id="multi-sports" class="doc-section">
-                <h2 class="doc-h2">🏅 Multi-Sports Configuration</h2>
-                <p>YetuStream adapts to your league's sport with a single dropdown selection in the match editor:</p>
+                <h2 class="doc-h2">🏅 Multi-Sports Engine & Rule Sets</h2>
+                <p>
+                    YetuStream features a modular multi-sport engine that tailors the video player scoreboard overlay, match events timeline, and courtside operator console to the exact official rules of 5 premier sports:
+                </p>
+
                 <div class="doc-table-wrap">
                     <table class="doc-table">
                         <thead>
                             <tr>
-                                <th>Sport</th>
-                                <th>Standard Match Duration</th>
-                                <th>Period Divisions</th>
+                                <th>Modalidade</th>
+                                <th>Estrutura de Tempo & Períodos</th>
+                                <th>Sistema de Pontuação & Ações</th>
+                                <th>Funcionalidades Especiais</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>⚽ <strong>Futebol</strong></td>
-                                <td>90 Minutes (+ Stoppage)</td>
-                                <td>1ª Parte, Intervalo, 2ª Parte, Prolongamento, Penáltis</td>
+                                <td>⚽ <strong>Futebol (Soccer)</strong></td>
+                                <td>2x 45 min (+ Descontos)<br>Prolongamento (2x 15 min)<br>Desempate por Penáltis</td>
+                                <td>Golos (+1 / -1)</td>
+                                <td>Cartões Amarelos/Vermelhos, Marcador do Golo, Assistência, Minuto de Compensação (+1', +2', +3', +5'), Substituições.</td>
                             </tr>
                             <tr>
-                                <td>🏀 <strong>Basquetebol</strong></td>
-                                <td>48 / 40 Minutes</td>
-                                <td>1º Quarto, 2º Quarto, Intervalo, 3º Quarto, 4º Quarto, Overtime</td>
+                                <td>🏀 <strong>Basquetebol (Basketball)</strong></td>
+                                <td>4x 10 min (FIBA) / 4x 12 min (NBA)<br>Overtime (+5 min)</td>
+                                <td>Lances Livres (+1)<br>Cestos de Campo (+2)<br>Triplos (+3)</td>
+                                <td>Faltas de Equipa (Bónus no 5º lance), Descontos de Tempo (Timeouts), Faltas Técnicas e Desqualificantes.</td>
                             </tr>
                             <tr>
                                 <td>🥅 <strong>Futsal</strong></td>
-                                <td>40 Minutes (2x 20 min)</td>
-                                <td>1ª Parte, Intervalo, 2ª Parte</td>
+                                <td>2x 20 min (Tempo Útil Cronometrado)<br>Pausa Técnica (1 min/período)</td>
+                                <td>Golos (+1 / -1)</td>
+                                <td>Faltas Acumuladas com alerta visual ao atingir a 5ª falta (Livre Direto de 10 metros a partir da 6ª falta), Guarda-Redes Avançado.</td>
                             </tr>
                             <tr>
-                                <td>🤾 <strong>Andebol</strong></td>
-                                <td>60 Minutes (2x 30 min)</td>
-                                <td>1ª Parte, Intervalo, 2ª Parte</td>
+                                <td>🤾 <strong>Andebol (Handball)</strong></td>
+                                <td>2x 30 min<br>Prolongamento (2x 5 min)</td>
+                                <td>Golos (+1 / -1)</td>
+                                <td>Exclusões Temporárias de 2 Minutos (com temporizador de suspensão), Cartões Amarelos, Vermelhos e Cartão Azul (Relatório Disciplinar).</td>
                             </tr>
                             <tr>
-                                <td>🏐 <strong>Voleibol</strong></td>
-                                <td>Best of 5 Sets</td>
-                                <td>1º Set, 2º Set, 3º Set, 4º Set, 5º Set / Tie-Break</td>
+                                <td>🏐 <strong>Voleibol (Volleyball)</strong></td>
+                                <td>Melhor de 5 Sets<br>Sets 1 a 4 até aos 25 pts<br>Set 5 (Tie-break) até aos 15 pts</td>
+                                <td>Pontos (+1 / -1)<br>Diferença mínima de 2 pontos</td>
+                                <td>Motor de Sets completo com histórico visual dos sets anteriores (ex: <code>Set 1: 25-23</code>), registo automático de Sets Ganhos (Home Sets vs Away Sets).</td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+
+                <div class="doc-callout doc-callout-tip">
+                    <strong>💡 Configuração Automática:</strong> Ao selecionar a modalidade nas Opções da Partida, o YetuStream reconfigura instantaneamente as opções da consola do operador e a renderização gráfica no player HLS.
                 </div>
             </section>
 
@@ -649,6 +697,33 @@
                             </tr>
                         </thead>
                         <tbody>
+                            <tr>
+                                <td><strong>v1.5.0</strong><br><span style="background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">LATEST</span></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • <strong>Multi-Sport Live Operator Engine:</strong> Tailored period structures, scoring buttons, and incident sets for Football, Futsal, Basketball, Handball, and Volleyball.<br>
+                                    • <strong>Mobile Thumb Dock:</strong> Fixed courtside bottom dock with 1-tap touch targets for home/away scoring, clock start/pause, and quick event logging.<br>
+                                    • <strong>Bottom-Sheet Incident Drawers:</strong> Slide-up modal drawers resilient to virtual mobile keyboards on iOS and Android.<br>
+                                    • <strong>Real-Time Dynamic Timeline:</strong> Instant automatic event rendering (polling every 3.5s) without requiring viewers to reload the page (F5), complete with glow/pulse entry animation.<br>
+                                    • <strong>Volleyball Sets Engine:</strong> Full set-by-set tracker with past set chips (e.g. <code>Set 1: 25-20</code>), sets won count, and set conclusion modal.<br>
+                                    • <strong>Security Token Rotation:</strong> Instant courtside secret token regeneration (<code>/operator/regen-token/{id}</code>) with zero interruption.<br>
+                                    • <strong>Web Audio API Acoustic Feedback:</strong> Melodic synthesizer beeps for score, period, and undo actions without MP3 file downloads.<br>
+                                    • <strong>4.5-Second Quick Undo:</strong> Single-tap cancellation on accidental score increments.<br>
+                                    • <strong>REST API Sport Validation:</strong> Rejects incompatible event types per sport (e.g. blocks goals in volleyball).
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.4.0</strong></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • <strong>Scoreboard Customizer Engine:</strong> 5 visual TV themes (Glassmorphism, TV Broadcast, Minimalist, Digital LED, Ticker Bar), 5 screen positions, 3 scales, and granular visibility switches.<br>
+                                    • <strong>Pre-Live Video Spot without OBS:</strong> Direct WordPress media library video playback while awaiting live stream, with browser-compliant muted autoplay and floating unmute button.<br>
+                                    • <strong>Sponsor Banners & Watermarks:</strong> Configurable fixed or auto-dismiss duration with custom positioning.<br>
+                                    • <strong>Cinema Mode (Web-Fullscreen):</strong> Mobile-optimized full-width immersion preserving the floating live scoreboard.<br>
+                                    • <strong>CodeCanyon PRO vs WordPress.org Lite:</strong> Strict license gating, visual upgrade banners, and official distribution build pipeline.<br>
+                                    • <strong>Dynamic Asset Cache-Busting:</strong> Replaced static version strings with <code>filemtime</code> in admin and player assets.
+                                </td>
+                            </tr>
                             <tr>
                                 <td><strong>v1.3.0</strong></td>
                                 <td>November 2026</td>

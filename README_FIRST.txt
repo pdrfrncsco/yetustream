@@ -1,7 +1,7 @@
 ================================================================================
 YETUSTREAM PRO — DECOUPLED LIVE SPORTS STREAMING PLATFORM
 ================================================================================
-Version: 1.4.0
+Version:           1.5.0
 Author: YetuStream Team
 Sold exclusively on CodeCanyon / Envato Market
 ================================================================================

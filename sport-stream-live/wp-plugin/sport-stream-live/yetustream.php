@@ -3,7 +3,7 @@
  * Plugin Name:       YetuStream
  * Plugin URI:        https://yetustream.com
  * Description:       Plataforma profissional de transmissão desportiva ao vivo de alta performance. Separação de Media Plane (MediaMTX em Docker na VPS) e Control Plane (WordPress), com Low-Latency HLS, WebRTC, placar ao vivo, cronómetro e bilhética Pay-Per-View com WooCommerce.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Author:            YetuStream Team
  * Author URI:        https://yetustream.com
  * License:           GPL v2 or later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Definição de constantes principais
-define( 'YETUSTREAM_VERSION', '1.4.0' );
+define( 'YETUSTREAM_VERSION', '1.5.0' );
 define( 'YETUSTREAM_FILE', __FILE__ );
 define( 'YETUSTREAM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YETUSTREAM_URL', plugin_dir_url( __FILE__ ) );
