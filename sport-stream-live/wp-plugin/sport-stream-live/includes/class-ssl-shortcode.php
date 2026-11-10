@@ -710,27 +710,38 @@ class SSL_Shortcode {
         }
 
         $this->enqueue_styles();
+        $this->enqueue_player_assets();
 
         $events_json = get_post_meta( $post_id, '_ssl_events_log', true ) ?: '[]';
         $events_list = json_decode( $events_json, true ) ?: array();
         $team_home   = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Casa', 'yetustream' );
         $team_away   = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Visitante', 'yetustream' );
+        $sport_type  = get_post_meta( $post_id, '_ssl_sport_type', true ) ?: 'football';
+        $sport_cfg   = class_exists( 'SSL_Operator' ) ? SSL_Operator::get_sport_config( $sport_type ) : array();
+
+        $score_url   = rest_url( 'yetustream/v1/score/' . $post_id );
 
         ob_start();
         ?>
-        <div class="ssl-timeline-box" id="ssl-timeline-box-<?php echo esc_attr( $post_id ); ?>">
+        <div class="ssl-timeline-box" 
+             id="ssl-timeline-box-<?php echo esc_attr( $post_id ); ?>"
+             data-event-id="<?php echo esc_attr( $post_id ); ?>"
+             data-score-url="<?php echo esc_url( $score_url ); ?>"
+             data-sport-type="<?php echo esc_attr( $sport_type ); ?>"
+             data-team-home="<?php echo esc_attr( $team_home ); ?>"
+             data-team-away="<?php echo esc_attr( $team_away ); ?>">
             <div class="ssl-timeline-header">
                 <h4>⏱️ <?php esc_html_e( 'Linha do Tempo da Partida', 'yetustream' ); ?></h4>
                 <span class="ssl-timeline-live-tag"><?php esc_html_e( 'Tempo Real', 'yetustream' ); ?></span>
             </div>
 
-            <?php if ( empty( $events_list ) ) : ?>
-                <p class="ssl-timeline-empty" style="text-align: center; color: #64748b; font-size: 13px; padding: 20px 0;">
-                    <?php esc_html_e( 'Ainda sem acontecimentos registados na partida.', 'yetustream' ); ?>
-                </p>
-            <?php else : ?>
-                <div class="ssl-timeline-items">
-                    <?php
+            <p class="ssl-timeline-empty" style="<?php echo empty( $events_list ) ? '' : 'display:none;'; ?> text-align: center; color: #64748b; font-size: 13px; padding: 20px 0;">
+                <?php esc_html_e( 'Ainda sem acontecimentos registados na partida.', 'yetustream' ); ?>
+            </p>
+
+            <div class="ssl-timeline-items" style="<?php echo empty( $events_list ) ? 'display:none;' : ''; ?>">
+                <?php
+                if ( ! empty( $events_list ) ) {
                     // Ordem cronológica invertida (mais recente primeiro)
                     $reversed_events = array_reverse( $events_list );
                     foreach ( $reversed_events as $ev ) :
@@ -739,31 +750,29 @@ class SSL_Shortcode {
                         $ev_type   = $ev['type'] ?? 'goal';
                         $min       = $ev['minute'] ?? '0';
                         $player    = $ev['player'] ?? '';
+                        $extra     = $ev['extra_info'] ?? '';
 
-                        $icon = '⚽';
-                        $label = __( 'Golo', 'yetustream' );
-                        if ( 'yellow_card' === $ev_type ) {
-                            $icon  = '🟨';
-                            $label = __( 'Cartão Amarelo', 'yetustream' );
-                        } elseif ( 'red_card' === $ev_type ) {
-                            $icon  = '🟥';
-                            $label = __( 'Cartão Vermelho', 'yetustream' );
-                        } elseif ( 'sub' === $ev_type ) {
-                            $icon  = '🔄';
-                            $label = __( 'Substituição', 'yetustream' );
-                        }
+                        $ev_info   = $sport_cfg['event_types'][ $ev_type ] ?? null;
+                        $icon      = $ev_info['emoji'] ?? '⚡';
+                        $label     = $ev_info['label'] ?? ucfirst( str_replace( '_', ' ', $ev_type ) );
                         ?>
-                        <div class="ssl-timeline-item <?php echo $is_home ? 'ssl-side-home' : 'ssl-side-away'; ?>">
+                        <div class="ssl-timeline-item <?php echo $is_home ? 'ssl-side-home' : 'ssl-side-away'; ?>" data-event-id="<?php echo esc_attr( $ev['id'] ?? '' ); ?>">
                             <span class="ssl-timeline-minute"><?php echo esc_html( $min . "'" ); ?></span>
                             <span class="ssl-timeline-icon"><?php echo esc_html( $icon ); ?></span>
                             <div class="ssl-timeline-details">
                                 <strong class="ssl-timeline-team"><?php echo esc_html( $team_name ); ?></strong>
-                                <span class="ssl-timeline-desc"><?php echo esc_html( $label . ( $player ? ': ' . $player : '' ) ); ?></span>
+                                <span class="ssl-timeline-desc">
+                                    <?php echo esc_html( $label . ( $player ? ': ' . $player : '' ) ); ?>
+                                    <?php if ( ! empty( $extra ) ) : ?>
+                                        <small>(<?php echo esc_html( $extra ); ?>)</small>
+                                    <?php endif; ?>
+                                </span>
                             </div>
                         </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+                    <?php endforeach;
+                }
+                ?>
+            </div>
         </div>
         <?php
         return ob_get_clean();

@@ -1,5 +1,9 @@
 /**
- * KyandaStream Live — Consola do Operador de Partida (JS Controller)
+ * YetuStream — Consola do Operador de Partida ao Vivo (JS Controller)
+ * Suporte Multi-Desporto: Futebol, Futsal, Basquetebol, Andebol, Voleibol
+ * Sets, Cronómetro, Validação, Áudio Sintetizado e Undo Rápido
+ *
+ * @package YetuStream
  */
 (function() {
     'use strict';
@@ -9,10 +13,24 @@
         if (!app) return;
 
         const eventId = app.getAttribute('data-event-id');
-        const token = app.getAttribute('data-token');
+        let token = app.getAttribute('data-token');
         const restUrl = app.getAttribute('data-rest-url');
-        const teamHome = app.getAttribute('data-team-home');
-        const teamAway = app.getAttribute('data-team-away');
+        const teamHome = app.getAttribute('data-team-home') || 'Equipa Casa';
+        const teamAway = app.getAttribute('data-team-away') || 'Equipa Visitante';
+
+        // Configuração de Modalidade Desportiva
+        const sportConfig = window.sslSportConfig || {};
+        const sportType = app.getAttribute('data-sport-type') || sportConfig.sport_type || 'football';
+        const sportEmoji = app.getAttribute('data-sport-emoji') || sportConfig.emoji || '⚽';
+        const scoreLabel = app.getAttribute('data-score-label') || sportConfig.score_label || 'GOLO';
+        const hasSets = app.getAttribute('data-has-sets') === '1';
+        const hasStoppage = app.getAttribute('data-has-stoppage') === '1';
+
+        let setsScore = { home: 0, away: 0, current_set: 1, history: [] };
+        try {
+            const rawSets = app.getAttribute('data-sets-score');
+            if (rawSets) setsScore = JSON.parse(rawSets);
+        } catch(e) {}
 
         let clockStatus = app.getAttribute('data-clock-status') || 'stopped';
         let currentMin = parseInt(app.getAttribute('data-clock-minute'), 10) || 0;
@@ -21,8 +39,11 @@
         let startedAt = parseInt(app.getAttribute('data-clock-started'), 10) || 0;
 
         let clockInterval = null;
+        let soundEnabled = true;
+        let lastScoreAction = null;
+        let toastTimeout = null;
 
-        // Elementos DOM
+        // Elementos DOM Principais
         const clockMinEl = document.getElementById('op-clock-min');
         const clockSecEl = document.getElementById('op-clock-sec');
         const stoppageBadge = document.getElementById('op-stoppage-badge');
@@ -32,16 +53,57 @@
         const scoreHomeEl = document.getElementById('op-score-home');
         const scoreAwayEl = document.getElementById('op-score-away');
         const periodDisplay = document.getElementById('op-period-display');
+        const statusBadge = document.getElementById('op-header-status-badge');
+        const connStatus = document.getElementById('op-connection-status');
+        const soundBtn = document.getElementById('op-sound-toggle-btn');
+        const regenTokenBtn = document.getElementById('op-regen-token-btn');
+        const copyShareBtn = document.getElementById('op-copy-share-btn');
+
+        // Toast
         const toast = document.getElementById('op-toast-msg');
+        const toastText = document.getElementById('op-toast-text');
+        const toastUndoBtn = document.getElementById('op-toast-undo-btn');
+
+        // Timeline
         const timeline = document.getElementById('op-events-timeline');
         const noEventsMsg = document.getElementById('op-no-events-msg');
 
-        // Modal de Evento
+        // Modal de Acontecimentos / Eventos
         const modal = document.getElementById('op-event-modal');
         const openModalBtn = document.getElementById('op-open-event-modal-btn');
         const closeModalBtn = document.getElementById('op-modal-close-btn');
         const saveModalBtn = document.getElementById('op-modal-save-btn');
         const modalMinute = document.getElementById('modal_ev_minute');
+
+        // Modal de Sets (Voleibol)
+        const setModal = document.getElementById('op-set-modal');
+        const finishSetBtn = document.getElementById('op-finish-set-btn');
+        const setModalCloseBtn = document.getElementById('op-set-modal-close-btn');
+        const setModalConfirmBtn = document.getElementById('op-set-modal-confirm-btn');
+        const modalSetScoreHome = document.getElementById('modal_set_score_home');
+        const modalSetScoreAway = document.getElementById('modal_set_score_away');
+        const modalSetWinner = document.getElementById('modal_set_winner');
+
+        // Sets DOM
+        const opSetsHome = document.getElementById('op-sets-home');
+        const opSetsAway = document.getElementById('op-sets-away');
+        const opCurrentSetBadge = document.getElementById('op-current-set-badge');
+        const opSetsHistory = document.getElementById('op-sets-history');
+
+        // Mobile Thumb Dock DOM
+        const dockHomeBtn = document.getElementById('op-dock-home-btn');
+        const dockAwayBtn = document.getElementById('op-dock-away-btn');
+        const dockClockBtn = document.getElementById('op-dock-clock-btn');
+        const dockEventBtn = document.getElementById('op-dock-event-btn');
+        const dockScoreHome = document.getElementById('op-dock-score-home');
+        const dockScoreAway = document.getElementById('op-dock-score-away');
+        const dockClockTime = document.getElementById('op-dock-clock-time');
+        const dockClockIcon = document.getElementById('op-dock-clock-icon');
+
+        function syncDockScore() {
+            if (dockScoreHome && scoreHomeEl) dockScoreHome.textContent = scoreHomeEl.textContent;
+            if (dockScoreAway && scoreAwayEl) dockScoreAway.textContent = scoreAwayEl.textContent;
+        }
 
         // Feedback Tátil (Vibração no Telemóvel)
         function vibrate(ms) {
@@ -50,14 +112,93 @@
             }
         }
 
-        // Exibir Toast
-        function showToast(msg) {
+        // Sintetizador de Áudio (Web Audio API sem ficheiros externos)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'score') {
+                    // Tom de golo/ponto alegre ascendente (Dó5 -> Mi5)
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'period') {
+                    // Sinal de transição de período (La4 -> La5)
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(880, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } else if (type === 'undo') {
+                    // Tom de anulação / reversão
+                    osc.frequency.setValueAtTime(261.63, now);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                } else {
+                    // Evento padrão / apito
+                    osc.frequency.setValueAtTime(392, now);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                }
+            } catch(e) {}
+        }
+
+        // Alternar Áudio
+        if (soundBtn) {
+            soundBtn.addEventListener('click', function() {
+                vibrate(30);
+                soundEnabled = !soundEnabled;
+                soundBtn.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
+                showToast(soundEnabled ? '🔊 Efeitos sonoros ativados' : '🔇 Efeitos sonoros desativados');
+            });
+        }
+
+        // Exibir Notificação Toast com Suporte a Undo
+        function showToast(msg, undoFn) {
             if (!toast) return;
-            toast.textContent = msg;
-            toast.style.display = 'block';
-            setTimeout(function() {
+            if (toastTimeout) clearTimeout(toastTimeout);
+
+            if (toastText) {
+                toastText.textContent = msg;
+            } else {
+                toast.textContent = msg;
+            }
+
+            if (toastUndoBtn) {
+                if (typeof undoFn === 'function') {
+                    toastUndoBtn.style.display = 'inline-block';
+                    toastUndoBtn.onclick = function() {
+                        vibrate(40);
+                        playSound('undo');
+                        undoFn();
+                        toast.style.display = 'none';
+                    };
+                } else {
+                    toastUndoBtn.style.display = 'none';
+                    toastUndoBtn.onclick = null;
+                }
+            }
+
+            toast.style.display = 'flex';
+            toastTimeout = setTimeout(function() {
                 toast.style.display = 'none';
-            }, 3000);
+            }, 4500);
         }
 
         // Formatar Dígitos com Zero à Esquerda
@@ -69,10 +210,11 @@
         function renderClockUI() {
             if (clockMinEl) clockMinEl.textContent = pad2(currentMin);
             if (clockSecEl) clockSecEl.textContent = pad2(currentSec);
+            if (dockClockTime) dockClockTime.textContent = pad2(currentMin) + ':' + pad2(currentSec);
 
             if (stoppageBadge) {
                 if (stoppageMin > 0) {
-                    stoppageNum.textContent = stoppageMin;
+                    if (stoppageNum) stoppageNum.textContent = stoppageMin;
                     stoppageBadge.style.display = 'inline-block';
                 } else {
                     stoppageBadge.style.display = 'none';
@@ -97,6 +239,10 @@
                 startBtn.textContent = '⏸️ PAUSAR CRONÓMETRO';
                 startBtn.classList.add('is-running');
             }
+            if (dockClockBtn) {
+                dockClockBtn.classList.add('is-running');
+                if (dockClockIcon) dockClockIcon.textContent = '⏸️';
+            }
             clockStatus = 'running';
         }
 
@@ -107,19 +253,22 @@
                 startBtn.textContent = '▶️ INICIAR CRONÓMETRO';
                 startBtn.classList.remove('is-running');
             }
+            if (dockClockBtn) {
+                dockClockBtn.classList.remove('is-running');
+                if (dockClockIcon) dockClockIcon.textContent = '▶️';
+            }
             clockStatus = 'paused';
         }
 
-        // Iniciar timer local se o estado inicial for running
         if (clockStatus === 'running') {
             startLocalTimer();
         }
 
         // ----------------------------------------------------------------------
-        // Chamadas REST API Seguras (Com Token de Operador)
+        // Chamadas REST API Seguras com Token e Gestão de Conexão
         // ----------------------------------------------------------------------
         function apiRequest(endpoint, payload) {
-            const url = restUrl + endpoint;
+            const url = restUrl.replace(/\/?$/, '') + endpoint;
             const headers = {
                 'Content-Type': 'application/json',
                 'X-SSL-Operator-Token': token
@@ -130,13 +279,26 @@
                 headers: headers,
                 body: JSON.stringify(payload)
             }).then(function(res) {
-                if (!res.ok) throw new Error('Falha na resposta do servidor');
+                if (!res.ok) {
+                    throw new Error('HTTP ' + res.status);
+                }
+                if (connStatus) {
+                    connStatus.className = 'ssl-op-conn-dot connected';
+                    connStatus.title = 'Ligação Ativa ao Servidor';
+                }
                 return res.json();
+            }).catch(function(err) {
+                if (connStatus) {
+                    connStatus.className = 'ssl-op-conn-dot disconnected';
+                    connStatus.title = 'Sem Ligação ao Servidor (' + err.message + ')';
+                }
+                showToast('⚠️ Erro de rede na sincronização');
+                throw err;
             });
         }
 
         // ----------------------------------------------------------------------
-        // 1. Ações do Cronómetro
+        // 1. Cronómetro
         // ----------------------------------------------------------------------
         if (startBtn) {
             startBtn.addEventListener('click', function() {
@@ -145,18 +307,18 @@
 
                 if (nextAction === 'start') {
                     startLocalTimer();
+                    playSound('period');
                 } else {
                     pauseLocalTimer();
+                    playSound('undo');
                 }
 
                 apiRequest('/operator/clock/' + eventId, {
                     action: nextAction,
                     minute: currentMin,
                     seconds: currentSec
-                }).then(function(data) {
-                    showToast(nextAction === 'start' ? '▶️ Cronómetro iniciado!' : '⏸️ Cronómetro pausado!');
-                }).catch(function(err) {
-                    showToast('⚠️ Erro ao sincronizar cronómetro');
+                }).then(function() {
+                    showToast(nextAction === 'start' ? '▶️ Cronómetro em andamento' : '⏸️ Cronómetro pausado');
                 });
             });
         }
@@ -165,6 +327,7 @@
             resetBtn.addEventListener('click', function() {
                 if (!confirm('Tem a certeza que pretende repor o cronómetro a 00:00?')) return;
                 vibrate(60);
+                playSound('undo');
                 pauseLocalTimer();
                 currentMin = 0;
                 currentSec = 0;
@@ -185,10 +348,19 @@
         // Atalhos de Período
         document.querySelectorAll('.ssl-btn-period').forEach(function(btn) {
             btn.addEventListener('click', function() {
-                vibrate(40);
                 const period = this.getAttribute('data-period');
                 const setMin = this.getAttribute('data-set-min');
                 const autoStart = this.getAttribute('data-auto-start') === '1';
+
+                // Confirmação segura para encerramento de partida
+                if (period === 'Terminado') {
+                    if (!confirm('Deseja realmente marcar esta partida como TERMINADA? O status passará para finalizado.')) {
+                        return;
+                    }
+                }
+
+                vibrate(40);
+                playSound('period');
 
                 document.querySelectorAll('.ssl-btn-period').forEach(function(b) { b.classList.remove('active'); });
                 this.classList.add('active');
@@ -201,7 +373,13 @@
                     renderClockUI();
                 }
 
-                if (autoStart) {
+                if (period === 'Terminado') {
+                    pauseLocalTimer();
+                    if (statusBadge) {
+                        statusBadge.textContent = 'ENDED';
+                        statusBadge.classList.remove('is-live');
+                    }
+                } else if (autoStart) {
                     startLocalTimer();
                 } else {
                     pauseLocalTimer();
@@ -213,12 +391,12 @@
                     minute: currentMin,
                     seconds: currentSec
                 }).then(function() {
-                    showToast('⚽ Período alterado para: ' + period);
+                    showToast(sportEmoji + ' Período alterado para: ' + period);
                 });
             });
         });
 
-        // Botões de Compensação
+        // Botões de Compensação (Futebol / Futsal)
         document.querySelectorAll('.ssl-btn-stop').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 vibrate(30);
@@ -240,49 +418,159 @@
         });
 
         // ----------------------------------------------------------------------
-        // 2. Ações de Placar Rápido (+1 GOLO / -1)
+        // 2. Placar Tátil com Suporte Multi-Pontos (+1, +2, +3) e Undo
         // ----------------------------------------------------------------------
-        document.querySelectorAll('.ssl-btn-goal, .ssl-btn-sub-score').forEach(function(btn) {
+        document.querySelectorAll('[data-action="add_score"], [data-action="minus_score"]').forEach(function(btn) {
             btn.addEventListener('click', function() {
-                vibrate(70);
                 const team = this.getAttribute('data-team');
                 const action = this.getAttribute('data-action');
-                const isAdd = (action === 'add_goal');
+                const isAdd = (action === 'add_score');
+                const points = parseInt(this.getAttribute('data-points'), 10) || 1;
 
                 const targetEl = (team === 'home') ? scoreHomeEl : scoreAwayEl;
-                let currentVal = parseInt(targetEl.textContent, 10) || 0;
+                const oldVal = parseInt(targetEl.textContent, 10) || 0;
+                let newVal = oldVal;
 
                 if (isAdd) {
-                    currentVal++;
+                    newVal = oldVal + points;
+                    vibrate(70);
+                    playSound('score');
                 } else {
-                    currentVal = Math.max(0, currentVal - 1);
+                    newVal = Math.max(0, oldVal - 1);
+                    vibrate(35);
+                    playSound('undo');
                 }
-                targetEl.textContent = currentVal;
 
-                // Animação de pulso no número
-                targetEl.style.transform = 'scale(1.2)';
+                targetEl.textContent = newVal;
+                syncDockScore();
+
+                // Animação visual de pulso
+                targetEl.style.transform = 'scale(1.22)';
                 targetEl.style.color = isAdd ? '#4ade80' : '#f87171';
                 setTimeout(function() {
                     targetEl.style.transform = 'scale(1)';
                     targetEl.style.color = '#ffffff';
-                }, 400);
+                }, 350);
 
+                const teamName = (team === 'home') ? teamHome : teamAway;
                 const payload = {};
                 if (team === 'home') {
-                    payload.score_home = currentVal;
+                    payload.score_home = newVal;
                 } else {
-                    payload.score_away = currentVal;
+                    payload.score_away = newVal;
                 }
 
+                // Guardar ação para Undo rápido
+                lastScoreAction = {
+                    team: team,
+                    revertScore: oldVal,
+                    teamName: teamName
+                };
+
                 apiRequest('/score/' + eventId, payload).then(function() {
-                    const teamName = (team === 'home') ? teamHome : teamAway;
-                    showToast(isAdd ? ('⚽ GOLO! ' + teamName) : 'Golo anulado');
+                    const sign = isAdd ? '+' + points : '-1';
+                    const msg = sportEmoji + ' ' + sign + ' ' + scoreLabel + '! (' + teamName + ' -> ' + newVal + ')';
+
+                    showToast(msg, function() {
+                        // Callback de Undo
+                        targetEl.textContent = oldVal;
+                        syncDockScore();
+                        const revertPayload = {};
+                        if (team === 'home') {
+                            revertPayload.score_home = oldVal;
+                        } else {
+                            revertPayload.score_away = oldVal;
+                        }
+                        apiRequest('/score/' + eventId, revertPayload).then(function() {
+                            showToast('↩️ Pontuação revertida para ' + oldVal + ' (' + teamName + ')');
+                        });
+                    });
                 });
             });
         });
 
         // ----------------------------------------------------------------------
-        // 3. Modal de Eventos da Partida
+        // 3. Gestão de Sets (Voleibol)
+        // ----------------------------------------------------------------------
+        if (finishSetBtn && setModal) {
+            finishSetBtn.addEventListener('click', function() {
+                vibrate(40);
+                const curH = parseInt(scoreHomeEl.textContent, 10) || 0;
+                const curA = parseInt(scoreAwayEl.textContent, 10) || 0;
+                if (modalSetScoreHome) modalSetScoreHome.value = curH;
+                if (modalSetScoreAway) modalSetScoreAway.value = curA;
+                if (modalSetWinner) {
+                    modalSetWinner.value = (curH >= curA) ? 'home' : 'away';
+                }
+                setModal.style.display = 'flex';
+            });
+        }
+
+        if (setModalCloseBtn && setModal) {
+            setModalCloseBtn.addEventListener('click', function() {
+                setModal.style.display = 'none';
+            });
+        }
+
+        if (setModalConfirmBtn) {
+            setModalConfirmBtn.addEventListener('click', function() {
+                vibrate(60);
+                const winner = modalSetWinner ? modalSetWinner.value : 'home';
+                const sH = modalSetScoreHome ? parseInt(modalSetScoreHome.value, 10) : 0;
+                const sA = modalSetScoreAway ? parseInt(modalSetScoreAway.value, 10) : 0;
+
+                const payload = {
+                    action: 'finish_set',
+                    winner: winner,
+                    score_home: sH,
+                    score_away: sA
+                };
+
+                apiRequest('/operator/set/' + eventId, payload).then(function(res) {
+                    if (setModal) setModal.style.display = 'none';
+                    playSound('period');
+
+                    // Atualizar placar de sets
+                    if (res.sets_score) {
+                        setsScore = res.sets_score;
+                        if (opSetsHome) opSetsHome.textContent = setsScore.home || 0;
+                        if (opSetsAway) opSetsAway.textContent = setsScore.away || 0;
+                        if (opCurrentSetBadge) {
+                            opCurrentSetBadge.textContent = 'Set ' + (setsScore.current_set || 1) + ' em curso';
+                        }
+                        if (opSetsHistory && Array.isArray(setsScore.history)) {
+                            opSetsHistory.innerHTML = '';
+                            setsScore.history.forEach(function(h) {
+                                const chip = document.createElement('span');
+                                chip.className = 'ssl-set-chip';
+                                chip.textContent = 'Set ' + (h.set || '') + ': ' + (h.home || 0) + '-' + (h.away || 0);
+                                opSetsHistory.appendChild(chip);
+                            });
+                        }
+                    }
+
+                    // Resetar pontos do jogo no ecrã para 00
+                    if (scoreHomeEl) scoreHomeEl.textContent = '0';
+                    if (scoreAwayEl) scoreAwayEl.textContent = '0';
+
+                    showToast('🏆 Set arquivado com sucesso!');
+
+                    if (res.match_ended) {
+                        if (statusBadge) {
+                            statusBadge.textContent = 'ENDED';
+                            statusBadge.classList.remove('is-live');
+                        }
+                        if (periodDisplay) periodDisplay.textContent = 'Terminado';
+                        showToast('🏆 Partida concluída por Sets vencidos!');
+                    }
+                }).catch(function() {
+                    showToast('⚠️ Erro ao arquivar set');
+                });
+            });
+        }
+
+        // ----------------------------------------------------------------------
+        // 4. Modal de Eventos da Partida Dinâmico
         // ----------------------------------------------------------------------
         if (openModalBtn) {
             openModalBtn.addEventListener('click', function() {
@@ -301,7 +589,8 @@
         if (saveModalBtn) {
             saveModalBtn.addEventListener('click', function() {
                 vibrate(50);
-                const evType = document.querySelector('input[name="modal_ev_type"]:checked').value;
+                const evTypeRadio = document.querySelector('input[name="modal_ev_type"]:checked');
+                const evType = evTypeRadio ? evTypeRadio.value : 'goal';
                 const evTeam = document.getElementById('modal_ev_team').value;
                 const evMinute = parseInt(document.getElementById('modal_ev_minute').value, 10) || currentMin;
                 const evPlayer = document.getElementById('modal_ev_player').value.trim() || 'Jogador';
@@ -318,17 +607,17 @@
 
                 apiRequest('/operator/event/' + eventId, payload).then(function(res) {
                     if (modal) modal.style.display = 'none';
+                    playSound('score');
                     showToast('✅ Acontecimento registado!');
-                    // Limpar campos
+
                     document.getElementById('modal_ev_player').value = '';
                     document.getElementById('modal_ev_extra').value = '';
 
-                    // Adicionar ao topo da timeline visual
                     if (res.event) {
                         appendEventToTimeline(res.event);
                     }
-                }).catch(function() {
-                    showToast('⚠️ Erro ao registar acontecimento');
+                }).catch(function(err) {
+                    showToast('⚠️ Erro ao registar evento');
                 });
             });
         }
@@ -339,18 +628,14 @@
             item.className = 'ssl-timeline-item';
             item.setAttribute('data-event-id', ev.id);
 
-            const typeMap = {
-                goal: '⚽ GOLO',
-                yellow_card: '🟨 Amarelo',
-                red_card: '🟥 Vermelho',
-                sub: '🔄 Substituição'
-            };
+            const eventTypes = (sportConfig && sportConfig.event_types) ? sportConfig.event_types : {};
+            const typeInfo = eventTypes[ev.type] || { emoji: '⚡', label: ev.type };
 
             const teamLabel = (ev.team === 'home') ? teamHome : teamAway;
 
             item.innerHTML =
-                '<span class="ssl-ev-min">' + ev.minute + "\'</span>" +
-                '<span class="ssl-ev-badge ssl-ev-' + ev.type + '">' + (typeMap[ev.type] || 'Evento') + '</span>' +
+                '<span class="ssl-ev-min">' + ev.minute + "'</span>" +
+                '<span class="ssl-ev-badge ssl-ev-' + ev.type + '">' + typeInfo.emoji + ' ' + typeInfo.label + '</span>' +
                 '<span class="ssl-ev-text"><strong>' + teamLabel + ':</strong> ' + ev.player + (ev.extra_info ? ' <small>(' + ev.extra_info + ')</small>' : '') + '</span>' +
                 '<button type="button" class="ssl-ev-delete-btn" data-id="' + ev.id + '" title="Remover">✕</button>';
 
@@ -361,7 +646,9 @@
         function attachDeleteHandler(btn) {
             if (!btn) return;
             btn.addEventListener('click', function() {
-                if (!confirm('Remover este evento?')) return;
+                if (!confirm('Tem a certeza que pretende remover este acontecimento?')) return;
+                vibrate(30);
+                playSound('undo');
                 const id = this.getAttribute('data-id');
                 const parent = this.closest('.ssl-timeline-item');
 
@@ -370,25 +657,90 @@
                     event_id: id
                 }).then(function() {
                     if (parent) parent.remove();
-                    showToast('Evento removido');
+                    showToast('Acontecimento removido');
                 });
             });
         }
 
         document.querySelectorAll('.ssl-ev-delete-btn').forEach(attachDeleteHandler);
 
-        // Copiar Link WhatsApp
-        const copyShareBtn = document.getElementById('op-copy-share-btn');
+        // ----------------------------------------------------------------------
+        // 5. Regenerar Token do Operador
+        // ----------------------------------------------------------------------
+        if (regenTokenBtn) {
+            regenTokenBtn.addEventListener('click', function() {
+                if (!confirm('Deseja realmente gerar um novo Token Secreto para este jogo?\n\nO link anterior deixará de funcionar imediatamente por motivos de segurança.')) {
+                    return;
+                }
+                vibrate(50);
+                apiRequest('/operator/regen-token/' + eventId, {}).then(function(res) {
+                    if (res.token) {
+                        token = res.token;
+                        if (copyShareBtn && res.public_url) {
+                            copyShareBtn.setAttribute('data-url', res.public_url);
+                        }
+                        if (window.history && window.history.replaceState) {
+                            const newUrl = new URL(window.location.href);
+                            newUrl.searchParams.set('token', res.token);
+                            window.history.replaceState({}, '', newUrl.toString());
+                        }
+                        playSound('period');
+                        showToast('🔑 Novo Token de segurança gerado!');
+                    }
+                });
+            });
+        }
+
+        // ----------------------------------------------------------------------
+        // 5.1 Ações do Mobile Thumb Dock (Operador Rápido de Campo)
+        // ----------------------------------------------------------------------
+        if (dockHomeBtn) {
+            dockHomeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                vibrate(35);
+                const btn = document.querySelector('[data-team="home"][data-action="add_score"]');
+                if (btn) btn.click();
+            });
+        }
+
+        if (dockAwayBtn) {
+            dockAwayBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                vibrate(35);
+                const btn = document.querySelector('[data-team="away"][data-action="add_score"]');
+                if (btn) btn.click();
+            });
+        }
+
+        if (dockClockBtn) {
+            dockClockBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                vibrate(35);
+                if (startBtn) startBtn.click();
+            });
+        }
+
+        if (dockEventBtn) {
+            dockEventBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                vibrate(35);
+                if (openModalBtn) openModalBtn.click();
+            });
+        }
+
+        // ----------------------------------------------------------------------
+        // 6. Copiar Link do Operador
+        // ----------------------------------------------------------------------
         if (copyShareBtn) {
             copyShareBtn.addEventListener('click', function() {
                 vibrate(30);
                 const url = this.getAttribute('data-url');
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(url).then(function() {
-                        showToast('📋 Link do Operador copiado!');
+                        showToast('📋 Link do Operador copiado para a área de transferência!');
                     });
                 } else {
-                    showToast('Link: ' + url);
+                    prompt('Copie o link seguro do operador:', url);
                 }
             });
         }

@@ -699,6 +699,11 @@
                             }
                         }
 
+                        // 4.1 Sincronizar Linha do Tempo em Tempo Real (Sem F5)
+                        if (Array.isArray(data.events)) {
+                            syncTimelineElements(eventId, data.events, data.team_home, data.team_away, data.sport_type);
+                        }
+
                         // 5. Atualizar Contador de Espectadores ao Vivo
                         if (viewersBadge && viewersCountEl) {
                             if (typeof data.viewers_count !== 'undefined' && data.viewers_count > 0 && currentStatus === 'live') {
@@ -774,6 +779,125 @@
     }
 
     /**
+     * Dicionário Multi-Desportivo de Ícones e Rótulos para Acontecimentos
+     */
+    const SPORT_EVENT_LABELS = {
+        goal: { emoji: '⚽', label: 'Golo' },
+        yellow_card: { emoji: '🟨', label: 'Cartão Amarelo' },
+        red_card: { emoji: '🟥', label: 'Cartão Vermelho' },
+        sub: { emoji: '🔄', label: 'Substituição' },
+        penalty_miss: { emoji: '❌', label: 'Penálti Falhado' },
+        var_decision: { emoji: '📺', label: 'Decisão VAR' },
+        foul_accumulated: { emoji: '🫸', label: 'Falta Acumulada' },
+        penalty_6m: { emoji: '🥅', label: 'Penálti 6m/10m' },
+        timeout: { emoji: '⏸️', label: 'Tempo Pedido' },
+        '2pt': { emoji: '🏀', label: '2 Pontos' },
+        '3pt': { emoji: '🎯', label: '3 Pontos' },
+        free_throw: { emoji: '⭕', label: 'Lance Livre' },
+        foul: { emoji: '🤚', label: 'Falta Pessoal' },
+        foul_tech: { emoji: '⚠️', label: 'Falta Técnica' },
+        block: { emoji: '🖐️', label: 'Bloco' },
+        '7m_penalty': { emoji: '🥅', label: 'Livre 7 Metros' },
+        '7m_miss': { emoji: '❌', label: '7m Falhado' },
+        '2min_suspension': { emoji: '⏱️', label: 'Suspensão 2 Minutos' },
+        blue_card: { emoji: '🟦', label: 'Cartão Azul' },
+        point: { emoji: '🏐', label: 'Ponto' },
+        ace: { emoji: '🎯', label: 'Ás de Serviço (Ace)' },
+        attack_error: { emoji: '❌', label: 'Erro de Ataque' },
+        set_won: { emoji: '🏆', label: 'Set Vencido' },
+        challenge: { emoji: '📺', label: 'Desafio de Vídeo' }
+    };
+
+    /**
+     * Atualiza o DOM da Linha do Tempo (Shortcode [yetustream_timeline]) em Tempo Real
+     */
+    function syncTimelineElements(eventId, eventsList, teamHome, teamAway, sportType) {
+        const timelineBoxes = document.querySelectorAll(
+            '.ssl-timeline-box[data-event-id="' + eventId + '"], #ssl-timeline-box-' + eventId
+        );
+        if (!timelineBoxes || timelineBoxes.length === 0) return;
+
+        timelineBoxes.forEach(function(box) {
+            const emptyEl = box.querySelector('.ssl-timeline-empty');
+            let itemsEl = box.querySelector('.ssl-timeline-items');
+
+            if (!itemsEl) {
+                itemsEl = document.createElement('div');
+                itemsEl.className = 'ssl-timeline-items';
+                box.appendChild(itemsEl);
+            }
+
+            if (!eventsList || eventsList.length === 0) {
+                if (emptyEl) emptyEl.style.display = 'block';
+                itemsEl.style.display = 'none';
+                itemsEl.innerHTML = '';
+                return;
+            }
+
+            if (emptyEl) emptyEl.style.display = 'none';
+            itemsEl.style.display = 'flex';
+
+            // Guardar IDs existentes para animar com glow apenas novos acontecimentos
+            const existingIds = new Set();
+            itemsEl.querySelectorAll('.ssl-timeline-item').forEach(function(item) {
+                const iId = item.getAttribute('data-event-id');
+                if (iId) existingIds.add(iId);
+            });
+
+            // Ordenar em ordem cronológica decrescente (mais recente no topo)
+            const reversed = eventsList.slice().reverse();
+            let html = '';
+
+            reversed.forEach(function(ev) {
+                const isHome = (ev.team === 'home');
+                const tName = isHome ? (teamHome || 'Casa') : (teamAway || 'Visitante');
+                const evType = ev.type || 'goal';
+                const min = (typeof ev.minute !== 'undefined') ? ev.minute : '0';
+                const player = ev.player ? String(ev.player).trim() : '';
+                const extra = ev.extra_info ? String(ev.extra_info).trim() : '';
+
+                const evCfg = SPORT_EVENT_LABELS[evType] || { emoji: '⚡', label: evType };
+                const isNew = ev.id && existingIds.size > 0 && !existingIds.has(ev.id);
+                const newClass = isNew ? ' ssl-timeline-item-new' : '';
+
+                html += '<div class="ssl-timeline-item ' + (isHome ? 'ssl-side-home' : 'ssl-side-away') + newClass + '" data-event-id="' + (ev.id || '') + '">';
+                html += '<span class="ssl-timeline-minute">' + min + "\'</span>";
+                html += '<span class="ssl-timeline-icon">' + evCfg.emoji + '</span>';
+                html += '<div class="ssl-timeline-details">';
+                html += '<strong class="ssl-timeline-team">' + tName + '</strong>';
+                html += '<span class="ssl-timeline-desc">' + evCfg.label + (player ? ': ' + player : '') + (extra ? ' <small>(' + extra + ')</small>' : '') + '</span>';
+                html += '</div></div>';
+            });
+
+            itemsEl.innerHTML = html;
+        });
+    }
+
+    /**
+     * Inicializa Linhas do Tempo Isoladas (quando a página não tem o player de vídeo ativo)
+     */
+    function initStandaloneTimeline(box) {
+        const eventId = box.getAttribute('data-event-id');
+        const scoreUrl = box.getAttribute('data-score-url');
+        if (!eventId || !scoreUrl) return;
+
+        // Se já existe um player ativo para este jogo, o player já conduz o polling principal
+        const hasActivePlayer = document.querySelector('.ssl-player-wrapper[data-event-id="' + eventId + '"]');
+        if (hasActivePlayer) return;
+
+        setInterval(function() {
+            fetch(scoreUrl)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data && Array.isArray(data.events)) {
+                        syncTimelineElements(eventId, data.events, data.team_home, data.team_away, data.sport_type);
+                    }
+                })
+                .catch(function() {});
+        }, 3500);
+    }
+
+    /**
      * Inicializa Placares Isolados (Shortcode [yetustream_scoreboard])
      */
     function initStandaloneScoreboard(board) {
@@ -807,6 +931,11 @@
         const scoreboards = document.querySelectorAll('.ssl-standalone-scoreboard');
         scoreboards.forEach(function(board) {
             initStandaloneScoreboard(board);
+        });
+
+        const timelineBoxes = document.querySelectorAll('.ssl-timeline-box');
+        timelineBoxes.forEach(function(box) {
+            initStandaloneTimeline(box);
         });
     });
 

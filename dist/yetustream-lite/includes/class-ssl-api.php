@@ -98,6 +98,34 @@ class SSL_API {
                     ),
                 ),
             ) );
+
+            // 6. Regeneração Segura de Token do Operador
+            register_rest_route( $ns, '/operator/regen-token/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'handle_operator_regen_token' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
+            // 7. Gestão de Sets (Voleibol)
+            register_rest_route( $ns, '/operator/set/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'handle_operator_set' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
         }
     }
 
@@ -345,6 +373,9 @@ class SSL_API {
         $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: '1ª Parte';
         $event_status   = get_post_meta( $post_id, '_ssl_event_status', true ) ?: 'scheduled';
         $channel_slug   = get_post_meta( $post_id, '_ssl_channel_slug', true );
+        $sport_type     = get_post_meta( $post_id, '_ssl_sport_type', true ) ?: 'football';
+        $sets_json      = get_post_meta( $post_id, '_ssl_sets_score', true ) ?: '{"home":0,"away":0,"current_set":1,"history":[]}';
+        $sets_score     = json_decode( $sets_json, true ) ?: array( 'home' => 0, 'away' => 0, 'current_set' => 1, 'history' => array() );
 
         // Cálculo de Espectadores ao Vivo (MediaMTX Readers + Prova Social)
         $viewers_count = 0;
@@ -421,6 +452,8 @@ class SSL_API {
             'score_away'     => $score_away,
             'match_period'   => $match_period,
             'event_status'   => $event_status,
+            'sport_type'     => $sport_type,
+            'sets_score'     => $sets_score,
             'viewers_count'  => $viewers_count,
             'stream_url'     => $stream_url,
             'clock'          => array(
@@ -431,7 +464,7 @@ class SSL_API {
                 'started_at'  => $clock_started,
                 'server_time' => time(),
             ),
-            'events'       => array_slice( $events_list, -10 ),
+            'events'       => array_slice( $events_list, -35 ),
             'latest_event' => $latest_event,
         ), 200 );
     }
@@ -463,6 +496,10 @@ class SSL_API {
         }
         if ( isset( $params['event_status'] ) ) {
             update_post_meta( $post_id, '_ssl_event_status', sanitize_text_field( $params['event_status'] ) );
+        }
+        if ( isset( $params['sets_score'] ) ) {
+            $sets_val = is_array( $params['sets_score'] ) ? wp_json_encode( $params['sets_score'] ) : sanitize_text_field( $params['sets_score'] );
+            update_post_meta( $post_id, '_ssl_sets_score', $sets_val );
         }
 
         return $this->get_score( $request );
@@ -546,9 +583,21 @@ class SSL_API {
         $events_list = json_decode( $events_json, true ) ?: array();
 
         if ( 'add_event' === $action ) {
+            $ev_type    = sanitize_text_field( $params['type'] ?? 'goal' );
+            $sport_type = get_post_meta( $post_id, '_ssl_sport_type', true ) ?: 'football';
+            $sport_cfg  = class_exists( 'SSL_Operator' ) ? SSL_Operator::get_sport_config( $sport_type ) : array();
+            $valid_types = ! empty( $sport_cfg['event_types'] ) ? array_keys( $sport_cfg['event_types'] ) : array( 'goal', 'yellow_card', 'red_card', 'sub' );
+
+            if ( ! in_array( $ev_type, $valid_types, true ) ) {
+                return new WP_REST_Response( array(
+                    'error'   => 'invalid_event_type',
+                    'message' => sprintf( __( 'Tipo de evento "%s" não é válido para a modalidade %s.', 'yetustream' ), $ev_type, $sport_type ),
+                ), 400 );
+            }
+
             $new_event = array(
                 'id'         => uniqid( 'ev_' ),
-                'type'       => sanitize_text_field( $params['type'] ?? 'goal' ),
+                'type'       => $ev_type,
                 'team'       => sanitize_text_field( $params['team'] ?? 'home' ),
                 'minute'     => absint( $params['minute'] ?? 0 ),
                 'player'     => sanitize_text_field( $params['player'] ?? '' ),
@@ -579,5 +628,122 @@ class SSL_API {
         }
 
         return new WP_REST_Response( array( 'error' => 'Ação de evento inválida' ), 400 );
+    }
+
+    /**
+     * Regenera o Token Secreto do Operador da partida
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_operator_regen_token( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+        }
+
+        $new_token = wp_generate_password( 32, false );
+        update_post_meta( $post_id, '_ssl_operator_token', $new_token );
+
+        $public_url = class_exists( 'SSL_Operator' ) ? SSL_Operator::get_public_operator_url( $post_id ) : '';
+
+        return new WP_REST_Response( array(
+            'status'     => 'OK',
+            'token'      => $new_token,
+            'public_url' => $public_url,
+            'message'    => __( 'Chave de segurança do operador regenerada com sucesso.', 'yetustream' ),
+        ), 200 );
+    }
+
+    /**
+     * Gestão de Sets e Transição de Sets (Voleibol)
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_operator_set( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+        $action = isset( $params['action'] ) ? sanitize_text_field( $params['action'] ) : 'finish_set';
+
+        $sets_json  = get_post_meta( $post_id, '_ssl_sets_score', true ) ?: '{"home":0,"away":0,"current_set":1,"history":[]}';
+        $sets_score = json_decode( $sets_json, true ) ?: array( 'home' => 0, 'away' => 0, 'current_set' => 1, 'history' => array() );
+
+        if ( 'finish_set' === $action ) {
+            $winner   = sanitize_text_field( $params['winner'] ?? 'home' );
+            $score_h  = absint( $params['score_home'] ?? get_post_meta( $post_id, '_ssl_score_home', true ) );
+            $score_a  = absint( $params['score_away'] ?? get_post_meta( $post_id, '_ssl_score_away', true ) );
+            $curr_set = (int) ( $sets_score['current_set'] ?? 1 );
+
+            if ( 'home' === $winner ) {
+                $sets_score['home'] = (int) ( $sets_score['home'] ?? 0 ) + 1;
+            } else {
+                $sets_score['away'] = (int) ( $sets_score['away'] ?? 0 ) + 1;
+            }
+
+            if ( ! isset( $sets_score['history'] ) || ! is_array( $sets_score['history'] ) ) {
+                $sets_score['history'] = array();
+            }
+
+            $sets_score['history'][] = array(
+                'set'  => $curr_set,
+                'home' => $score_h,
+                'away' => $score_a,
+            );
+
+            $next_set = $curr_set + 1;
+            $sets_score['current_set'] = $next_set;
+
+            // Verificar se atingiu vitória (ex: 3 sets ganhos)
+            $match_ended = false;
+            if ( ( $sets_score['home'] ?? 0 ) >= 3 || ( $sets_score['away'] ?? 0 ) >= 3 ) {
+                $match_ended = true;
+                update_post_meta( $post_id, '_ssl_event_status', 'ended' );
+                update_post_meta( $post_id, '_ssl_match_period', 'Terminado' );
+            } else {
+                $next_label = ( 5 === $next_set ) ? '5º Set (Tie-Break)' : "{$next_set}º Set";
+                update_post_meta( $post_id, '_ssl_match_period', $next_label );
+            }
+
+            // Registar evento no log
+            $team_name_h = get_post_meta( $post_id, '_ssl_team_home', true ) ?: 'Casa';
+            $team_name_a = get_post_meta( $post_id, '_ssl_team_away', true ) ?: 'Visitante';
+            $win_label   = ( 'home' === $winner ) ? $team_name_h : $team_name_a;
+
+            $events_json = get_post_meta( $post_id, '_ssl_events_log', true ) ?: '[]';
+            $events_list = json_decode( $events_json, true ) ?: array();
+            $events_list[] = array(
+                'id'         => uniqid( 'ev_set_' ),
+                'type'       => 'set_won',
+                'team'       => $winner,
+                'minute'     => $curr_set,
+                'player'     => sprintf( __( 'Set %d Vencido (%d-%d)', 'yetustream' ), $curr_set, $score_h, $score_a ),
+                'extra_info' => sprintf( __( 'Sets acumulados: %d-%d', 'yetustream' ), $sets_score['home'], $sets_score['away'] ),
+                'created_at' => time(),
+            );
+            update_post_meta( $post_id, '_ssl_events_log', wp_json_encode( $events_list ) );
+
+            // Resetar pontos do set atual para 0-0
+            update_post_meta( $post_id, '_ssl_score_home', 0 );
+            update_post_meta( $post_id, '_ssl_score_away', 0 );
+            update_post_meta( $post_id, '_ssl_sets_score', wp_json_encode( $sets_score ) );
+
+            return new WP_REST_Response( array(
+                'status'      => 'OK',
+                'sets_score'  => $sets_score,
+                'match_ended' => $match_ended,
+                'message'     => sprintf( __( 'Set %d concluído com sucesso.', 'yetustream' ), $curr_set ),
+            ), 200 );
+        }
+
+        return new WP_REST_Response( array( 'error' => 'Ação de set inválida' ), 400 );
     }
 }
