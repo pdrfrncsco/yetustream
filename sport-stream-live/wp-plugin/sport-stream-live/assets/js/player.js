@@ -6,6 +6,19 @@
     'use strict';
 
     /**
+     * Sanitização estrita contra XSS em injeções dinâmicas no DOM
+     */
+    function escapeHtml(str) {
+        if (!str && str !== 0) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    /**
      * Acrescenta/substitui um query param de forma segura sem duplicações
      */
     function setQueryParam(rawUrl, key, value) {
@@ -860,12 +873,19 @@
                 const isNew = ev.id && existingIds.size > 0 && !existingIds.has(ev.id);
                 const newClass = isNew ? ' ssl-timeline-item-new' : '';
 
-                html += '<div class="ssl-timeline-item ' + (isHome ? 'ssl-side-home' : 'ssl-side-away') + newClass + '" data-event-id="' + (ev.id || '') + '">';
-                html += '<span class="ssl-timeline-minute">' + min + "\'</span>";
+                const cleanId     = escapeHtml(ev.id || '');
+                const cleanMin    = escapeHtml(min);
+                const cleanTeam   = escapeHtml(tName);
+                const cleanPlayer = escapeHtml(player);
+                const cleanExtra  = escapeHtml(extra);
+                const cleanLabel  = escapeHtml(evCfg.label);
+
+                html += '<div class="ssl-timeline-item ' + (isHome ? 'ssl-side-home' : 'ssl-side-away') + newClass + '" data-event-id="' + cleanId + '">';
+                html += '<span class="ssl-timeline-minute">' + cleanMin + "\'</span>";
                 html += '<span class="ssl-timeline-icon">' + evCfg.emoji + '</span>';
                 html += '<div class="ssl-timeline-details">';
-                html += '<strong class="ssl-timeline-team">' + tName + '</strong>';
-                html += '<span class="ssl-timeline-desc">' + evCfg.label + (player ? ': ' + player : '') + (extra ? ' <small>(' + extra + ')</small>' : '') + '</span>';
+                html += '<strong class="ssl-timeline-team">' + cleanTeam + '</strong>';
+                html += '<span class="ssl-timeline-desc">' + cleanLabel + (cleanPlayer ? ': ' + cleanPlayer : '') + (cleanExtra ? ' <small>(' + cleanExtra + ')</small>' : '') + '</span>';
                 html += '</div></div>';
             });
 

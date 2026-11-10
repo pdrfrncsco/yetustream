@@ -99,11 +99,11 @@ class SSL_API {
                 ),
             ) );
 
-            // 6. Regeneração Segura de Token do Operador
+            // 6. Regeneração Segura de Token do Operador (Apenas administradores/autores com permissão no evento)
             register_rest_route( $ns, '/operator/regen-token/(?P<id>\d+)', array(
                 'methods'             => WP_REST_Server::CREATABLE, // POST
                 'callback'            => array( $this, 'handle_operator_regen_token' ),
-                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'permission_callback' => array( $this, 'check_admin_edit_permission' ),
                 'args'                => array(
                     'id' => array(
                         'validate_callback' => function( $param ) {
@@ -130,24 +130,38 @@ class SSL_API {
     }
 
     /**
+     * Validação estrita para operações de alta criticidade (apenas utilizadores com permissão de edição no post)
+     *
+     * @param WP_REST_Request $request
+     * @return bool
+     */
+    public function check_admin_edit_permission( WP_REST_Request $request ): bool {
+        $post_id = (int) $request['id'];
+        if ( ! $post_id ) {
+            return false;
+        }
+        return current_user_can( 'edit_post', $post_id );
+    }
+
+    /**
      * Validação flexível e segura de permissões do operador
-     * (Suporta sessão administrativa do WordPress OU Token Secreto do Operador)
+     * (Suporta sessão administrativa do WordPress com permissão no post OU Token Secreto do Operador válido e não expirado)
      *
      * @param WP_REST_Request $request
      * @return bool
      */
     public function check_operator_permission( WP_REST_Request $request ): bool {
-        // 1. Utilizador com sessão iniciada e capacidade de editar posts
-        if ( current_user_can( 'edit_posts' ) ) {
-            return true;
-        }
-
         $post_id = (int) $request['id'];
         if ( ! $post_id ) {
             return false;
         }
 
-        // 2. Validação por Token Secreto do Operador (Header ou Parâmetro)
+        // 1. Utilizador com sessão iniciada e capacidade de editar ESTE post específico
+        if ( current_user_can( 'edit_post', $post_id ) ) {
+            return true;
+        }
+
+        // 2. Validação por Token Secreto do Operador (Header prioritário ou Parâmetro)
         $token = $request->get_header( 'x-ssl-operator-token' );
         if ( empty( $token ) ) {
             $token = $request->get_param( 'operator_token' );
@@ -156,6 +170,11 @@ class SSL_API {
         $saved_token = get_post_meta( $post_id, '_ssl_operator_token', true );
 
         if ( ! empty( $token ) && ! empty( $saved_token ) && hash_equals( $saved_token, $token ) ) {
+            // Verificação de expiração temporal do token do operador (se configurada)
+            $expires = (int) get_post_meta( $post_id, '_ssl_operator_token_expires', true );
+            if ( $expires > 0 && time() > $expires ) {
+                return false;
+            }
             return true;
         }
 
@@ -183,6 +202,33 @@ class SSL_API {
         $query    = isset( $params['query'] ) ? (string) $params['query'] : '';
         $password = isset( $params['password'] ) ? (string) $params['password'] : '';
 
+        // 0. Mitigação contra Força Bruta por IP em falhas repetidas
+        $client_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0.0.0.0';
+        $fail_key  = 'ssl_auth_fail_' . md5( $client_ip );
+        $fail_cnt  = (int) get_transient( $fail_key );
+        if ( $fail_cnt >= 20 ) {
+            return new WP_REST_Response( array(
+                'error'   => 'Too many failed attempts',
+                'message' => 'Demasiadas tentativas de autenticação falhadas. Bloqueio temporário ativo.',
+            ), 429 );
+        }
+
+        // Verificação opcional de Segredo de Webhook (Header X-MediaMTX-Secret ou parâmetro secret)
+        $configured_secret = (string) get_option( 'ssl_webhook_secret', '' );
+        if ( ! empty( $configured_secret ) ) {
+            $received_secret = $request->get_header( 'x-mediamtx-secret' );
+            if ( empty( $received_secret ) ) {
+                $received_secret = $request->get_param( 'secret' );
+            }
+            if ( ! empty( $received_secret ) && ! hash_equals( $configured_secret, (string) $received_secret ) ) {
+                set_transient( $fail_key, $fail_cnt + 1, 10 * MINUTE_IN_SECONDS );
+                return new WP_REST_Response( array(
+                    'error'   => 'Invalid webhook secret',
+                    'message' => 'Segredo do webhook MediaMTX incorreto.',
+                ), 401 );
+            }
+        }
+
         // Validação de Leitura / Playback (HLS & WebRTC WHEP)
         if ( in_array( $action, array( 'read', 'playback' ), true ) ) {
             $events = get_posts( array(
@@ -198,9 +244,12 @@ class SSL_API {
                 ),
             ) );
 
-            // Se o evento não for encontrado ou se for público, concede leitura livre
+            // Se o evento não for encontrado, bloqueia a leitura (evita consumo indevido de canais não registrados)
             if ( empty( $events ) ) {
-                return new WP_REST_Response( array( 'status' => 'OK' ), 200 );
+                return new WP_REST_Response( array(
+                    'error'   => 'Stream channel not found',
+                    'message' => 'Canal desportivo não encontrado.',
+                ), 404 );
             }
 
             $event_id    = $events[0]->ID;
@@ -273,7 +322,7 @@ class SSL_API {
             $events = get_posts( array(
                 'post_type'      => 'sport_event',
                 'posts_per_page' => 1,
-                'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private', 'auto-draft' ),
+                'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
                 'meta_query'     => array(
                     array(
                         'key'     => '_ssl_channel_slug',
@@ -286,13 +335,15 @@ class SSL_API {
             // Caso de teste com Master Secret se o evento específico não existir
             if ( empty( $events ) ) {
                 if ( ! empty( $master_secret ) && hash_equals( $master_secret, $provided_key ) ) {
+                    delete_transient( $fail_key );
                     return new WP_REST_Response( array(
                         'status'   => 'OK',
                         'event_id' => 0,
-                        'message'  => 'Stream autorizado via Master Webhook Secret em modo de teste.',
+                        'message'  => 'Stream autorizado via Master Webhook Secret.',
                     ), 200 );
                 }
 
+                set_transient( $fail_key, $fail_cnt + 1, 10 * MINUTE_IN_SECONDS );
                 return new WP_REST_Response( array(
                     'error'   => 'Stream channel not found',
                     'message' => 'Nenhum canal associado a este slug (' . esc_html( $clean_path ) . '). Crie um evento em YetuStream > Adicionar Novo Evento.',
@@ -312,11 +363,15 @@ class SSL_API {
             }
 
             if ( ! $key_is_valid ) {
+                set_transient( $fail_key, $fail_cnt + 1, 10 * MINUTE_IN_SECONDS );
                 return new WP_REST_Response( array(
                     'error'   => 'Invalid stream key',
                     'message' => 'Chave de transmissão inválida para o canal ' . esc_html( $clean_path ) . '.',
                 ), 401 );
             }
+
+            // Limpa o contador de falhas em caso de sucesso
+            delete_transient( $fail_key );
 
             // Se o post foi aberto mas ainda é auto-draft, promover para publicação automática
             if ( 'auto-draft' === $events[0]->post_status ) {
@@ -439,8 +494,20 @@ class SSL_API {
         // Último evento para disparo de notificações / celebrações no player
         $latest_event = ! empty( $events_list ) ? end( $events_list ) : null;
 
-        $hls_url    = get_option( 'ssl_hls_url', 'http://localhost:8888' );
-        $stream_url = rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8';
+        $hls_url     = get_option( 'ssl_hls_url', 'http://localhost:8888' );
+        $access_type = get_post_meta( $post_id, '_ssl_access_type', true );
+
+        // Validação Segura de Paywall: Só expõe a URL da stream se o utilizador puder assistir ao evento
+        $can_watch = true;
+        if ( in_array( $access_type, array( 'ppv_woocommerce', 'logged_in' ), true ) ) {
+            if ( function_exists( 'ssl_user_can_watch_event' ) ) {
+                $can_watch = ssl_user_can_watch_event( $post_id );
+            } else {
+                $can_watch = is_user_logged_in() && current_user_can( 'edit_post', $post_id );
+            }
+        }
+
+        $stream_url = $can_watch ? ( rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8' ) : '';
 
         return new WP_REST_Response( array(
             'id'             => $post_id,
@@ -595,8 +662,18 @@ class SSL_API {
                 ), 400 );
             }
 
+            // Proteção contra DoS e Esgotamento de Memória: Limite de 100 acontecimentos por partida
+            if ( count( $events_list ) >= 100 ) {
+                return new WP_REST_Response( array(
+                    'error'   => 'limit_reached',
+                    'message' => __( 'Limite máximo de 100 acontecimentos atingido para esta partida.', 'yetustream' ),
+                ), 400 );
+            }
+
+            $event_uuid = function_exists( 'wp_generate_uuid4' ) ? 'ev_' . wp_generate_uuid4() : uniqid( 'ev_', true );
+
             $new_event = array(
-                'id'         => uniqid( 'ev_' ),
+                'id'         => $event_uuid,
                 'type'       => $ev_type,
                 'team'       => sanitize_text_field( $params['team'] ?? 'home' ),
                 'minute'     => absint( $params['minute'] ?? 0 ),

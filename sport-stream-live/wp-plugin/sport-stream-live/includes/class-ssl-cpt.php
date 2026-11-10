@@ -953,7 +953,11 @@ class SSL_CPT {
             update_post_meta( $post_id, '_ssl_match_period', sanitize_text_field( wp_unslash( $_POST['_ssl_match_period'] ) ) );
         }
         if ( isset( $_POST['_ssl_event_status'] ) ) {
-            update_post_meta( $post_id, '_ssl_event_status', sanitize_text_field( wp_unslash( $_POST['_ssl_event_status'] ) ) );
+            $status = sanitize_text_field( wp_unslash( $_POST['_ssl_event_status'] ) );
+            if ( ! in_array( $status, array( 'scheduled', 'live', 'ended' ), true ) ) {
+                $status = 'scheduled';
+            }
+            update_post_meta( $post_id, '_ssl_event_status', $status );
         }
         if ( isset( $_POST['_ssl_competition'] ) ) {
             update_post_meta( $post_id, '_ssl_competition', sanitize_text_field( wp_unslash( $_POST['_ssl_competition'] ) ) );
@@ -965,13 +969,22 @@ class SSL_CPT {
             update_post_meta( $post_id, '_ssl_stadium', sanitize_text_field( wp_unslash( $_POST['_ssl_stadium'] ) ) );
         }
         if ( isset( $_POST['_ssl_sport_type'] ) ) {
-            update_post_meta( $post_id, '_ssl_sport_type', sanitize_text_field( wp_unslash( $_POST['_ssl_sport_type'] ) ) );
+            $sport = sanitize_key( wp_unslash( $_POST['_ssl_sport_type'] ) );
+            $valid_sports = array( 'football', 'futsal', 'basketball', 'handball', 'volleyball' );
+            if ( ! in_array( $sport, $valid_sports, true ) ) {
+                $sport = 'football';
+            }
+            update_post_meta( $post_id, '_ssl_sport_type', $sport );
         }
         if ( isset( $_POST['_ssl_vod_replay_url'] ) ) {
             update_post_meta( $post_id, '_ssl_vod_replay_url', esc_url_raw( wp_unslash( $_POST['_ssl_vod_replay_url'] ) ) );
         }
         if ( isset( $_POST['_ssl_access_type'] ) ) {
-            update_post_meta( $post_id, '_ssl_access_type', sanitize_text_field( wp_unslash( $_POST['_ssl_access_type'] ) ) );
+            $access = sanitize_text_field( wp_unslash( $_POST['_ssl_access_type'] ) );
+            if ( ! in_array( $access, array( 'public', 'logged_in', 'ppv_woocommerce' ), true ) ) {
+                $access = 'public';
+            }
+            update_post_meta( $post_id, '_ssl_access_type', $access );
         }
         if ( isset( $_POST['_ssl_wc_product_id'] ) ) {
             update_post_meta( $post_id, '_ssl_wc_product_id', absint( $_POST['_ssl_wc_product_id'] ) );
@@ -985,13 +998,28 @@ class SSL_CPT {
             update_post_meta( $post_id, '_ssl_scoreboard_enabled', sanitize_text_field( wp_unslash( $_POST['_ssl_scoreboard_enabled'] ) ) );
         }
         if ( isset( $_POST['_ssl_scoreboard_theme'] ) ) {
-            update_post_meta( $post_id, '_ssl_scoreboard_theme', sanitize_text_field( wp_unslash( $_POST['_ssl_scoreboard_theme'] ) ) );
+            $theme = sanitize_key( wp_unslash( $_POST['_ssl_scoreboard_theme'] ) );
+            $valid_themes = array( 'default', 'glassmorphism', 'broadcast-dark', 'minimal-clean', 'neon-cyber', 'retro-vintage', 'stadium-bold' );
+            if ( ! in_array( $theme, $valid_themes, true ) ) {
+                $theme = 'glassmorphism';
+            }
+            update_post_meta( $post_id, '_ssl_scoreboard_theme', $theme );
         }
         if ( isset( $_POST['_ssl_scoreboard_position'] ) ) {
-            update_post_meta( $post_id, '_ssl_scoreboard_position', sanitize_text_field( wp_unslash( $_POST['_ssl_scoreboard_position'] ) ) );
+            $pos = sanitize_key( wp_unslash( $_POST['_ssl_scoreboard_position'] ) );
+            $valid_positions = array( 'top-left', 'top-right', 'bottom-left', 'bottom-right' );
+            if ( ! in_array( $pos, $valid_positions, true ) ) {
+                $pos = 'top-left';
+            }
+            update_post_meta( $post_id, '_ssl_scoreboard_position', $pos );
         }
         if ( isset( $_POST['_ssl_scoreboard_size'] ) ) {
-            update_post_meta( $post_id, '_ssl_scoreboard_size', sanitize_text_field( wp_unslash( $_POST['_ssl_scoreboard_size'] ) ) );
+            $size = sanitize_key( wp_unslash( $_POST['_ssl_scoreboard_size'] ) );
+            $valid_sizes = array( 'compact', 'normal', 'large' );
+            if ( ! in_array( $size, $valid_sizes, true ) ) {
+                $size = 'normal';
+            }
+            update_post_meta( $post_id, '_ssl_scoreboard_size', $size );
         }
 
         // Flags de visibilidade (checkboxes: se não vier no $_POST, grava '0')
@@ -1115,19 +1143,23 @@ class SSL_CPT {
             case 'obs_key':
                 $slug = get_post_meta( $post_id, '_ssl_channel_slug', true );
                 $key  = get_post_meta( $post_id, '_ssl_stream_key', true );
-                if ( empty( $slug ) ) {
-                    $slug = 'jogo_' . $post_id . '_' . substr( wp_hash( (string) $post_id . time() ), 0, 6 );
-                    update_post_meta( $post_id, '_ssl_channel_slug', $slug );
+
+                if ( empty( $slug ) || empty( $key ) ) {
+                    echo '<span style="color: #94a3b8; font-size: 11px;">' . esc_html__( 'Gerada ao publicar', 'yetustream' ) . '</span>';
+                    break;
                 }
-                if ( empty( $key ) ) {
-                    $key = wp_generate_password( 32, false );
-                    update_post_meta( $post_id, '_ssl_stream_key', $key );
+
+                // Apenas utilizadores autorizados a editar este evento podem copiar a chave
+                if ( ! current_user_can( 'edit_post', $post_id ) ) {
+                    echo '<code style="font-size: 11px;">' . esc_html( $slug ) . '?key=••••••••</code>';
+                    break;
                 }
+
                 $obs_val = $slug . '?key=' . $key;
                 ?>
                 <div style="display: flex; gap: 4px; align-items: center;">
-                    <input type="text" readonly value="<?php echo esc_attr( $obs_val ); ?>" style="width: 140px; font-size: 11px; font-family: monospace; background: #f8fafc; padding: 2px 4px;" onclick="this.select();" />
-                    <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_attr( $obs_val ); ?>" title="Copiar Chave para o OBS">📋</button>
+                    <input type="password" readonly value="<?php echo esc_attr( $obs_val ); ?>" style="width: 140px; font-size: 11px; font-family: monospace; background: #f8fafc; padding: 2px 4px;" onclick="this.type='text'; this.select();" onblur="this.type='password';" title="<?php esc_attr_e( 'Clique para visualizar ou copiar', 'yetustream' ); ?>" />
+                    <button type="button" class="button button-small ssl-copy-btn" data-clipboard="<?php echo esc_attr( $obs_val ); ?>" title="<?php esc_attr_e( 'Copiar Chave para o OBS', 'yetustream' ); ?>">📋</button>
                 </div>
                 <?php
                 break;

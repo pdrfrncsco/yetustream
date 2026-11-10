@@ -14,6 +14,7 @@
 
         const eventId = app.getAttribute('data-event-id');
         let token = app.getAttribute('data-token');
+        const restNonce = app.getAttribute('data-nonce') || '';
         const restUrl = app.getAttribute('data-rest-url');
         const teamHome = app.getAttribute('data-team-home') || 'Equipa Casa';
         const teamAway = app.getAttribute('data-team-away') || 'Equipa Visitante';
@@ -270,9 +271,14 @@
         function apiRequest(endpoint, payload) {
             const url = restUrl.replace(/\/?$/, '') + endpoint;
             const headers = {
-                'Content-Type': 'application/json',
-                'X-SSL-Operator-Token': token
+                'Content-Type': 'application/json'
             };
+            if (token) {
+                headers['X-SSL-Operator-Token'] = token;
+            }
+            if (restNonce) {
+                headers['X-WP-Nonce'] = restNonce;
+            }
 
             return fetch(url, {
                 method: 'POST',

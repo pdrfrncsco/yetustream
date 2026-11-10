@@ -195,10 +195,16 @@ class SSL_Settings {
             $hls_url = rtrim( $hls_url, '/' ) . '/hls';
         }
 
+        // Prevenção de SSRF contra serviços internos de metadados de Cloud
+        $parsed_host = (string) wp_parse_url( $hls_url, PHP_URL_HOST );
+        if ( in_array( $parsed_host, array( '169.254.169.254', 'metadata.google.internal', 'instance-data' ), true ) ) {
+            wp_send_json_error( array( 'message' => __( 'Endereço de diagnóstico rejeitado por motivos de segurança.', 'yetustream' ) ) );
+        }
+
         $start_time = microtime( true );
         $response   = wp_remote_get( $hls_url, array(
             'timeout'   => 8,
-            'sslverify' => false,
+            'sslverify' => true,
         ) );
         $duration   = round( ( microtime( true ) - $start_time ) * 1000 );
 

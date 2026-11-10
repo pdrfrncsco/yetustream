@@ -362,10 +362,14 @@ class SSL_Operator {
      * @return string
      */
     public static function get_public_operator_url( int $event_id ): string {
-        $token = get_post_meta( $event_id, '_ssl_operator_token', true );
-        if ( empty( $token ) ) {
+        $token   = get_post_meta( $event_id, '_ssl_operator_token', true );
+        $expires = (int) get_post_meta( $event_id, '_ssl_operator_token_expires', true );
+
+        // Se não existir ou tiver expirado, renova com validade segura de 48 horas
+        if ( empty( $token ) || ( $expires > 0 && time() > $expires ) ) {
             $token = wp_generate_password( 32, false );
             update_post_meta( $event_id, '_ssl_operator_token', $token );
+            update_post_meta( $event_id, '_ssl_operator_token_expires', time() + ( 48 * HOUR_IN_SECONDS ) );
         }
 
         // Permite rewrite url ou query param
@@ -431,9 +435,14 @@ class SSL_Operator {
         }
         ?>
 
+        $dom_token = $is_admin ? '' : $token;
+        $rest_nonce = is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '';
+        ?>
+
         <div class="ssl-op-container" id="ssl-operator-app"
              data-event-id="<?php echo esc_attr( $event_id ); ?>"
-             data-token="<?php echo esc_attr( $token ); ?>"
+             data-token="<?php echo esc_attr( $dom_token ); ?>"
+             data-nonce="<?php echo esc_attr( $rest_nonce ); ?>"
              data-rest-url="<?php echo esc_url( $rest_url ); ?>"
              data-team-home="<?php echo esc_attr( $team_home ); ?>"
              data-team-away="<?php echo esc_attr( $team_away ); ?>"

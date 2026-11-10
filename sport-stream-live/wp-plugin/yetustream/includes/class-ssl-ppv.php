@@ -41,8 +41,8 @@ class SSL_PPV {
 
         // 3. Pay-Per-View via WooCommerce
         if ( 'ppv_woocommerce' === $access_type ) {
-            // Administradores e Editores têm sempre permissão de visualização/auditoria
-            if ( current_user_can( 'edit_posts' ) ) {
+            // Apenas Administradores e Editores têm permissão de auditoria sem aquisição de bilhete
+            if ( current_user_can( 'edit_others_posts' ) ) {
                 return true;
             }
 
@@ -169,8 +169,8 @@ class SSL_PPV {
     public static function generate_playback_token( int $event_id, int $user_id = 0 ): array {
         $slug   = get_post_meta( $event_id, '_ssl_channel_slug', true );
         $secret = get_option( 'ssl_webhook_secret' ) ?: wp_salt( 'auth' );
-        // Expira em 8 horas
-        $expires = time() + ( 8 * HOUR_IN_SECONDS );
+        // Expira em 4 horas (duração segura e otimizada para uma partida completa)
+        $expires = time() + ( 4 * HOUR_IN_SECONDS );
 
         // Assinatura HMAC SHA-256
         $payload = "{$slug}|{$user_id}|{$expires}";
@@ -245,8 +245,8 @@ class SSL_PPV {
                 return false;
             }
 
-            // Administradores podem assistir sem compra
-            if ( user_can( $user_id, 'edit_posts' ) ) {
+            // Administradores e Editores podem auditar sem compra
+            if ( user_can( $user_id, 'edit_others_posts' ) ) {
                 return true;
             }
 

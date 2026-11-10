@@ -54,12 +54,18 @@ class SSL_License {
             return true;
         }
 
-        $whitelist_hosts = array( 'localhost', '127.0.0.1', 'staging', 'dev', 'test', 'local' );
-        $server_name     = isset( $_SERVER['SERVER_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_NAME'] ) ) : '';
-        foreach ( $whitelist_hosts as $sub ) {
-            if ( false !== strpos( $server_name, $sub ) ) {
-                return true;
-            }
+        // Verificação segura de ambiente local ou staging baseada na URL canónica do WordPress
+        $site_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+        if ( in_array( $site_host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
+            return true;
+        }
+
+        // TLDs e subdomínios de desenvolvimento reservados (RFC 2606 / RFC 6761)
+        if ( preg_match( '/\.(local|localhost|test|example|invalid)$/i', $site_host ) ) {
+            return true;
+        }
+        if ( preg_match( '/^(dev|staging|sandbox)\.[a-z0-9.-]+$/i', $site_host ) ) {
+            return true;
         }
 
         $status = get_option( self::OPTION_KEY_STATUS, 'unregistered' );
