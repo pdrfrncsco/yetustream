@@ -1,5 +1,5 @@
 /**
- * KyandaStream Live — Player & Scoreboard Controller
+ * YetuStream — Player & Scoreboard Controller
  * (Low-Latency HLS, Native Fallback, Live Match Clock, Pre-Live Spot & HUD UX)
  */
 (function() {
@@ -42,9 +42,9 @@
     }
 
     /**
-     * Inicializa cada player KyandaStream na página
+     * Inicializa cada player YetuStream na página
      */
-    function initKyandaPlayer(wrapper) {
+    function initYetuStreamPlayer(wrapper) {
         const eventId = wrapper.getAttribute('data-event-id');
         let streamUrl = wrapper.getAttribute('data-stream-url') || '';
         const vodUrl = wrapper.getAttribute('data-vod-url') || '';
@@ -134,7 +134,7 @@
         let lastTouchTime = 0;
 
         const initialUnmuteTextEl = unmuteBtn ? unmuteBtn.querySelector('.ssl-unmute-text') : null;
-        const initialUnmuteLabel = (initialUnmuteTextEl && initialUnmuteTextEl.textContent) ? initialUnmuteTextEl.textContent.trim() : 'Ativar som';
+        const initialUnmuteLabel = (initialUnmuteTextEl && initialUnmuteTextEl.textContent) ? initialUnmuteTextEl.textContent.trim() : getI18n('unmute', 'Unmute');
 
         if (videoContainer && !bufferingSpinner) {
             bufferingSpinner = document.createElement('div');
@@ -485,7 +485,7 @@
                 if (isPreliveMode && !preliveLoop) {
                     isPreliveMode = false;
                     syncPlayerStateClasses();
-                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live broadcast signal...'));
+                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live stream signal...'));
                 }
             });
 
@@ -595,7 +595,7 @@
                                 consecutiveNetworkErrors++;
                                 console.warn('[YetuStream] Erro de rede HLS #' + consecutiveNetworkErrors, data);
                                 if (currentStatus !== 'ended') {
-                                    showWaitingOverlay('A aguardar sinal do encoder (OBS)... Reconectando automaticamente.');
+                                    showWaitingOverlay(getI18n('waitingEncoderSignal', 'Waiting for OBS or encoder signal... Reconnecting automatically.'));
                                 }
                                 if (!isRecovering) {
                                     isRecovering = true;
@@ -889,16 +889,16 @@
             const teamName = isHome ? homeTeam : awayTeam;
 
             let icon = '⚽';
-            let title = 'GOLO!';
+            let title = getI18n('goalToast', 'GOAL!');
             if (ev.type === 'yellow_card') {
                 icon = '🟨';
-                title = 'CARTÃO AMARELO';
+                title = getI18n('yellowCardToast', 'YELLOW CARD');
             } else if (ev.type === 'red_card') {
                 icon = '🟥';
-                title = 'CARTÃO VERMELHO';
+                title = getI18n('redCardToast', 'RED CARD');
             } else if (ev.type === 'sub') {
                 icon = '🔄';
-                title = 'SUBSTITUIÇÃO';
+                title = getI18n('subToast', 'SUBSTITUTION');
             }
 
             if (goalIcon) goalIcon.textContent = icon;
@@ -971,7 +971,7 @@
                         if (viewersBadge && viewersCountEl) {
                             if (typeof data.viewers_count !== 'undefined' && data.viewers_count > 0 && currentStatus === 'live') {
                                 viewersBadge.style.display = 'inline-flex';
-                                viewersCountEl.textContent = Number(data.viewers_count).toLocaleString('pt-PT');
+                                viewersCountEl.textContent = Number(data.viewers_count).toLocaleString(document.documentElement.lang || undefined);
                             } else {
                                 viewersBadge.style.display = 'none';
                             }
@@ -1022,14 +1022,14 @@
                                     video.pause();
                                     video.removeAttribute('src');
                                     video.load();
-                                    showWaitingOverlay(getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching!'));
+                                    showWaitingOverlay(getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching.'));
                                 }
                             } else if (currentStatus === 'scheduled') {
                                 if (preliveUrl) {
                                     startPreliveSpot();
                                 } else {
                                     syncPlayerStateClasses();
-                                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live broadcast signal...'));
+                                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live stream signal...'));
                                 }
                             }
                         }
@@ -1045,30 +1045,30 @@
      * Dicionário Multi-Desportivo de Ícones e Rótulos para Acontecimentos
      */
     const SPORT_EVENT_LABELS = {
-        goal: { emoji: '⚽', label: 'Golo' },
-        yellow_card: { emoji: '🟨', label: 'Cartão Amarelo' },
-        red_card: { emoji: '🟥', label: 'Cartão Vermelho' },
-        sub: { emoji: '🔄', label: 'Substituição' },
-        penalty_miss: { emoji: '❌', label: 'Penálti Falhado' },
-        var_decision: { emoji: '📺', label: 'Decisão VAR' },
-        foul_accumulated: { emoji: '🫸', label: 'Falta Acumulada' },
-        penalty_6m: { emoji: '🥅', label: 'Penálti 6m/10m' },
-        timeout: { emoji: '⏸️', label: 'Tempo Pedido' },
-        '2pt': { emoji: '🏀', label: '2 Pontos' },
-        '3pt': { emoji: '🎯', label: '3 Pontos' },
-        free_throw: { emoji: '⭕', label: 'Lance Livre' },
-        foul: { emoji: '🤚', label: 'Falta Pessoal' },
-        foul_tech: { emoji: '⚠️', label: 'Falta Técnica' },
-        block: { emoji: '🖐️', label: 'Bloco' },
-        '7m_penalty': { emoji: '🥅', label: 'Livre 7 Metros' },
-        '7m_miss': { emoji: '❌', label: '7m Falhado' },
-        '2min_suspension': { emoji: '⏱️', label: 'Suspensão 2 Minutos' },
-        blue_card: { emoji: '🟦', label: 'Cartão Azul' },
-        point: { emoji: '🏐', label: 'Ponto' },
-        ace: { emoji: '🎯', label: 'Ás de Serviço (Ace)' },
-        attack_error: { emoji: '❌', label: 'Erro de Ataque' },
-        set_won: { emoji: '🏆', label: 'Set Vencido' },
-        challenge: { emoji: '📺', label: 'Desafio de Vídeo' }
+        goal: { emoji: '⚽', label: 'Goal' },
+        yellow_card: { emoji: '🟨', label: 'Yellow Card' },
+        red_card: { emoji: '🟥', label: 'Red Card' },
+        sub: { emoji: '🔄', label: 'Substitution' },
+        penalty_miss: { emoji: '❌', label: 'Penalty Missed' },
+        var_decision: { emoji: '📺', label: 'VAR Decision' },
+        foul_accumulated: { emoji: '🫸', label: 'Accumulated Foul' },
+        penalty_6m: { emoji: '🥅', label: '6m/10m Penalty' },
+        timeout: { emoji: '⏸️', label: 'Timeout' },
+        '2pt': { emoji: '🏀', label: '2 Points' },
+        '3pt': { emoji: '🎯', label: '3 Points' },
+        free_throw: { emoji: '⭕', label: 'Free Throw (+1)' },
+        foul: { emoji: '🤚', label: 'Personal Foul' },
+        foul_tech: { emoji: '⚠️', label: 'Technical Foul' },
+        block: { emoji: '🖐️', label: 'Block' },
+        '7m_penalty': { emoji: '🥅', label: '7m Penalty Throw' },
+        '7m_miss': { emoji: '❌', label: '7m Missed' },
+        '2min_suspension': { emoji: '⏱️', label: '2-Minute Suspension' },
+        blue_card: { emoji: '🟦', label: 'Blue Card (Report)' },
+        point: { emoji: '🏐', label: 'Point' },
+        ace: { emoji: '🎯', label: 'Service Ace' },
+        attack_error: { emoji: '❌', label: 'Attack Error / Out' },
+        set_won: { emoji: '🏆', label: 'Set Won' },
+        challenge: { emoji: '📺', label: 'Video Challenge' }
     };
 
     /**
@@ -1079,6 +1079,8 @@
             '.ssl-timeline-box[data-event-id="' + eventId + '"], #ssl-timeline-box-' + eventId
         );
         if (!timelineBoxes || timelineBoxes.length === 0) return;
+
+        const i18nEventLabels = (window.YetuStreamPlayerI18n && window.YetuStreamPlayerI18n.eventLabels) ? window.YetuStreamPlayerI18n.eventLabels : null;
 
         timelineBoxes.forEach(function(box) {
             const emptyEl = box.querySelector('.ssl-timeline-empty');
@@ -1113,13 +1115,15 @@
 
             reversed.forEach(function(ev) {
                 const isHome = (ev.team === 'home');
-                const tName = isHome ? (teamHome || 'Casa') : (teamAway || 'Visitante');
+                const tName = isHome ? (teamHome || getI18n('home', 'Home')) : (teamAway || getI18n('away', 'Away'));
                 const evType = ev.type || 'goal';
                 const min = (typeof ev.minute !== 'undefined') ? ev.minute : '0';
                 const player = ev.player ? String(ev.player).trim() : '';
                 const extra = ev.extra_info ? String(ev.extra_info).trim() : '';
 
-                const evCfg = SPORT_EVENT_LABELS[evType] || { emoji: '⚡', label: evType };
+                const defaultCfg = SPORT_EVENT_LABELS[evType] || { emoji: '⚡', label: evType };
+                const translatedLabel = (i18nEventLabels && i18nEventLabels[evType]) ? i18nEventLabels[evType] : defaultCfg.label;
+                const evCfg = { emoji: defaultCfg.emoji, label: translatedLabel };
                 const isNew = ev.id && existingIds.size > 0 && !existingIds.has(ev.id);
                 const newClass = isNew ? ' ssl-timeline-item-new' : '';
 
@@ -1195,7 +1199,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const wrappers = document.querySelectorAll('.ssl-player-wrapper');
         wrappers.forEach(function(wrapper) {
-            initKyandaPlayer(wrapper);
+            initYetuStreamPlayer(wrapper);
         });
 
         const scoreboards = document.querySelectorAll('.ssl-standalone-scoreboard');

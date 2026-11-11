@@ -10,7 +10,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (mobileBtn && sidebar) {
         mobileBtn.addEventListener('click', function() {
-            sidebar.classList.toggle('open');
+            const open = sidebar.classList.toggle('open');
+            mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
 
         // Close sidebar on link click (mobile)
@@ -19,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
             link.addEventListener('click', function() {
                 if (window.innerWidth <= 992) {
                     sidebar.classList.remove('open');
+                    mobileBtn.setAttribute('aria-expanded', 'false');
                 }
             });
         });

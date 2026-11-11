@@ -129,7 +129,7 @@ class SSL_License {
         check_ajax_referer( 'yetustream_license_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'No permission to manage licenses.', 'yetustream' ) ) );
+            wp_send_json_error( array( 'message' => __( 'You do not have permission to manage licenses.', 'yetustream' ) ) );
         }
 
         $purchase_code = isset( $_POST['purchase_code'] ) ? sanitize_text_field( wp_unslash( $_POST['purchase_code'] ) ) : '';
@@ -168,7 +168,7 @@ class SSL_License {
             update_option( self::OPTION_KEY_DATA, $license_info );
 
             wp_send_json_success( array(
-                'message'      => __( 'YetuStream PRO license activated successfully! All premium features are 100% unlocked.', 'yetustream' ),
+                'message'      => __( 'YetuStream PRO license activated. All PRO features are now unlocked.', 'yetustream' ),
                 'license_data' => $license_info,
             ) );
         }
@@ -228,7 +228,7 @@ class SSL_License {
         check_ajax_referer( 'yetustream_license_nonce', 'nonce' );
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'No permission to deactivate licenses.', 'yetustream' ) ) );
+            wp_send_json_error( array( 'message' => __( 'You do not have permission to deactivate licenses.', 'yetustream' ) ) );
         }
 
         update_option( self::OPTION_KEY_STATUS, 'unregistered' );
@@ -236,7 +236,7 @@ class SSL_License {
         delete_option( self::OPTION_KEY_DATA );
 
         wp_send_json_success( array(
-            'message' => __( 'License successfully deactivated from this site.', 'yetustream' ),
+            'message' => __( 'License deactivated for this site.', 'yetustream' ),
         ) );
     }
 

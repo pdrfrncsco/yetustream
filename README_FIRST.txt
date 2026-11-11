@@ -26,16 +26,16 @@ Package Contents:
 4. Licensing/
    Licensing information regarding Envato Market standard agreements.
 
-Quick Setup in 3 Easy Steps:
-----------------------------
-Step 1: Run the 1-command installer on your Ubuntu VPS:
+Quick Setup in 3 Steps:
+-----------------------
+Step 1: Run the installer script on your Ubuntu/Debian VPS:
         curl -fsSL https://yetustream.bolayetu.com/install.sh | bash
 
 Step 2: Upload and activate "yetustream.zip" in your WordPress admin.
-        The Setup Wizard will launch automatically to guide you.
+        The Setup Wizard opens automatically to connect your server.
 
-Step 3: Connect OBS Studio or vMix with the generated RTMP Server and Stream Key,
-        and start broadcasting live sports with real-time scoreboards!
+Step 3: Paste your RTMP Server and Stream Key into OBS Studio or vMix
+        and go live with synchronized scoreboards.
 
 Need Help or Technical Support?
 -------------------------------

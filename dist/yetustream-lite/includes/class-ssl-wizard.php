@@ -44,7 +44,7 @@ class SSL_Wizard {
 
             // Evita redirecionamento em ativações em massa ou requisições AJAX
             if ( ! isset( $_GET['activate-multi'] ) && ! wp_doing_ajax() && current_user_can( 'manage_options' ) ) {
-                wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard' ) );
+                wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard' ) );
                 exit;
             }
         }
@@ -85,7 +85,7 @@ class SSL_Wizard {
                 update_option( 'ssl_webhook_secret', $webhook_secret );
             }
 
-            wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=2' ) );
+            wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=2' ) );
             exit;
         } elseif ( 2 === $step ) {
             // Passo 2: Estilo & Desporto
@@ -101,7 +101,7 @@ class SSL_Wizard {
                 update_option( 'yetustream_channel_name', $channel_name );
             }
 
-            wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=3' ) );
+            wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=3' ) );
             exit;
         } elseif ( 3 === $step ) {
             // Passo 3: Criação de Jogo de Demonstração
@@ -116,7 +116,7 @@ class SSL_Wizard {
                     'post_title'   => "$team_home vs $team_away",
                     'post_type'    => 'sport_event',
                     'post_status'  => 'publish',
-                    'post_content' => __( 'Official opening match streamed with ultra low latency by YetuStream Live.', 'yetustream' ),
+                    'post_content' => __( 'Sample match configured for low-latency live streaming with YetuStream.', 'yetustream' ),
                 ) );
 
                 if ( $post_id && ! is_wp_error( $post_id ) ) {
@@ -133,12 +133,12 @@ class SSL_Wizard {
                     update_post_meta( $post_id, '_ssl_channel_slug', $slug );
                     update_post_meta( $post_id, '_ssl_stream_key', $stream_key );
 
-                    wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=done&demo_id=' . $post_id ) );
+                    wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=done&demo_id=' . $post_id ) );
                     exit;
                 }
             }
 
-            wp_safe_redirect( admin_url( 'admin.php?page=yetustream-wizard&step=done' ) );
+            wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=done' ) );
             exit;
         }
     }
@@ -169,7 +169,7 @@ class SSL_Wizard {
             wp_send_json_error( array(
                 'status'  => 'error',
                 'latency' => $duration,
-                'message' => __( 'Failed to connect: ', 'yetustream' ) . $response->get_error_message() . __( ' (Make sure Cloudflare proxy is GREY CLOUD / DNS Only).', 'yetustream' ),
+                'message' => __( 'Failed to connect: ', 'yetustream' ) . $response->get_error_message() . __( ' (Make sure Cloudflare proxy is set to DNS Only / Grey Cloud).', 'yetustream' ),
             ) );
         }
 
@@ -508,10 +508,10 @@ class SSL_Wizard {
             <!-- Header do Assistente -->
             <div class="yetustream-wizard-header">
                 <div class="yetustream-wizard-logo">
-                    <span>📡</span> YetuStream <span>PRO</span>
+                    <span>📡</span> YetuStream <span><?php echo SSL_License::is_pro() ? 'PRO' : 'LITE'; ?></span>
                 </div>
                 <h1 class="yetustream-wizard-title"><?php esc_html_e( 'Quick Setup Wizard', 'yetustream' ); ?></h1>
-                <p class="yetustream-wizard-subtitle"><?php esc_html_e( 'Configure your live sports streaming infrastructure in under 2 minutes.', 'yetustream' ); ?></p>
+                <p class="yetustream-wizard-subtitle"><?php esc_html_e( 'Set up your video server and broadcast defaults in a few steps.', 'yetustream' ); ?></p>
             </div>
 
             <!-- Barra de Progresso / Stepper -->
@@ -535,7 +535,7 @@ class SSL_Wizard {
                 <?php if ( '1' === $current_step ) : ?>
                     <!-- PASSO 1: CONEXÃO COM O SERVIDOR DE VÍDEO (VPS) -->
                     <h2 class="yetustream-card-title"><?php esc_html_e( 'Step 1: Connect Video Server (Media Plane)', 'yetustream' ); ?></h2>
-                    <p class="yetustream-card-desc"><?php esc_html_e( 'YetuStream uses a decoupled architecture: videos are processed by your VPS (Docker + MediaMTX) while WordPress manages scoreboards and the web player.', 'yetustream' ); ?></p>
+                    <p class="yetustream-card-desc"><?php esc_html_e( 'YetuStream keeps video off your web host: MediaMTX in Docker handles streaming on your VPS, while WordPress manages matches, scoreboards, and the player.', 'yetustream' ); ?></p>
 
                     <div class="yetustream-code-banner">
                         <div>
@@ -552,13 +552,13 @@ class SSL_Wizard {
                         <div class="yetustream-form-row">
                             <label for="ssl_hls_url"><?php esc_html_e( 'VPS HLS / LL-HLS Output URL (with /hls)', 'yetustream' ); ?></label>
                             <input type="url" id="ssl_hls_url" name="ssl_hls_url" class="yetustream-input" value="<?php echo esc_attr( $hls_url ); ?>" required placeholder="https://live.yourdomain.com/hls" />
-                            <div class="description"><?php esc_html_e( 'Secure HTTPS URL where Nginx delivers live streams to the player.', 'yetustream' ); ?></div>
+                            <div class="description"><?php esc_html_e( 'Public HTTPS URL where Nginx delivers live streams to viewers.', 'yetustream' ); ?></div>
                         </div>
 
                         <div class="yetustream-form-row">
                             <label for="ssl_rtmp_url"><?php esc_html_e( 'RTMP Ingest URL (OBS Studio / Encoders)', 'yetustream' ); ?></label>
                             <input type="text" id="ssl_rtmp_url" name="ssl_rtmp_url" class="yetustream-input" value="<?php echo esc_attr( $rtmp_url ); ?>" required placeholder="rtmp://stream.yourdomain.com:1935" />
-                            <div class="description"><?php esc_html_e( 'Port 1935 ingest URL (Grey Cloud / DNS Only on Cloudflare).', 'yetustream' ); ?></div>
+                            <div class="description"><?php esc_html_e( 'Port 1935 ingest address (use DNS Only / Grey Cloud on Cloudflare).', 'yetustream' ); ?></div>
                         </div>
 
                         <div class="yetustream-form-row">
@@ -573,8 +573,8 @@ class SSL_Wizard {
                         <div class="yetustream-vps-test-box">
                             <div style="display: flex; align-items: center; justify-content: space-between;">
                                 <div>
-                                    <strong style="color: #0f172a;"><?php esc_html_e( 'Real-Time Connectivity Diagnostics', 'yetustream' ); ?></strong>
-                                    <div style="font-size: 13px; color: #64748b;"><?php esc_html_e( 'Ensure your VPS is online before continuing.', 'yetustream' ); ?></div>
+                                    <strong style="color: #0f172a;"><?php esc_html_e( 'Connection Check', 'yetustream' ); ?></strong>
+                                    <div style="font-size: 13px; color: #64748b;"><?php esc_html_e( 'Test whether your VPS responds before continuing.', 'yetustream' ); ?></div>
                                 </div>
                                 <button type="button" id="btn-test-vps" class="yetustream-btn-secondary" style="border-color:#0284c7; color:#0284c7;">⚡ <?php esc_html_e( 'Test VPS Connection', 'yetustream' ); ?></button>
                             </div>
@@ -637,7 +637,7 @@ class SSL_Wizard {
                         </div>
 
                         <div class="yetustream-actions-bar">
-                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-wizard&step=1' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( '⬅ Back', 'yetustream' ); ?></a>
+                            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=1' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( '⬅ Back', 'yetustream' ); ?></a>
                             <button type="submit" class="yetustream-btn-primary"><?php esc_html_e( 'Save and Continue ➔', 'yetustream' ); ?></button>
                         </div>
                     </form>
@@ -645,7 +645,7 @@ class SSL_Wizard {
                 <?php elseif ( '3' === $current_step ) : ?>
                     <!-- PASSO 3: PARTIDA DE TESTE & OBS -->
                     <h2 class="yetustream-card-title"><?php esc_html_e( 'Step 3: Create First Test Match', 'yetustream' ); ?></h2>
-                    <p class="yetustream-card-desc"><?php esc_html_e( 'We will generate a sample match ready for streaming from OBS Studio or vMix.', 'yetustream' ); ?></p>
+                    <p class="yetustream-card-desc"><?php esc_html_e( 'Create a sample match with OBS Studio or vMix credentials already generated.', 'yetustream' ); ?></p>
 
                     <form method="post" action="">
                         <input type="hidden" name="yetustream_wizard_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
@@ -670,7 +670,7 @@ class SSL_Wizard {
                         </div>
 
                         <div class="yetustream-actions-bar">
-                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-wizard&step=2' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( '⬅ Back', 'yetustream' ); ?></a>
+                            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=2' ) ); ?>" class="yetustream-btn-secondary"><?php esc_html_e( '⬅ Back', 'yetustream' ); ?></a>
                             <button type="submit" class="yetustream-btn-primary"><?php esc_html_e( 'Finish Setup 🎉', 'yetustream' ); ?></button>
                         </div>
                     </form>
@@ -679,8 +679,8 @@ class SSL_Wizard {
                     <!-- PASSO FINAL: SUCESSO & CREDENCIAIS OBS -->
                     <div style="text-align: center; margin-bottom: 24px;">
                         <span style="font-size: 54px;">🎉</span>
-                        <h2 class="yetustream-card-title" style="font-size: 24px; margin-top: 10px;"><?php esc_html_e( 'All Set for Your First Live Broadcast!', 'yetustream' ); ?></h2>
-                        <p class="yetustream-card-desc"><?php esc_html_e( 'Your infrastructure is configured and your high-performance player is ready.', 'yetustream' ); ?></p>
+                        <h2 class="yetustream-card-title" style="font-size: 24px; margin-top: 10px;"><?php esc_html_e( 'Setup Complete — Ready to Stream', 'yetustream' ); ?></h2>
+                        <p class="yetustream-card-desc"><?php esc_html_e( 'Your streaming server and match player settings are saved.', 'yetustream' ); ?></p>
                     </div>
 
                     <?php if ( $demo_id ) :
@@ -710,7 +710,7 @@ class SSL_Wizard {
 
                         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom: 20px;">
                             <a href="<?php echo esc_url( $demo_url ); ?>" target="_blank" class="yetustream-btn-primary">▶ <?php esc_html_e( 'Watch Live Match in Browser', 'yetustream' ); ?></a>
-                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-operator&event_id=' . $demo_id ) ); ?>" target="_blank" class="yetustream-btn-secondary">🎛️ <?php esc_html_e( 'Open Operator Panel', 'yetustream' ); ?></a>
+                            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=ssl-operator&event_id=' . $demo_id ) ); ?>" target="_blank" class="yetustream-btn-secondary">🎛️ <?php esc_html_e( 'Open Operator Panel', 'yetustream' ); ?></a>
                         </div>
                     <?php endif; ?>
 

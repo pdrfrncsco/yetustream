@@ -462,7 +462,7 @@ class SSL_Operator {
             <!-- Barra Superior do Operador -->
             <header class="ssl-op-header">
                 <div class="ssl-op-match-info">
-                    <span id="op-connection-status" class="ssl-op-conn-dot connected" title="<?php esc_attr_e( 'Active Connection to Server', 'yetustream' ); ?>"></span>
+                    <span id="op-connection-status" class="ssl-op-conn-dot connected" title="<?php esc_attr_e( 'Connected to server', 'yetustream' ); ?>"></span>
                     <span class="ssl-op-live-tag <?php echo ( 'live' === $event_status ? 'is-live' : '' ); ?>" id="op-header-status-badge">
                         <?php echo esc_html( strtoupper( $event_status ) ); ?>
                     </span>
@@ -476,13 +476,13 @@ class SSL_Operator {
                     <button type="button" class="ssl-op-btn-icon" id="op-sound-toggle-btn" title="<?php esc_attr_e( 'Toggle Sound Effects', 'yetustream' ); ?>">
                         🔊 <?php esc_html_e( 'Sound: ON', 'yetustream' ); ?>
                     </button>
-                    <button type="button" class="ssl-op-btn-icon" id="op-regen-token-btn" title="<?php esc_attr_e( 'Regenerate Secret Security Token', 'yetustream' ); ?>">
+                    <button type="button" class="ssl-op-btn-icon" id="op-regen-token-btn" title="<?php esc_attr_e( 'Generate New Operator Link Token', 'yetustream' ); ?>">
                         🔑 <?php esc_html_e( 'New Token', 'yetustream' ); ?>
                     </button>
-                    <button type="button" class="ssl-op-btn-icon" id="op-copy-share-btn" data-url="<?php echo esc_url( $public_op_url ); ?>" title="<?php esc_attr_e( 'Copy secure link for field operator', 'yetustream' ); ?>">
+                    <button type="button" class="ssl-op-btn-icon" id="op-copy-share-btn" data-url="<?php echo esc_url( $public_op_url ); ?>" title="<?php esc_attr_e( 'Copy link for field operator', 'yetustream' ); ?>">
                         📱 <?php esc_html_e( 'Copy Link', 'yetustream' ); ?>
                     </button>
-                    <a href="<?php echo esc_url( $match_page ); ?>" target="_blank" class="ssl-op-btn-icon" title="<?php esc_attr_e( 'View public broadcast on player', 'yetustream' ); ?>">
+                    <a href="<?php echo esc_url( $match_page ); ?>" target="_blank" class="ssl-op-btn-icon" title="<?php esc_attr_e( 'Open public match page', 'yetustream' ); ?>">
                         👁️ <?php esc_html_e( 'View Live', 'yetustream' ); ?>
                     </a>
                 </div>
@@ -492,7 +492,7 @@ class SSL_Operator {
             <section class="ssl-op-card ssl-op-clock-section">
                 <?php if ( 'none' === $sport_config['clock_direction'] ) : ?>
                     <div class="ssl-op-no-clock-note">
-                        🏐 <?php esc_html_e( 'Sport decided by Sets and Points. The timer below can be used freely to measure total match duration.', 'yetustream' ); ?>
+                        🏐 <?php esc_html_e( 'Scored by Sets and Points. Use this clock freely if you want to track total match duration.', 'yetustream' ); ?>
                     </div>
                 <?php endif; ?>
 
@@ -519,16 +519,17 @@ class SSL_Operator {
 
                 <!-- Atalhos Dinâmicos de Período do Jogo por Modalidade -->
                 <div class="ssl-op-period-shortcuts">
-                    <span class="ssl-op-sublabel"><?php esc_html_e( 'Quick Period Transitions:', 'yetustream' ); ?></span>
+                    <span class="ssl-op-sublabel"><?php esc_html_e( 'Match Period:', 'yetustream' ); ?></span>
                     <div class="ssl-period-btn-grid">
                         <?php foreach ( $sport_config['periods'] as $p ) :
                             $is_active = ( $p['label'] === $match_period );
-                            $is_ended  = ( 'Ended' === $p['label'] || 'Terminado' === $p['label'] );
+                            $is_ended  = ( 'ended' === ( $p['id'] ?? '' ) || 'Ended' === $p['label'] || 'Terminado' === $p['label'] );
                             $btn_class = 'ssl-btn-period' . ( $is_active ? ' active' : '' ) . ( $is_ended ? ' ssl-btn-ended' : '' );
                         ?>
                             <button type="button"
                                 class="<?php echo esc_attr( $btn_class ); ?>"
                                 data-period="<?php echo esc_attr( $p['label'] ); ?>"
+                                data-is-ended="<?php echo $is_ended ? '1' : '0'; ?>"
                                 data-set-min="<?php echo null !== $p['start_min'] ? esc_attr( $p['start_min'] ) : ''; ?>"
                                 data-auto-start="<?php echo ! empty( $p['auto_start'] ) ? '1' : '0'; ?>">
                                 <?php
@@ -809,6 +810,18 @@ class SSL_Operator {
         <script>
             window.sslSportConfig = <?php echo wp_json_encode( $sport_config ); ?>;
             window.sslOperatorI18n = {
+                homeTeam: <?php echo wp_json_encode( __( 'Home Team', 'yetustream' ) ); ?>,
+                awayTeam: <?php echo wp_json_encode( __( 'Away Team', 'yetustream' ) ); ?>,
+                goalLabel: <?php echo wp_json_encode( __( 'GOAL', 'yetustream' ) ); ?>,
+                activeConnection: <?php echo wp_json_encode( __( 'Connected to server', 'yetustream' ) ); ?>,
+                noConnection: <?php echo wp_json_encode( __( 'Server connection lost', 'yetustream' ) ); ?>,
+                endedPeriod: <?php echo wp_json_encode( __( 'Ended', 'yetustream' ) ); ?>,
+                endedBadge: <?php echo wp_json_encode( __( 'ENDED', 'yetustream' ) ); ?>,
+                setLabel: <?php echo wp_json_encode( __( 'Set', 'yetustream' ) ); ?>,
+                inProgressLabel: <?php echo wp_json_encode( __( 'in progress', 'yetustream' ) ); ?>,
+                playerFallback: <?php echo wp_json_encode( __( 'Player', 'yetustream' ) ); ?>,
+                removeBtn: <?php echo wp_json_encode( __( 'Remove', 'yetustream' ) ); ?>,
+                copyLinkPrompt: <?php echo wp_json_encode( __( 'Copy operator link:', 'yetustream' ) ); ?>,
                 soundOn: <?php echo wp_json_encode( __( 'Sound: ON', 'yetustream' ) ); ?>,
                 soundOff: <?php echo wp_json_encode( __( 'Sound: OFF', 'yetustream' ) ); ?>,
                 soundEnabledToast: <?php echo wp_json_encode( __( '🔊 Sound effects enabled', 'yetustream' ) ); ?>,
@@ -818,23 +831,23 @@ class SSL_Operator {
                 networkError: <?php echo wp_json_encode( __( '⚠️ Network synchronization error', 'yetustream' ) ); ?>,
                 timerRunning: <?php echo wp_json_encode( __( '▶️ Timer running', 'yetustream' ) ); ?>,
                 timerPaused: <?php echo wp_json_encode( __( '⏸️ Timer paused', 'yetustream' ) ); ?>,
-                confirmResetTimer: <?php echo wp_json_encode( __( 'Are you sure you want to reset the timer to 00:00?', 'yetustream' ) ); ?>,
+                confirmResetTimer: <?php echo wp_json_encode( __( 'Reset the match timer to 00:00?', 'yetustream' ) ); ?>,
                 timerResetToast: <?php echo wp_json_encode( __( '🔄 Timer reset to 00:00', 'yetustream' ) ); ?>,
-                confirmEndMatch: <?php echo wp_json_encode( __( 'Do you really want to mark this match as ENDED? The status will change to ended.', 'yetustream' ) ); ?>,
+                confirmEndMatch: <?php echo wp_json_encode( __( 'Mark this match as ENDED? The status will switch to ended.', 'yetustream' ) ); ?>,
                 periodChangedToast: <?php echo wp_json_encode( __( 'Period changed to:', 'yetustream' ) ); ?>,
                 stoppageAddedToast: <?php echo wp_json_encode( __( 'min stoppage time', 'yetustream' ) ); ?>,
                 stoppageRemovedToast: <?php echo wp_json_encode( __( 'Stoppage time cleared', 'yetustream' ) ); ?>,
                 scoreRevertedToast: <?php echo wp_json_encode( __( 'Score reverted to', 'yetustream' ) ); ?>,
-                setArchivedSuccess: <?php echo wp_json_encode( __( '🏆 Set successfully archived!', 'yetustream' ) ); ?>,
-                matchWonBySets: <?php echo wp_json_encode( __( '🏆 Match concluded by sets won!', 'yetustream' ) ); ?>,
-                setArchiveError: <?php echo wp_json_encode( __( '⚠️ Error archiving set', 'yetustream' ) ); ?>,
-                eventRecordedToast: <?php echo wp_json_encode( __( '✅ Event recorded!', 'yetustream' ) ); ?>,
-                eventRecordError: <?php echo wp_json_encode( __( '⚠️ Error recording event', 'yetustream' ) ); ?>,
-                confirmRemoveEvent: <?php echo wp_json_encode( __( 'Are you sure you want to remove this event?', 'yetustream' ) ); ?>,
+                setArchivedSuccess: <?php echo wp_json_encode( __( '🏆 Set saved.', 'yetustream' ) ); ?>,
+                matchWonBySets: <?php echo wp_json_encode( __( '🏆 Match concluded by sets won.', 'yetustream' ) ); ?>,
+                setArchiveError: <?php echo wp_json_encode( __( '⚠️ Could not save set.', 'yetustream' ) ); ?>,
+                eventRecordedToast: <?php echo wp_json_encode( __( '✅ Event saved.', 'yetustream' ) ); ?>,
+                eventRecordError: <?php echo wp_json_encode( __( '⚠️ Could not save event.', 'yetustream' ) ); ?>,
+                confirmRemoveEvent: <?php echo wp_json_encode( __( 'Remove this event from the timeline?', 'yetustream' ) ); ?>,
                 eventRemovedToast: <?php echo wp_json_encode( __( 'Event removed', 'yetustream' ) ); ?>,
-                confirmRegenToken: <?php echo wp_json_encode( __( "Do you really want to generate a new Secret Token for this match?\n\nThe previous link will stop working immediately for security reasons.", 'yetustream' ) ); ?>,
-                tokenRegenToast: <?php echo wp_json_encode( __( '🔑 New security token generated!', 'yetustream' ) ); ?>,
-                linkCopiedToast: <?php echo wp_json_encode( __( '📋 Operator link copied to clipboard!', 'yetustream' ) ); ?>
+                confirmRegenToken: <?php echo wp_json_encode( __( "Generate a new operator link token for this match?\n\nThe old link will stop working right away.", 'yetustream' ) ); ?>,
+                tokenRegenToast: <?php echo wp_json_encode( __( '🔑 New operator token generated.', 'yetustream' ) ); ?>,
+                linkCopiedToast: <?php echo wp_json_encode( __( '📋 Operator link copied.', 'yetustream' ) ); ?>
             };
         </script>
         <script src="<?php echo esc_url( YETUSTREAM_URL . 'assets/js/operator.js?v=' . YETUSTREAM_VERSION ); ?>"></script>

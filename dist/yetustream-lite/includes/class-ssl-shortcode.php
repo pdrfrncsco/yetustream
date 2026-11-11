@@ -390,7 +390,7 @@ class SSL_Shortcode {
                         <?php endif; ?>
 
                         <!-- Botão de Modo Cinema / Web Fullscreen (Proteção Anti-stripping iOS) -->
-                        <button type="button" class="ssl-theatre-btn" id="ssl-theatre-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Theater Mode / Full Window with Scoreboard (Shortcut: T)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Theater Mode', 'yetustream' ); ?>" aria-pressed="false">
+                        <button type="button" class="ssl-theatre-btn" id="ssl-theatre-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Theater Mode (Shortcut: T)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Theater Mode', 'yetustream' ); ?>" aria-pressed="false">
                             <span class="ssl-icon-cinema" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="5" width="20" height="14" rx="2"></rect>
@@ -407,7 +407,7 @@ class SSL_Shortcode {
                         </button>
 
                         <!-- Botão Picture-in-Picture (PiP — Desktop) -->
-                        <button type="button" class="ssl-pip-btn" id="ssl-pip-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Mini-Player Picture-in-Picture (Shortcut: P)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Picture-in-Picture', 'yetustream' ); ?>">
+                        <button type="button" class="ssl-pip-btn" id="ssl-pip-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Picture-in-Picture (Shortcut: P)', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Picture-in-Picture', 'yetustream' ); ?>">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                                 <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.35"></rect>
@@ -424,9 +424,9 @@ class SSL_Shortcode {
                         <p class="ssl-waiting-desc" id="ssl-waiting-msg-<?php echo esc_attr( $post_id ); ?>">
                             <?php
                             if ( 'ended' === $event_status ) {
-                                esc_html_e( 'Broadcast ended. Thank you for watching!', 'yetustream' );
+                                esc_html_e( 'Broadcast ended. Thank you for watching.', 'yetustream' );
                             } else {
-                                esc_html_e( 'Waiting for the live broadcast signal...', 'yetustream' );
+                                esc_html_e( 'Waiting for the live stream signal...', 'yetustream' );
                             }
                             ?>
                         </p>
@@ -462,7 +462,7 @@ class SSL_Shortcode {
                     <span class="ssl-lite-tag">⚡ <?php esc_html_e( 'Live sports streaming via', 'yetustream' ); ?> <strong>YetuStream Lite</strong></span>
                     <span class="ssl-lite-sep">•</span>
                     <a href="<?php echo esc_url( $upgrade_url ); ?>" class="ssl-pro-link" target="_blank" rel="noopener">
-                        <?php esc_html_e( 'Get PRO (White-Label & TV Themes) ➔', 'yetustream' ); ?>
+                        <?php esc_html_e( 'Upgrade to PRO ➔', 'yetustream' ); ?>
                     </a>
                 </div>
             <?php endif; ?>
@@ -915,12 +915,45 @@ class SSL_Shortcode {
             'ssl-player-js',
             'YetuStreamPlayerI18n',
             array(
-                'live'               => __( 'LIVE', 'yetustream' ),
-                'ended'              => __( 'ENDED', 'yetustream' ),
-                'upcoming'           => __( 'UPCOMING', 'yetustream' ),
-                'unmute'             => __( 'Unmute', 'yetustream' ),
-                'broadcastEnded'     => __( 'Broadcast ended. Thank you for watching!', 'yetustream' ),
-                'waitingLiveSignal'  => __( 'Waiting for the live broadcast signal...', 'yetustream' ),
+                'live'                 => __( 'LIVE', 'yetustream' ),
+                'ended'                => __( 'ENDED', 'yetustream' ),
+                'upcoming'             => __( 'UPCOMING', 'yetustream' ),
+                'unmute'               => __( 'Unmute', 'yetustream' ),
+                'home'                 => __( 'Home', 'yetustream' ),
+                'away'                 => __( 'Away', 'yetustream' ),
+                'broadcastEnded'       => __( 'Broadcast ended. Thank you for watching.', 'yetustream' ),
+                'waitingLiveSignal'    => __( 'Waiting for the live stream signal...', 'yetustream' ),
+                'waitingEncoderSignal' => __( 'Waiting for OBS or encoder signal... Reconnecting automatically.', 'yetustream' ),
+                'goalToast'            => __( 'GOAL!', 'yetustream' ),
+                'yellowCardToast'      => __( 'YELLOW CARD', 'yetustream' ),
+                'redCardToast'         => __( 'RED CARD', 'yetustream' ),
+                'subToast'             => __( 'SUBSTITUTION', 'yetustream' ),
+                'eventLabels'          => array(
+                    'goal'             => __( 'Goal', 'yetustream' ),
+                    'yellow_card'      => __( 'Yellow Card', 'yetustream' ),
+                    'red_card'         => __( 'Red Card', 'yetustream' ),
+                    'sub'              => __( 'Substitution', 'yetustream' ),
+                    'penalty_miss'     => __( 'Penalty Missed', 'yetustream' ),
+                    'var_decision'     => __( 'VAR Decision', 'yetustream' ),
+                    'foul_accumulated' => __( 'Accumulated Foul', 'yetustream' ),
+                    'penalty_6m'       => __( '6m/10m Penalty', 'yetustream' ),
+                    'timeout'          => __( 'Timeout', 'yetustream' ),
+                    '2pt'              => __( '2 Points', 'yetustream' ),
+                    '3pt'              => __( '3 Points', 'yetustream' ),
+                    'free_throw'       => __( 'Free Throw (+1)', 'yetustream' ),
+                    'foul'             => __( 'Personal Foul', 'yetustream' ),
+                    'foul_tech'        => __( 'Technical Foul', 'yetustream' ),
+                    'block'            => __( 'Block', 'yetustream' ),
+                    '7m_penalty'       => __( '7m Penalty Throw', 'yetustream' ),
+                    '7m_miss'          => __( '7m Missed', 'yetustream' ),
+                    '2min_suspension'  => __( '2-Minute Suspension', 'yetustream' ),
+                    'blue_card'        => __( 'Blue Card (Report)', 'yetustream' ),
+                    'point'            => __( 'Point', 'yetustream' ),
+                    'ace'              => __( 'Service Ace', 'yetustream' ),
+                    'attack_error'     => __( 'Attack Error / Out', 'yetustream' ),
+                    'set_won'          => __( 'Set Won', 'yetustream' ),
+                    'challenge'        => __( 'Video Challenge', 'yetustream' ),
+                ),
             )
         );
     }

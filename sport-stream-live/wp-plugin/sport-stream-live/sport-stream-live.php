@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       YetuStream
  * Plugin URI:        https://yetustream.bolayetu.com
- * Description:       Plataforma profissional de transmissão desportiva ao vivo de alta performance. Separação de Media Plane (MediaMTX em Docker na VPS) e Control Plane (WordPress), com Low-Latency HLS, WebRTC, placar ao vivo, cronómetro e bilhética Pay-Per-View com WooCommerce.
+ * Description:       Live sports streaming for WordPress. Connects to a MediaMTX server on your VPS for Low-Latency HLS and WebRTC while handling matches, live scoreboards, match clocks, mobile scoring, and WooCommerce Pay-Per-View.
  * Version:           1.5.0
  * Author:            YetuStream Team
  * Author URI:        https://yetustream.bolayetu.com
@@ -21,6 +21,7 @@ define( 'YETUSTREAM_FILE', __FILE__ );
 define( 'YETUSTREAM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YETUSTREAM_URL', plugin_dir_url( __FILE__ ) );
 define( 'YETUSTREAM_BASENAME', plugin_basename( __FILE__ ) );
+define( 'YETUSTREAM_PATH', YETUSTREAM_DIR );
 
 // Constantes de compatibilidade interna (SSL_)
 if ( ! defined( 'SSL_VERSION' ) ) {
@@ -120,6 +121,21 @@ final class YetuStream_Live {
         add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
         add_action( 'init', array( $this, 'check_version_and_flush_rewrite' ), 99 );
         add_filter( 'template_include', array( $this, 'load_event_template' ) );
+        add_filter( 'plugin_action_links_' . YETUSTREAM_BASENAME, array( $this, 'add_plugin_action_links' ) );
+    }
+
+    /**
+     * Adiciona atalhos rápidos na listagem de Plugins do WordPress
+     *
+     * @param array $links
+     * @return array
+     */
+    public function add_plugin_action_links( array $links ): array {
+        $custom_links = array(
+            '<a href="' . esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-settings' ) ) . '">' . esc_html__( 'Settings', 'yetustream' ) . '</a>',
+            '<a href="https://docs.bolayetu.com" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Docs', 'yetustream' ) . '</a>',
+        );
+        return array_merge( $custom_links, $links );
     }
 
     /**
@@ -206,15 +222,19 @@ if ( ! class_exists( 'SportStream_Live' ) ) {
 /**
  * Ponto de entrada de execução
  */
-function yetustream(): YetuStream_Live {
-    return YetuStream_Live::instance();
+if ( ! function_exists( 'yetustream' ) ) {
+    function yetustream(): YetuStream_Live {
+        return YetuStream_Live::instance();
+    }
 }
 
 /**
  * Função de retrocompatibilidade
  */
-function ssl_sportstream_live(): YetuStream_Live {
-    return yetustream();
+if ( ! function_exists( 'ssl_sportstream_live' ) ) {
+    function ssl_sportstream_live(): YetuStream_Live {
+        return yetustream();
+    }
 }
 
 // Inicializa o plugin

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       YetuStream Lite — Live Sports Streaming & Scoreboard
  * Plugin URI:        https://yetustream.bolayetu.com
- * Description:       Professional live sports broadcasting plugin for WordPress with Low-Latency HLS, synchronized real-time scoreboards, and OBS Studio integration.
+ * Description:       Live sports streaming for WordPress with Low-Latency HLS playback, real-time football scoreboards, mobile operator controls, and OBS Studio integration.
  * Version:           1.0.0
  * Author:            YetuStream Team
  * Author URI:        https://yetustream.bolayetu.com

@@ -286,10 +286,10 @@ class SSL_Settings {
                 <?php else : ?>
                     <span style="background: #64748b; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;"><?php esc_html_e( 'LITE', 'yetustream' ); ?></span>
                 <?php endif; ?>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=yetustream-wizard' ) ); ?>" class="button button-secondary" style="margin-left: auto; font-weight: 700;">🚀 <?php esc_html_e( 'Quick Setup Wizard', 'yetustream' ); ?></a>
+                <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard' ) ); ?>" class="button button-secondary" style="margin-left: auto; font-weight: 700;">🚀 <?php esc_html_e( 'Quick Setup Wizard', 'yetustream' ); ?></a>
             </h1>
             <p class="description" style="font-size: 14px; margin-top: 4px;">
-                <?php esc_html_e( 'Configure Media Plane addresses (MediaMTX in Docker on VPS) for low-latency live sports streaming and stream authentication.', 'yetustream' ); ?>
+                <?php esc_html_e( 'Set your MediaMTX VPS server URLs, viewer counter, default scoreboard styling, and license key.', 'yetustream' ); ?>
             </p>
 
             <!-- CARD DE LICENCIAMENTO CODECANYON PRO -->
@@ -302,9 +302,9 @@ class SSL_Settings {
                         </h2>
                         <p style="margin: 0; font-size: 13.5px; color: #64748b;">
                             <?php if ( $is_pro ) : ?>
-                                <?php esc_html_e( 'Your YetuStream PRO license is active. All multi-channel, Pay-Per-View, and advanced match clock features are unlocked.', 'yetustream' ); ?>
+                                <?php esc_html_e( 'Your YetuStream PRO license is active. Unlimited channels, all 5 sports, custom scoreboard styles, Pre-Live Spots, and WooCommerce Pay-Per-View are unlocked.', 'yetustream' ); ?>
                             <?php else : ?>
-                                <?php esc_html_e( 'Enter your CodeCanyon Purchase Code to unlock unlimited channels, WooCommerce PPV, and official updates.', 'yetustream' ); ?>
+                                <?php esc_html_e( 'Enter your CodeCanyon Purchase Code to unlock unlimited channels, all 5 sports, custom scoreboard themes, and WooCommerce PPV.', 'yetustream' ); ?>
                             <?php endif; ?>
                         </p>
                     </div>
@@ -328,7 +328,7 @@ class SSL_Settings {
                 <?php if ( ! $is_pro ) : ?>
                     <div style="margin-top: 14px; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 6px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                         <div style="font-size: 13px; color: #166534;">
-                            🔑 <strong><?php esc_html_e( 'Staging / Test VPS Environment:', 'yetustream' ); ?></strong> <?php esc_html_e( 'You can use the official demo testing key', 'yetustream' ); ?> <code>YETUSTREAM-PRO-MASTER-DEMO-KEY</code> <?php esc_html_e( 'to unlock 100% of PRO features on this VPS prior to CodeCanyon release.', 'yetustream' ); ?>
+                            🔑 <strong><?php esc_html_e( 'Staging / Test VPS Environment:', 'yetustream' ); ?></strong> <?php esc_html_e( 'Use the demo key', 'yetustream' ); ?> <code>YETUSTREAM-PRO-MASTER-DEMO-KEY</code> <?php esc_html_e( 'to test PRO features on a staging VPS.', 'yetustream' ); ?>
                         </div>
                         <button type="button" id="ssl-fill-test-code-btn" class="button button-secondary" style="font-size: 11px; padding: 2px 10px; font-weight: 700; color: #166534; border-color: #86efac;">
                             ⚡ <?php esc_html_e( 'Insert Demo Key', 'yetustream' ); ?>
@@ -354,10 +354,10 @@ class SSL_Settings {
                             <?php esc_html_e( 'Where to find the Stream Key for OBS Studio?', 'yetustream' ); ?>
                         </h2>
                         <p style="margin: 0 0 8px 0; font-size: 13.5px; line-height: 1.5; color: #f0f9ff;">
-                            <?php esc_html_e( 'Each match or event has its own dedicated stream key.', 'yetustream' ); ?>
-                            <?php esc_html_e( 'To start streaming, go to', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Each match generates its own stream key.', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Go to', 'yetustream' ); ?>
                             <strong><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=sport_event' ) ); ?>" style="color: #fff; text-decoration: underline;"><?php esc_html_e( 'YetuStream > All Events', 'yetustream' ); ?></a></strong>,
-                            <?php esc_html_e( 'click "Edit" on your match and copy the credentials from the "Broadcast Parameters for Operator" box.', 'yetustream' ); ?>
+                            <?php esc_html_e( 'edit your match, and copy the RTMP server and stream key from "Broadcast Parameters for Operator".', 'yetustream' ); ?>
                         </p>
                     </div>
                 </div>
@@ -381,7 +381,7 @@ class SSL_Settings {
                                 <td>
                                     <input type="text" id="ssl_rtmp_url" name="ssl_rtmp_url" value="<?php echo esc_attr( $rtmp_url ); ?>" class="regular-text code" style="width: 100%; max-width: 460px;" />
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Direct address for OBS Studio without proxy. Example: rtmp://stream.bolayetu.com:1935', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Direct RTMP address for OBS Studio or vMix (no proxy). Example: rtmp://stream.bolayetu.com:1935', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -407,7 +407,7 @@ class SSL_Settings {
                                 <td>
                                     <input type="text" id="ssl_webrtc_url" name="ssl_webrtc_url" value="<?php echo esc_attr( $webrtc_url ); ?>" class="regular-text code" style="width: 100%; max-width: 460px;" />
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Production VPS Example: https://live.bolayetu.com/webrtc (sub-second ultra low latency streaming).', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Optional WebRTC address for browser streaming. Example: https://live.bolayetu.com/webrtc', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -415,12 +415,12 @@ class SSL_Settings {
                             <!-- 4. Chave Secreta Global -->
                             <tr>
                                 <th scope="row">
-                                    <label for="ssl_webhook_secret"><strong><?php esc_html_e( 'Global Webhook Secret (Internal Server Handshake)', 'yetustream' ); ?></strong></label>
+                                    <label for="ssl_webhook_secret"><strong><?php esc_html_e( 'Webhook Secret Key (Internal)', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
                                     <input type="text" id="ssl_webhook_secret" name="ssl_webhook_secret" value="<?php echo esc_attr( $webhook_secret ); ?>" class="regular-text code" style="width: 100%; max-width: 460px;" />
                                     <p class="description" style="color: #b91c1c; font-weight: 600; margin-top: 6px;">
-                                        ⚠️ <?php esc_html_e( 'Warning: This secret is for internal handshake between MediaMTX and WordPress. DO NOT PASTE THIS INTO OBS STUDIO! Each match generates its own stream key in the Add New Event menu.', 'yetustream' ); ?>
+                                        ⚠️ <?php esc_html_e( 'Internal secret between MediaMTX and WordPress. Do not paste this into OBS Studio—use the match stream key in YetuStream > All Events.', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -428,12 +428,12 @@ class SSL_Settings {
                             <!-- 5. API Interna do MediaMTX (Métricas de Espectadores) -->
                             <tr>
                                 <th scope="row">
-                                    <label for="ssl_mediamtx_api_url"><strong><?php esc_html_e( 'MediaMTX API URL (Optional):', 'yetustream' ); ?></strong></label>
+                                    <label for="ssl_mediamtx_api_url"><strong><?php esc_html_e( 'MediaMTX API URL (Optional)', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
                                     <input type="text" id="ssl_mediamtx_api_url" name="ssl_mediamtx_api_url" value="<?php echo esc_attr( $mediamtx_api ); ?>" placeholder="Ex: http://127.0.0.1:9997" class="regular-text code" style="width: 100%; max-width: 460px;" />
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Allows querying real concurrent viewer connections directly on VPS port :9997.', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Lets WordPress read active viewer connections from MediaMTX on port :9997.', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -441,13 +441,13 @@ class SSL_Settings {
                             <!-- 6. Contador de Espectadores & Prova Social -->
                             <tr>
                                 <th scope="row">
-                                    <label><strong><?php esc_html_e( 'Live Audience Counter & Social Proof:', 'yetustream' ); ?></strong></label>
+                                    <label><strong><?php esc_html_e( 'Live Viewer Counter', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
                                     <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
                                         <div>
                                             <label for="ssl_viewers_base" style="font-size: 12px; color: #475569; display: block; margin-bottom: 2px;">
-                                                <?php esc_html_e( 'Base Audience (Initial Offset):', 'yetustream' ); ?>
+                                                <?php esc_html_e( 'Base Offset:', 'yetustream' ); ?>
                                             </label>
                                             <input type="number" id="ssl_viewers_base" name="ssl_viewers_base" value="<?php echo esc_attr( $viewers_base ); ?>" min="0" step="1" style="width: 110px;" />
                                         </div>
@@ -459,7 +459,7 @@ class SSL_Settings {
                                         </div>
                                     </div>
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Displays live viewer count badge to visitors (👁️ 1,250). Formula: (Real Viewers × Multiplier) + Base.', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Shows a live viewer badge (👁️ 1,250) on active matches. Formula: (Active Readers × Multiplier) + Base.', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -471,7 +471,7 @@ class SSL_Settings {
                                 ?>
                                 <tr>
                                     <th scope="row">
-                                        <label for="ssl_global_season_pass_id"><strong><?php esc_html_e( 'Global Season Pass (All-Access Pass):', 'yetustream' ); ?></strong></label>
+                                        <label for="ssl_global_season_pass_id"><strong><?php esc_html_e( 'Global Season Pass (All-Access)', 'yetustream' ); ?></strong></label>
                                     </th>
                                     <td>
                                         <select id="ssl_global_season_pass_id" name="ssl_global_season_pass_id" class="widefat" style="max-width: 460px;">
@@ -483,7 +483,7 @@ class SSL_Settings {
                                             <?php endforeach; ?>
                                         </select>
                                         <p class="description" style="margin-top: 6px;">
-                                            <?php esc_html_e( 'Customers with this product in their account will have unlimited access to all live matches on the site.', 'yetustream' ); ?>
+                                            <?php esc_html_e( 'Customers who purchase this product get automatic access to every live match on your site.', 'yetustream' ); ?>
                                         </p>
                                     </td>
                                 </tr>
@@ -492,7 +492,7 @@ class SSL_Settings {
                             <!-- 8. Configurações Padrão do Player e Scoreboard -->
                             <tr>
                                 <th scope="row">
-                                    <label><strong><?php esc_html_e( 'Player & Scoreboard Visual Defaults:', 'yetustream' ); ?></strong></label>
+                                    <label><strong><?php esc_html_e( 'Default Player & Scoreboard Style', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
                                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; background: #f8fafc; padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px;">
@@ -532,7 +532,7 @@ class SSL_Settings {
                                         </div>
                                     </div>
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'These styles will be applied to all sports events configured to "Inherit Global Plugin Settings Default".', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Applied whenever an individual match is set to "Default (Plugin Settings)".', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -540,14 +540,14 @@ class SSL_Settings {
                             <!-- 9. Marca d\'Água Global da Emissora -->
                             <tr>
                                 <th scope="row">
-                                    <label for="ssl_global_watermark_url"><strong><?php esc_html_e( 'Global Station Watermark Logo (TV / Broadcaster):', 'yetustream' ); ?></strong></label>
+                                    <label for="ssl_global_watermark_url"><strong><?php esc_html_e( 'Global Station Watermark URL', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
                                     <div style="display: flex; gap: 8px;">
                                         <input type="text" id="ssl_global_watermark_url" name="ssl_global_watermark_url" value="<?php echo esc_attr( $global_wtm_url ); ?>" placeholder="https://yoursite.com/logo-tv.png" class="regular-text" style="width: 100%; max-width: 460px;" />
                                     </div>
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Institutional station logo overlay displayed on the corner of the player across all broadcasts.', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Corner logo shown across all broadcasts unless overridden per match.', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -572,10 +572,10 @@ class SSL_Settings {
                     <!-- Card Webhook -->
                     <div style="background: #f8fafc; padding: 22px; border: 1px solid #cbd5e1; border-radius: 8px;">
                         <h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">
-                            🔗 <?php esc_html_e( 'VPS Authentication Webhook', 'yetustream' ); ?>
+                            🔗 <?php esc_html_e( 'MediaMTX Authentication Webhook', 'yetustream' ); ?>
                         </h3>
                         <p style="font-size: 13px; color: #475569; line-height: 1.5;">
-                            <?php esc_html_e( 'Copy this URL and set it in the authHTTPAddress directive within your VPS mediamtx.yml:', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Copy this URL into authHTTPAddress in your VPS mediamtx.yml file:', 'yetustream' ); ?>
                         </p>
                         <div style="background: #0f172a; color: #38bdf8; padding: 12px 14px; border-radius: 6px; font-family: monospace; font-size: 12px; word-break: break-all; margin-bottom: 16px; border-left: 4px solid #38bdf8;">
                             <?php echo esc_html( $auth_webhook ); ?>
@@ -583,7 +583,7 @@ class SSL_Settings {
 
                         <h4 style="margin-bottom: 8px; color: #0f172a; font-size: 14px;">🧪 <?php esc_html_e( 'cURL Connectivity Test', 'yetustream' ); ?></h4>
                         <p style="font-size: 12px; color: #64748b; margin-bottom: 10px;">
-                            <?php esc_html_e( 'Run in your VPS terminal to verify that WordPress responds with 200 OK:', 'yetustream' ); ?>
+                            <?php esc_html_e( 'Run this on your VPS to check that WordPress reaches the webhook endpoint:', 'yetustream' ); ?>
                         </p>
                         <textarea readonly rows="6" style="width: 100%; font-family: monospace; font-size: 11px; background: #1e293b; color: #e2e8f0; border: none; border-radius: 6px; padding: 10px; resize: vertical;" onclick="this.select();">curl -i -X POST <?php echo esc_attr( $auth_webhook ); ?> \
   -H "Content-Type: application/json" \
@@ -597,12 +597,12 @@ class SSL_Settings {
                     <!-- Card Arquitetura Hospedagem Partilhada + VPS -->
                     <div style="background: #eff6ff; padding: 20px; border: 1px solid #bfdbfe; border-radius: 8px;">
                         <h4 style="margin: 0 0 10px 0; color: #1e40af; font-size: 14px;">
-                            💡 <?php esc_html_e( 'How it Works with Shared Hosting + VPS', 'yetustream' ); ?>
+                            💡 <?php esc_html_e( 'How Shared Hosting + VPS Work Together', 'yetustream' ); ?>
                         </h4>
                         <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #1e3a8a; line-height: 1.6;">
-                            <li><strong><?php esc_html_e( 'WordPress (Current Web Host):', 'yetustream' ); ?></strong> <?php esc_html_e( 'Manages matches, scoreboards, WooCommerce ticketing, and authorizes who can stream or watch.', 'yetustream' ); ?></li>
-                            <li><strong><?php esc_html_e( 'VPS MediaMTX:', 'yetustream' ); ?></strong> <?php esc_html_e( 'Ingests heavy video streams via RTMP and distributes HLS/WebRTC segments to spectators.', 'yetustream' ); ?></li>
-                            <li><strong><?php esc_html_e( 'Zero load on shared hosting:', 'yetustream' ); ?></strong> <?php esc_html_e( 'Zero CPU consumption from video transcoding or massive concurrent streaming connections.', 'yetustream' ); ?></li>
+                            <li><strong><?php esc_html_e( 'WordPress (Web Host):', 'yetustream' ); ?></strong> <?php esc_html_e( 'Handles match listings, scoreboards, ticket checks, and OBS/viewer authorization.', 'yetustream' ); ?></li>
+                            <li><strong><?php esc_html_e( 'VPS (MediaMTX):', 'yetustream' ); ?></strong> <?php esc_html_e( 'Receives RTMP video feeds and serves HLS/WebRTC segments directly to viewers.', 'yetustream' ); ?></li>
+                            <li><strong><?php esc_html_e( 'No heavy load on WordPress:', 'yetustream' ); ?></strong> <?php esc_html_e( 'Video never passes through PHP, keeping hosting CPU and bandwidth usage low.', 'yetustream' ); ?></li>
                         </ul>
                     </div>
                 </div>

@@ -105,7 +105,7 @@ class SSL_PPV {
         $product->set_regular_price( (string) $price );
         $product->set_price( (string) $price );
         $product->set_description( sprintf(
-            __( 'Pay-Per-View access ticket for the live stream of %1$s vs %2$s on the YetuStream platform.', 'yetustream' ),
+            __( 'Pay-Per-View access ticket for %1$s vs %2$s.', 'yetustream' ),
             $team_home,
             $team_away
         ) );
@@ -319,13 +319,13 @@ class SSL_PPV {
         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 24px; border-radius: 12px; margin: 30px 0; border: 1px solid #38bdf8; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
             <div style="font-size: 36px; margin-bottom: 8px;">🎟️ ⚽</div>
             <h2 style="color: #38bdf8; margin: 0 0 8px 0; font-size: 22px;">
-                <?php esc_html_e( 'Your Access Ticket is Active!', 'yetustream' ); ?>
+                <?php esc_html_e( 'Your Ticket Is Active!', 'yetustream' ); ?>
             </h2>
             <p style="color: #cbd5e1; font-size: 15px; margin-bottom: 20px;">
-                <?php echo esc_html( sprintf( __( 'Your purchase for the event "%s" was confirmed successfully.', 'yetustream' ), $title ) ); ?>
+                <?php echo esc_html( sprintf( __( 'Your purchase for "%s" is confirmed.', 'yetustream' ), $title ) ); ?>
             </p>
             <a href="<?php echo esc_url( $event_url ); ?>" class="button button-primary" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none; padding: 14px 28px; font-size: 16px; font-weight: 800; border-radius: 8px; text-decoration: none; display: inline-block; box-shadow: 0 4px 14px rgba(2,132,199,0.4);">
-                🎥 <?php esc_html_e( 'Go to Live Broadcast Now', 'yetustream' ); ?>
+                🎥 <?php esc_html_e( 'Watch Live Broadcast', 'yetustream' ); ?>
             </a>
         </div>
         <?php

@@ -209,7 +209,7 @@ class SSL_API {
         if ( $fail_cnt >= 20 ) {
             return new WP_REST_Response( array(
                 'error'   => 'Too many failed attempts',
-                'message' => 'Demasiadas tentativas de autenticação falhadas. Bloqueio temporário ativo.',
+                'message' => __( 'Too many failed authentication attempts. Temporary block active.', 'yetustream' ),
             ), 429 );
         }
 
@@ -224,7 +224,7 @@ class SSL_API {
                 set_transient( $fail_key, $fail_cnt + 1, 10 * MINUTE_IN_SECONDS );
                 return new WP_REST_Response( array(
                     'error'   => 'Invalid webhook secret',
-                    'message' => 'Segredo do webhook MediaMTX incorreto.',
+                    'message' => __( 'Invalid MediaMTX webhook secret.', 'yetustream' ),
                 ), 401 );
             }
         }
@@ -248,7 +248,7 @@ class SSL_API {
             if ( empty( $events ) ) {
                 return new WP_REST_Response( array(
                     'error'   => 'Stream channel not found',
-                    'message' => 'Canal desportivo não encontrado.',
+                    'message' => __( 'Stream channel not found.', 'yetustream' ),
                 ), 404 );
             }
 
@@ -269,7 +269,7 @@ class SSL_API {
             if ( empty( $token ) || empty( $expires ) ) {
                 return new WP_REST_Response( array(
                     'error'   => 'Playback token missing',
-                    'message' => 'Esta transmissão requer bilhete Pay-Per-View com token de acesso.',
+                    'message' => __( 'This broadcast requires a Pay-Per-View access token.', 'yetustream' ),
                 ), 401 );
             }
 
@@ -279,7 +279,7 @@ class SSL_API {
 
             return new WP_REST_Response( array(
                 'error'   => 'Invalid or expired playback token',
-                'message' => 'Token de reprodução inválido, expirado ou bilhete não adquirido.',
+                'message' => __( 'Invalid or expired playback token, or ticket not purchased.', 'yetustream' ),
             ), 401 );
         }
 
@@ -310,7 +310,7 @@ class SSL_API {
             if ( empty( $raw_path ) || empty( $provided_key ) ) {
                 return new WP_REST_Response( array(
                     'error'   => 'Missing path or stream key',
-                    'message' => 'Parâmetros path ou chave de stream ausentes.',
+                    'message' => __( 'Missing path or stream key.', 'yetustream' ),
                 ), 401 );
             }
 
@@ -339,14 +339,14 @@ class SSL_API {
                     return new WP_REST_Response( array(
                         'status'   => 'OK',
                         'event_id' => 0,
-                        'message'  => 'Stream autorizado via Master Webhook Secret.',
+                        'message'  => __( 'Stream authorized via Master Webhook Secret.', 'yetustream' ),
                     ), 200 );
                 }
 
                 set_transient( $fail_key, $fail_cnt + 1, 10 * MINUTE_IN_SECONDS );
                 return new WP_REST_Response( array(
                     'error'   => 'Stream channel not found',
-                    'message' => 'Nenhum canal associado a este slug (' . esc_html( $clean_path ) . '). Crie um evento em YetuStream > Adicionar Novo Evento.',
+                    'message' => sprintf( __( 'No channel matches this slug (%s). Create an event under YetuStream > All Events.', 'yetustream' ), esc_html( $clean_path ) ),
                 ), 401 );
             }
 
@@ -366,7 +366,7 @@ class SSL_API {
                 set_transient( $fail_key, $fail_cnt + 1, 10 * MINUTE_IN_SECONDS );
                 return new WP_REST_Response( array(
                     'error'   => 'Invalid stream key',
-                    'message' => 'Chave de transmissão inválida para o canal ' . esc_html( $clean_path ) . '.',
+                    'message' => sprintf( __( 'Invalid stream key for channel %s.', 'yetustream' ), esc_html( $clean_path ) ),
                 ), 401 );
             }
 
@@ -387,7 +387,7 @@ class SSL_API {
             return new WP_REST_Response( array(
                 'status'   => 'OK',
                 'event_id' => $event_id,
-                'message'  => 'Stream autorizado com sucesso.',
+                'message'  => __( 'Stream authorized.', 'yetustream' ),
             ), 200 );
         }
 
@@ -395,13 +395,13 @@ class SSL_API {
         if ( 'unpublish' === $action ) {
             return new WP_REST_Response( array(
                 'status'  => 'OK',
-                'message' => 'Desconexão de stream registada com sucesso.',
+                'message' => __( 'Stream disconnect logged.', 'yetustream' ),
             ), 200 );
         }
 
         return new WP_REST_Response( array(
             'error'   => 'Unsupported action',
-            'message' => 'Ação de stream desconhecida.',
+            'message' => __( 'Unsupported stream action.', 'yetustream' ),
         ), 401 );
     }
 
@@ -547,7 +547,7 @@ class SSL_API {
         $post    = get_post( $post_id );
 
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
         $params = $request->get_json_params() ?: $request->get_params();
@@ -583,7 +583,7 @@ class SSL_API {
         $post    = get_post( $post_id );
 
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
         $params = $request->get_json_params() ?: $request->get_params();
@@ -620,7 +620,7 @@ class SSL_API {
 
         if ( ! empty( $params['period'] ) ) {
             update_post_meta( $post_id, '_ssl_match_period', sanitize_text_field( $params['period'] ) );
-            if ( 'Terminado' === $params['period'] ) {
+            if ( in_array( $params['period'], array( 'Ended', 'Terminado', __( 'Ended', 'yetustream' ) ), true ) ) {
                 update_post_meta( $post_id, '_ssl_event_status', 'ended' );
                 update_post_meta( $post_id, '_ssl_clock_status', 'stopped' );
             }
@@ -640,7 +640,7 @@ class SSL_API {
         $post    = get_post( $post_id );
 
         if ( ! $post || 'sport_event' !== $post->post_type ) {
-            return new WP_REST_Response( array( 'error' => 'Evento não encontrado' ), 404 );
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
         $params = $request->get_json_params() ?: $request->get_params();

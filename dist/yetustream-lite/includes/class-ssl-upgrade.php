@@ -70,9 +70,9 @@ class SSL_Upgrade {
                     📡 <?php esc_html_e( 'Simultaneous Streams Limit (YetuStream Lite)', 'yetustream' ); ?>
                 </h4>
                 <p style="margin: 0; color: #334155; font-size: 13.5px; line-height: 1.5;">
-                    <?php esc_html_e( 'The Lite version allows 1 simultaneous live broadcast at a time. You have multiple events marked as "LIVE". To broadcast concurrent games across multiple courts or leagues, unlock YetuStream PRO.', 'yetustream' ); ?>
+                    <?php esc_html_e( 'YetuStream Lite allows 1 active live broadcast at a time. More than one event is currently marked as LIVE. Upgrade to YetuStream PRO to run multiple concurrent streams across different fields or leagues.', 'yetustream' ); ?>
                     <a href="<?php echo esc_url( self::CODECANYON_URL ); ?>" target="_blank" style="font-weight: 700; color: #0284c7; text-decoration: underline; margin-left: 6px;">
-                        <?php esc_html_e( 'Unlock Unlimited Streams ➔', 'yetustream' ); ?>
+                        <?php esc_html_e( 'See PRO Features ➔', 'yetustream' ); ?>
                     </a>
                 </p>
             </div>
@@ -239,13 +239,13 @@ class SSL_Upgrade {
 
         <div class="wrap ssl-upgrade-wrap">
             <div class="ssl-upgrade-hero">
-                <span class="ssl-upgrade-badge"><?php esc_html_e( 'Professional Edition', 'yetustream' ); ?></span>
-                <h1 class="ssl-upgrade-title"><?php esc_html_e( 'Unlock the Full Power of YetuStream PRO', 'yetustream' ); ?></h1>
+                <span class="ssl-upgrade-badge"><?php esc_html_e( 'YetuStream PRO', 'yetustream' ); ?></span>
+                <h1 class="ssl-upgrade-title"><?php esc_html_e( 'Upgrade to YetuStream PRO', 'yetustream' ); ?></h1>
                 <p class="ssl-upgrade-subtitle">
-                    <?php esc_html_e( 'Stream multiple concurrent matches, sell tickets online with WooCommerce Pay-Per-View, use the tactile field operator console, and broadcast any sport without restrictions.', 'yetustream' ); ?>
+                    <?php esc_html_e( 'Run unlimited concurrent live streams, sell match tickets or season passes through WooCommerce, customize 5 scoreboard themes, and broadcast across 5 sports.', 'yetustream' ); ?>
                 </p>
                 <a href="<?php echo esc_url( self::CODECANYON_URL ); ?>" target="_blank" class="ssl-btn-cta">
-                    🚀 <?php esc_html_e( 'Purchase License on CodeCanyon ($49)', 'yetustream' ); ?>
+                    🚀 <?php esc_html_e( 'Get PRO on CodeCanyon ($49)', 'yetustream' ); ?>
                 </a>
             </div>
 
@@ -254,61 +254,66 @@ class SSL_Upgrade {
                 <table class="ssl-compare-table">
                     <thead>
                         <tr>
-                            <th><?php esc_html_e( 'Features & Capabilities', 'yetustream' ); ?></th>
+                            <th><?php esc_html_e( 'Feature Comparison', 'yetustream' ); ?></th>
                             <th class="col-lite"><?php esc_html_e( 'YetuStream Lite', 'yetustream' ); ?></th>
                             <th class="col-pro"><?php esc_html_e( 'YetuStream PRO', 'yetustream' ); ?></th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Active Simultaneous Streams', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><?php esc_html_e( '1 Match / Stream', 'yetustream' ); ?></td>
+                            <td><strong><?php esc_html_e( 'Concurrent Live Matches', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><?php esc_html_e( '1 Active Stream', 'yetustream' ); ?></td>
                             <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Unlimited', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Low-Latency HLS Player with Scoreboard', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><span class="ssl-feature-check">✓</span> <?php esc_html_e( 'Yes', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <?php esc_html_e( 'Yes (Optimized)', 'yetustream' ); ?></td>
+                            <td><strong><?php esc_html_e( 'Low-Latency HLS Player & Match Clock', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><span class="ssl-feature-check">✓</span> <?php esc_html_e( 'Included', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <?php esc_html_e( 'Included (+ optional WebRTC)', 'yetustream' ); ?></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Pay-Per-View Ticketing with WooCommerce', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'No', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Yes (Cryptographic Tokens)', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'WooCommerce Pay-Per-View & Season Passes', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'Not Included', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Signed Token Tickets', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Tactile Match Operator Console', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'No', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Yes (Desk & Referee)', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'Mobile Field Operator Console', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><span class="ssl-feature-check">✓</span> <?php esc_html_e( 'Football Only', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'All 5 Sports', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Floating Toast Celebrations for Goals & Cards', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'No', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Yes (Animated Toasts)', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'Scoreboard Visual Themes', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><?php esc_html_e( 'Glassmorphism (1 Theme)', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( '5 TV & Arena Themes', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Official Match Clock & Stoppage Time', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><?php esc_html_e( 'Manual', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Synchronized (+Stoppage)', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'Pre-Live Video Spot (MP4 Loop Before OBS)', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'Not Included', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Auto-Switch to Live', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Multiple Sports Disciplines', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'Sports Supported', 'yetustream' ); ?></strong></td>
                             <td class="col-lite"><?php esc_html_e( 'Football / Soccer', 'yetustream' ); ?></td>
                             <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Football, Basketball, Futsal, Handball, Volleyball', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Automated VoD Recording & Replay', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'No', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Yes (VPS MP4 Storage)', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'Station Watermark & Sponsor Banners', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><span class="ssl-feature-cross">✕</span> <?php esc_html_e( 'Not Included', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Custom Watermark & Ads', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Brand Color & Whitelabel Customization', 'yetustream' ); ?></strong></td>
-                            <td class="col-lite"><?php esc_html_e( 'Default', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Full Whitelabel', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'Player Footer Attribution', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><?php esc_html_e( 'Shows Lite Credit Link', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'White-Label (Removed)', 'yetustream' ); ?></strong></td>
                         </tr>
                         <tr>
-                            <td><strong><?php esc_html_e( 'Direct Technical Support & Updates', 'yetustream' ); ?></strong></td>
+                            <td><strong><?php esc_html_e( 'VoD Match Replay URL', 'yetustream' ); ?></strong></td>
+                            <td class="col-lite"><span class="ssl-feature-check">✓</span> <?php esc_html_e( 'Included', 'yetustream' ); ?></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( 'Included (+ Pre-Live Spots)', 'yetustream' ); ?></strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong><?php esc_html_e( 'Updates & Technical Support', 'yetustream' ); ?></strong></td>
                             <td class="col-lite"><?php esc_html_e( 'Community Forum', 'yetustream' ); ?></td>
-                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( '6 Months Official Envato Support', 'yetustream' ); ?></strong></td>
+                            <td class="col-pro"><span class="ssl-feature-check">✓</span> <strong><?php esc_html_e( '6 Months Envato Support', 'yetustream' ); ?></strong></td>
                         </tr>
                     </tbody>
                 </table>
@@ -317,24 +322,24 @@ class SSL_Upgrade {
             <div class="ssl-perks-grid">
                 <div class="ssl-perk-card">
                     <div class="ssl-perk-icon">🎟️</div>
-                    <h3 class="ssl-perk-title"><?php esc_html_e( 'Monetize Your Live Matches', 'yetustream' ); ?></h3>
-                    <p class="ssl-perk-desc"><?php esc_html_e( 'With WooCommerce PPV, you can charge per day pass, whole season, or individual ticket with instant automated checkouts.', 'yetustream' ); ?></p>
+                    <h3 class="ssl-perk-title"><?php esc_html_e( 'Sell Match Tickets via WooCommerce', 'yetustream' ); ?></h3>
+                    <p class="ssl-perk-desc"><?php esc_html_e( 'Sell single-game tickets or tournament passes using your existing WooCommerce payment gateways, protected by timed stream tokens.', 'yetustream' ); ?></p>
                 </div>
                 <div class="ssl-perk-card">
                     <div class="ssl-perk-icon">🎛️</div>
-                    <h3 class="ssl-perk-title"><?php esc_html_e( 'Hassle-Free Field Control', 'yetustream' ); ?></h3>
-                    <p class="ssl-perk-desc"><?php esc_html_e( 'Any operator can update match time, scores, and events directly from a tablet on the sideline without touching the WordPress admin.', 'yetustream' ); ?></p>
+                    <h3 class="ssl-perk-title"><?php esc_html_e( 'Sideline Control on Any Phone', 'yetustream' ); ?></h3>
+                    <p class="ssl-perk-desc"><?php esc_html_e( 'Send a private operator link so staff at the venue can update scores, cards, sets, and clock stoppage time without logging into WordPress.', 'yetustream' ); ?></p>
                 </div>
                 <div class="ssl-perk-card">
                     <div class="ssl-perk-icon">⚡</div>
-                    <h3 class="ssl-perk-title"><?php esc_html_e( 'Zero Video Monthly Fees', 'yetustream' ); ?></h3>
-                    <p class="ssl-perk-desc"><?php esc_html_e( 'Pay once for the plugin. Your self-hosted MediaMTX servers stream without per-minute fees or arbitrary limits.', 'yetustream' ); ?></p>
+                    <h3 class="ssl-perk-title"><?php esc_html_e( 'Self-Hosted with No Per-Minute Fees', 'yetustream' ); ?></h3>
+                    <p class="ssl-perk-desc"><?php esc_html_e( 'One-time plugin license. Your VPS runs MediaMTX and Nginx directly, so you never pay streaming SaaS fees per viewer or minute.', 'yetustream' ); ?></p>
                 </div>
             </div>
 
             <div style="text-align: center; margin-top: 40px;">
                 <a href="<?php echo esc_url( self::CODECANYON_URL ); ?>" target="_blank" class="ssl-btn-cta">
-                    🏆 <?php esc_html_e( 'Upgrade to YetuStream PRO Now', 'yetustream' ); ?>
+                    🏆 <?php esc_html_e( 'Get YetuStream PRO', 'yetustream' ); ?>
                 </a>
             </div>
         </div>

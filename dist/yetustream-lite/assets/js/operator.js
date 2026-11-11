@@ -15,6 +15,16 @@
         return fallback;
     }
 
+    function escapeHtml(str) {
+        if (!str && str !== 0) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const app = document.getElementById('ssl-operator-app');
         if (!app) return;
@@ -23,14 +33,14 @@
         let token = app.getAttribute('data-token');
         const restNonce = app.getAttribute('data-nonce') || '';
         const restUrl = app.getAttribute('data-rest-url');
-        const teamHome = app.getAttribute('data-team-home') || 'Equipa Casa';
-        const teamAway = app.getAttribute('data-team-away') || 'Equipa Visitante';
+        const teamHome = app.getAttribute('data-team-home') || getI18n('homeTeam', 'Home Team');
+        const teamAway = app.getAttribute('data-team-away') || getI18n('awayTeam', 'Away Team');
 
         // Configuração de Modalidade Desportiva
         const sportConfig = window.sslSportConfig || {};
         const sportType = app.getAttribute('data-sport-type') || sportConfig.sport_type || 'football';
         const sportEmoji = app.getAttribute('data-sport-emoji') || sportConfig.emoji || '⚽';
-        const scoreLabel = app.getAttribute('data-score-label') || sportConfig.score_label || 'GOLO';
+        const scoreLabel = app.getAttribute('data-score-label') || sportConfig.score_label || getI18n('goalLabel', 'GOAL');
         const hasSets = app.getAttribute('data-has-sets') === '1';
         const hasStoppage = app.getAttribute('data-has-stoppage') === '1';
 
@@ -244,7 +254,7 @@
             if (clockInterval) clearInterval(clockInterval);
             clockInterval = setInterval(tickClock, 1000);
             if (startBtn) {
-                startBtn.textContent = '⏸️ PAUSAR CRONÓMETRO';
+                startBtn.textContent = getI18n('pauseTimer', '⏸️ PAUSE TIMER');
                 startBtn.classList.add('is-running');
             }
             if (dockClockBtn) {
@@ -258,7 +268,7 @@
             if (clockInterval) clearInterval(clockInterval);
             clockInterval = null;
             if (startBtn) {
-                startBtn.textContent = '▶️ INICIAR CRONÓMETRO';
+                startBtn.textContent = getI18n('startTimer', '▶️ START TIMER');
                 startBtn.classList.remove('is-running');
             }
             if (dockClockBtn) {
@@ -297,13 +307,13 @@
                 }
                 if (connStatus) {
                     connStatus.className = 'ssl-op-conn-dot connected';
-                    connStatus.title = 'Ligação Ativa ao Servidor';
+                    connStatus.title = getI18n('activeConnection', 'Connected to server');
                 }
                 return res.json();
             }).catch(function(err) {
                 if (connStatus) {
                     connStatus.className = 'ssl-op-conn-dot disconnected';
-                    connStatus.title = 'No Connection to Server (' + err.message + ')';
+                    connStatus.title = getI18n('noConnection', 'Server connection lost') + ' (' + err.message + ')';
                 }
                 showToast(getI18n('networkError', '⚠️ Network synchronization error'));
                 throw err;
@@ -364,10 +374,11 @@
                 const period = this.getAttribute('data-period');
                 const setMin = this.getAttribute('data-set-min');
                 const autoStart = this.getAttribute('data-auto-start') === '1';
+                const isEndedPeriod = (this.getAttribute('data-is-ended') === '1' || period === 'Ended' || period === 'Terminado' || period === getI18n('endedPeriod', 'Ended'));
 
                 // Confirmação segura para encerramento de partida
-                if (period === 'Ended' || period === 'Terminado') {
-                    if (!confirm(getI18n('confirmEndMatch', 'Do you really want to mark this match as ENDED? The status will change to ended.'))) {
+                if (isEndedPeriod) {
+                    if (!confirm(getI18n('confirmEndMatch', 'Mark this match as ENDED? The status will switch to ended.'))) {
                         return;
                     }
                 }
@@ -386,10 +397,10 @@
                     renderClockUI();
                 }
 
-                if (period === 'Terminado') {
+                if (isEndedPeriod) {
                     pauseLocalTimer();
                     if (statusBadge) {
-                        statusBadge.textContent = 'ENDED';
+                        statusBadge.textContent = getI18n('endedBadge', 'ENDED');
                         statusBadge.classList.remove('is-live');
                     }
                 } else if (autoStart) {
@@ -549,14 +560,14 @@
                         if (opSetsHome) opSetsHome.textContent = setsScore.home || 0;
                         if (opSetsAway) opSetsAway.textContent = setsScore.away || 0;
                         if (opCurrentSetBadge) {
-                            opCurrentSetBadge.textContent = 'Set ' + (setsScore.current_set || 1) + ' em curso';
+                            opCurrentSetBadge.textContent = getI18n('setLabel', 'Set') + ' ' + (setsScore.current_set || 1) + ' ' + getI18n('inProgressLabel', 'in progress');
                         }
                         if (opSetsHistory && Array.isArray(setsScore.history)) {
                             opSetsHistory.innerHTML = '';
                             setsScore.history.forEach(function(h) {
                                 const chip = document.createElement('span');
                                 chip.className = 'ssl-set-chip';
-                                chip.textContent = 'Set ' + (h.set || '') + ': ' + (h.home || 0) + '-' + (h.away || 0);
+                                chip.textContent = getI18n('setLabel', 'Set') + ' ' + (h.set || '') + ': ' + (h.home || 0) + '-' + (h.away || 0);
                                 opSetsHistory.appendChild(chip);
                             });
                         }
@@ -566,15 +577,15 @@
                     if (scoreHomeEl) scoreHomeEl.textContent = '0';
                     if (scoreAwayEl) scoreAwayEl.textContent = '0';
 
-                    showToast(getI18n('setArchivedSuccess', '🏆 Set successfully archived!'));
+                    showToast(getI18n('setArchivedSuccess', '🏆 Set saved.'));
 
                     if (res.match_ended) {
                         if (statusBadge) {
-                            statusBadge.textContent = 'ENDED';
+                            statusBadge.textContent = getI18n('endedBadge', 'ENDED');
                             statusBadge.classList.remove('is-live');
                         }
-                        if (periodDisplay) periodDisplay.textContent = 'Ended';
-                        showToast(getI18n('matchWonBySets', '🏆 Match concluded by sets won!'));
+                        if (periodDisplay) periodDisplay.textContent = getI18n('endedPeriod', 'Ended');
+                        showToast(getI18n('matchWonBySets', '🏆 Match concluded by sets won.'));
                     }
                 }).catch(function() {
                     showToast(getI18n('setArchiveError', '⚠️ Error archiving set'));
@@ -606,7 +617,7 @@
                 const evType = evTypeRadio ? evTypeRadio.value : 'goal';
                 const evTeam = document.getElementById('modal_ev_team').value;
                 const evMinute = parseInt(document.getElementById('modal_ev_minute').value, 10) || currentMin;
-                const evPlayer = document.getElementById('modal_ev_player').value.trim() || 'Player';
+                const evPlayer = document.getElementById('modal_ev_player').value.trim() || getI18n('playerFallback', 'Player');
                 const evExtra = document.getElementById('modal_ev_extra').value.trim();
 
                 const payload = {
@@ -621,7 +632,7 @@
                 apiRequest('/operator/event/' + eventId, payload).then(function(res) {
                     if (modal) modal.style.display = 'none';
                     playSound('score');
-                    showToast(getI18n('eventRecordedToast', '✅ Event recorded!'));
+                    showToast(getI18n('eventRecordedToast', '✅ Event saved.'));
 
                     document.getElementById('modal_ev_player').value = '';
                     document.getElementById('modal_ev_extra').value = '';
@@ -630,7 +641,7 @@
                         appendEventToTimeline(res.event);
                     }
                 }).catch(function(err) {
-                    showToast(getI18n('eventRecordError', '⚠️ Error recording event'));
+                    showToast(getI18n('eventRecordError', '⚠️ Could not save event.'));
                 });
             });
         }
@@ -647,10 +658,10 @@
             const teamLabel = (ev.team === 'home') ? teamHome : teamAway;
 
             item.innerHTML =
-                '<span class="ssl-ev-min">' + ev.minute + "'</span>" +
-                '<span class="ssl-ev-badge ssl-ev-' + ev.type + '">' + typeInfo.emoji + ' ' + typeInfo.label + '</span>' +
-                '<span class="ssl-ev-text"><strong>' + teamLabel + ':</strong> ' + ev.player + (ev.extra_info ? ' <small>(' + ev.extra_info + ')</small>' : '') + '</span>' +
-                '<button type="button" class="ssl-ev-delete-btn" data-id="' + ev.id + '" title="Remove">✕</button>';
+                '<span class="ssl-ev-min">' + escapeHtml(ev.minute) + "'</span>" +
+                '<span class="ssl-ev-badge ssl-ev-' + escapeHtml(ev.type) + '">' + escapeHtml(typeInfo.emoji) + ' ' + escapeHtml(typeInfo.label) + '</span>' +
+                '<span class="ssl-ev-text"><strong>' + escapeHtml(teamLabel) + ':</strong> ' + escapeHtml(ev.player) + (ev.extra_info ? ' <small>(' + escapeHtml(ev.extra_info) + ')</small>' : '') + '</span>' +
+                '<button type="button" class="ssl-ev-delete-btn" data-id="' + escapeHtml(ev.id) + '" title="' + escapeHtml(getI18n('removeBtn', 'Remove')) + '">✕</button>';
 
             timeline.insertBefore(item, timeline.firstChild);
             attachDeleteHandler(item.querySelector('.ssl-ev-delete-btn'));
@@ -753,7 +764,7 @@
                         showToast(getI18n('linkCopiedToast', '📋 Operator link copied to clipboard!'));
                     });
                 } else {
-                    prompt(getI18n('linkCopiedToast', 'Copy secure operator link:'), url);
+                    prompt(getI18n('copyLinkPrompt', 'Copy operator link:'), url);
                 }
             });
         }

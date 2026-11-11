@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       YetuStream
  * Plugin URI:        https://yetustream.bolayetu.com
- * Description:       High-performance live sports streaming platform. Decoupled Media Plane (MediaMTX in Docker on VPS) and Control Plane (WordPress), featuring Low-Latency HLS, WebRTC, real-time scoreboard overlay, match clock, and WooCommerce Pay-Per-View ticketing.
+ * Description:       Live sports streaming for WordPress. Connects to a MediaMTX server on your VPS for Low-Latency HLS and WebRTC while handling matches, live scoreboards, match clocks, mobile scoring, and WooCommerce Pay-Per-View.
  * Version:           1.5.0
  * Author:            YetuStream Team
  * Author URI:        https://yetustream.bolayetu.com

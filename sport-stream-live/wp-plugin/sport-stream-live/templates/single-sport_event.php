@@ -27,7 +27,7 @@ $page_title     = get_the_title( $post_id );
 
 $status_labels = array(
     'scheduled' => __( '⏳ Scheduled', 'yetustream' ),
-    'live'      => __( '🔴 Live Broadcast / LIVE', 'yetustream' ),
+    'live'      => __( '🔴 LIVE', 'yetustream' ),
     'ended'     => __( '🏁 Ended', 'yetustream' ),
 );
 ?>
