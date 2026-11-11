@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YetuStream PRO — Plataforma de Transmissão Desportiva ao Vivo para WordPress</title>
-  <meta name="description" content="Transmissão de desporto em baixa latência (LL-HLS e WebRTC) para WordPress com arquitetura desacoplada, placar ao vivo em tempo real, consola tátil móvel e bilhética WooCommerce Pay-Per-View.">
+  <title>YetuStream PRO — Transmissão de Desporto ao Vivo no WordPress</title>
+  <meta name="description" content="Transmita jogos ao vivo no WordPress sem travar o seu site. MediaMTX em Docker numa VPS simples, placar TV em direto, controlo pelo telemóvel e bilhetes WooCommerce.">
   <link rel="canonical" href="https://yetustream.bolayetu.com/">
   <link rel="alternate" hreflang="pt" href="https://yetustream.bolayetu.com/?lang=pt">
   <link rel="alternate" hreflang="en" href="https://yetustream.bolayetu.com/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://yetustream.bolayetu.com/">
-  <meta property="og:title" content="YetuStream PRO — Plataforma de Transmissão Desportiva ao Vivo">
-  <meta property="og:description" content="Motor desacoplado de vídeo MediaMTX + Control Plane em WordPress. Latência sub-3s, 5 desportos, placar TV e Pay-Per-View WooCommerce.">
+  <meta property="og:title" content="YetuStream PRO — Transmissão de Desporto ao Vivo no WordPress">
+  <meta property="og:description" content="MediaMTX em Docker para o vídeo + WordPress leve para placar em direto, controlo pelo telemóvel e bilhetes WooCommerce.">
   <meta property="og:url" content="https://yetustream.bolayetu.com/">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=1.5.3">
+  <link rel="stylesheet" href="css/style.css?v=1.5.4">
 </head>
 <body>
   <a href="#main-content" class="skip-link" data-i18n="skip">Saltar para o conteúdo principal</a>
@@ -83,20 +83,20 @@
         <div class="hero-copy">
           <div class="live-kicker">
             <span class="live-dot" aria-hidden="true"></span>
-            <span data-i18n="hero.kicker">Versão 1.5.0 • Motor Multi-Desporto &amp; Consola Tátil</span>
+            <span data-i18n="hero.kicker">Versão 1.5 • Para Clubes, Federações e Media Desportiva</span>
           </div>
 
           <h1 id="hero-heading" class="hero-title">
-            <span data-i18n="hero.titleStart">Transmita Desporto ao Vivo com </span><span class="hero-title-accent" data-i18n="hero.titleAccent">Latência Sub-3 Segundos</span><span data-i18n="hero.titleEnd"> no WordPress</span>
+            <span data-i18n="hero.titleStart">Transmita jogos ao vivo com </span><span class="hero-title-accent" data-i18n="hero.titleAccent">menos de 3s de atraso</span><span data-i18n="hero.titleEnd"> no WordPress</span>
           </h1>
 
           <p class="hero-subtitle">
-            <span data-i18n="hero.sub1">Arquitetura empresarial desacoplada: o </span><strong data-i18n="hero.subStrong1">MediaMTX + Nginx em Docker</strong><span data-i18n="hero.sub2"> processa vídeo ultra-rápido na sua VPS, enquanto o </span><strong>WordPress</strong><span data-i18n="hero.sub3"> gere placares em tempo real, consola de operador no telemóvel e bilhética WooCommerce Pay-Per-View.</span>
+            <span data-i18n="hero.sub1">Em vez de tentar empurrar vídeo pelo PHP e travar a sua hospedagem, o </span><strong data-i18n="hero.subStrong1">MediaMTX em Docker</strong><span data-i18n="hero.sub2"> trata da emissão na sua VPS enquanto o </span><strong>WordPress</strong><span data-i18n="hero.sub3"> gere o site, os placares ao vivo, o painel do operador no telemóvel e os bilhetes via WooCommerce.</span>
           </p>
 
           <div class="hero-actions">
-            <a href="https://codecanyon.net/item/yetustream-pro-live-sports-streaming-platform/55998800" class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaPrimary">Obter YetuStream PRO</a>
-            <a href="https://docs.bolayetu.com" class="btn btn-secondary" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaDocs">Explorar Documentação ↗</a>
+            <a href="https://codecanyon.net/item/yetustream-pro-live-sports-streaming-platform/55998800" class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaPrimary">Comprar YetuStream PRO</a>
+            <a href="https://docs.bolayetu.com" class="btn btn-secondary" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaDocs">Ler Documentação ↗</a>
           </div>
 
           <div class="installer-box" id="instalador">
@@ -104,27 +104,27 @@
               <div class="installer-dots" aria-hidden="true">
                 <span></span><span></span><span></span>
               </div>
-              <span data-i18n="installer.label">Instalador VPS Ubuntu / Debian (1 Comando)</span>
+              <span data-i18n="installer.label">Instale o servidor de vídeo na VPS com 1 comando (Ubuntu / Debian)</span>
               <span class="installer-stack">MediaMTX + SSL</span>
             </div>
             <div class="installer-cmd-row">
               <span class="installer-prompt" aria-hidden="true">$</span>
               <code id="installer-command" class="installer-code">curl -fsSL https://yetustream.bolayetu.com/install.sh | bash</code>
-              <button type="button" id="copy-installer-btn" class="copy-btn" data-label-default="Copiar Comando" data-i18n="installer.copy">Copiar Comando</button>
+              <button type="button" id="copy-installer-btn" class="copy-btn" data-label-default="Copiar" data-i18n="installer.copy">Copiar</button>
             </div>
           </div>
 
-          <dl class="hero-proof" aria-label="Métricas principais do produto" data-i18n-aria-label="hero.proofAria">
+          <dl class="hero-proof" aria-label="Dados principais do produto" data-i18n-aria-label="hero.proofAria">
             <div class="proof-item">
-              <dt data-i18n="hero.stat1Label">Latência LL-HLS</dt>
+              <dt data-i18n="hero.stat1Label">Atraso médio (LL-HLS)</dt>
               <dd>&lt; 3s</dd>
             </div>
             <div class="proof-item">
-              <dt data-i18n="hero.stat2Label">Modalidades</dt>
+              <dt data-i18n="hero.stat2Label">Desportos suportados</dt>
               <dd>5</dd>
             </div>
             <div class="proof-item">
-              <dt data-i18n="hero.stat3Label">Comissões Mensais</dt>
+              <dt data-i18n="hero.stat3Label">Taxa sobre bilhetes</dt>
               <dd>0%</dd>
             </div>
           </dl>
@@ -132,7 +132,7 @@
 
         <figure class="hero-showcase" aria-labelledby="showcase-caption">
           <figcaption id="showcase-caption" class="visually-hidden" data-i18n="mockup.ariaLabel">
-            Demonstração visual do player YetuStream com placar desportivo ao vivo e consola móvel de operador
+            Exemplo visual do player YetuStream com placar ao vivo e painel móvel do operador
           </figcaption>
 
           <div class="showcase-frame" aria-hidden="true">
@@ -147,7 +147,7 @@
 
               <div class="player-top-hud">
                 <div class="tv-scoreboard">
-                  <span class="tv-live-badge"><span class="tv-live-dot"></span><span data-i18n="mockup.live">AO VIVO</span></span>
+                  <span class="tv-live-badge"><span class="tv-live-dot"></span><span data-i18n="mockup.live">DIRETO</span></span>
                   <span class="tv-team"><span class="tv-swatch swatch-home"></span>PETRO</span>
                   <span class="tv-score">2 - 1</span>
                   <span class="tv-team"><span class="tv-swatch swatch-away"></span>1º AGOSTO</span>
@@ -167,18 +167,18 @@
                     <path d="M8 5.5v13l11-6.5-11-6.5Z"></path>
                   </svg>
                 </div>
-                <p class="player-center-title" data-i18n="mockup.centerTitle">Player LL-HLS + 5 Temas de TV</p>
-                <p class="player-center-sub" data-i18n="mockup.centerDesc">OBS Studio • vMix • RTMP / WebRTC</p>
+                <p class="player-center-title" data-i18n="mockup.centerTitle">Player LL-HLS + 5 estilos de placar</p>
+                <p class="player-center-sub" data-i18n="mockup.centerDesc">Funciona com OBS Studio, vMix e câmaras RTMP</p>
               </div>
 
               <div class="player-bottom-hud">
-                <div class="goal-toast" data-i18n="mockup.goal">⚽ GOLO! 41' Tiago Azulão (PET)</div>
+                <div class="goal-toast" data-i18n="mockup.goal">⚽ Golo! 41' Tiago Azulão (PET)</div>
               </div>
 
               <div class="player-controlbar">
                 <div class="controlbar-left">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg>
-                  <span class="controlbar-live" data-i18n="mockup.barLive">● DIRETO</span>
+                  <span class="controlbar-live" data-i18n="mockup.barLive">● AO VIVO</span>
                 </div>
                 <div class="controlbar-progress"><span></span></div>
                 <div class="controlbar-right">
@@ -190,14 +190,14 @@
 
             <div class="showcase-operator">
               <div class="op-header">
-                <span class="op-title"><span class="op-dot"></span><span data-i18n="mockup.opTitle">Consola Operador • Sem Login</span></span>
-                <span class="op-badge" data-i18n="mockup.opBadge">Thumb Dock</span>
+                <span class="op-title"><span class="op-dot"></span><span data-i18n="mockup.opTitle">Painel do operador • Link direto</span></span>
+                <span class="op-badge" data-i18n="mockup.opBadge">Telemóvel</span>
               </div>
               <div class="op-dock">
                 <span class="op-btn op-btn-home" data-i18n="mockup.opHome">+1 PETRO</span>
                 <span class="op-btn op-btn-clock">⏱ 42:18</span>
                 <span class="op-btn op-btn-away" data-i18n="mockup.opAway">+1 AGOSTO</span>
-                <span class="op-btn op-btn-event" data-i18n="mockup.opEvent">📋 Evento</span>
+                <span class="op-btn op-btn-event" data-i18n="mockup.opEvent">📋 Lance</span>
               </div>
             </div>
           </div>
@@ -209,58 +209,58 @@
     <section id="recursos" class="section section-alt" aria-labelledby="features-heading">
       <div class="container">
         <div class="section-header">
-          <h2 id="features-heading" class="section-title" data-i18n="features.heading">Desenhado para Clubes, Federações e Media Desportiva</h2>
+          <h2 id="features-heading" class="section-title" data-i18n="features.heading">O que muda quando tira o vídeo de dentro do WordPress</h2>
           <p class="section-desc" data-i18n="features.desc">
-            Ao contrário de plugins monolíticos que sobrecarregam o PHP e travam a hospedagem partilhada, o YetuStream separa o Plano de Media do Plano de Controlo.
+            Tentar transmitir segmentos de vídeo através do PHP esgota a memória da hospedagem logo nos primeiros minutos. Separar o servidor de vídeo resolve isso de raiz.
           </p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">📱</div>
-            <h3 class="feature-title" data-i18n="features.c1Title">Consola Móvel com Thumb Dock</h3>
+            <h3 class="feature-title" data-i18n="features.c1Title">Controlo no relvado com uma mão</h3>
             <p class="feature-text" data-i18n="features.c1Text">
-              Operação junto ao relvado com uma só mão via link seguro sem login. Inclui feedback sonoro Web Audio, modais Bottom-Sheet e botão Undo de 4.5s.
+              Quem está no estádio abre um link seguro no telemóvel, sem precisar de conta no WordPress. Soma golos, mexe no relógio com sinal sonoro discreto e desfaz erros em 4,5 segundos.
             </p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">🏅</div>
-            <h3 class="feature-title" data-i18n="features.c2Title">Motor Multi-Desporto Nativo</h3>
+            <h3 class="feature-title" data-i18n="features.c2Title">Regras prontas para 5 modalidades</h3>
             <p class="feature-text" data-i18n="features.c2Text">
-              Regras e períodos adaptados automaticamente para Futebol, Basquetebol (+1/+2/+3 pts e quartos), Futsal (5 faltas), Andebol (2 min) e Voleibol (Sets).
+              Ao escolher a modalidade do jogo, o placar e os botões mudam sozinhos: Futebol, Basquetebol (quartos e +1/+2/+3), Futsal (faltas acumuladas), Andebol (exclusão 2 min) e Voleibol (sets).
             </p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">⚡</div>
-            <h3 class="feature-title" data-i18n="features.c3Title">Timeline em Tempo Real (Sem F5)</h3>
+            <h3 class="feature-title" data-i18n="features.c3Title">Minuto a minuto sem atualizar a página</h3>
             <p class="feature-text" data-i18n="features.c3Text">
-              Golos, cestos, cartões e substituições registados pelo operador aparecem instantaneamente na timeline dos espetadores sem recarregar a página.
+              Golos, cartões, exclusões e substituições lançados pelo operador aparecem logo na cronologia da página para quem está a ver o jogo, sem precisar de fazer F5.
             </p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">🎨</div>
-            <h3 class="feature-title" data-i18n="features.c4Title">5 Temas de TV &amp; Spot Pré-Live</h3>
+            <h3 class="feature-title" data-i18n="features.c4Title">5 visuais de placar e vídeo de espera</h3>
             <p class="feature-text" data-i18n="features.c4Text">
-              Escolha entre Glassmorphism, TV Broadcast, Minimal, Digital LED ou Ticker Bar. Reproduza vídeos MP4 promocionais em loop antes de iniciar a emissão OBS.
+              Escolha entre Glassmorphism, TV Broadcast, Minimal, LED Digital ou Ticker Bar e deixe um vídeo MP4 promocional ou de patrocinadores a passar até ligar o OBS.
             </p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">🎟️</div>
-            <h3 class="feature-title" data-i18n="features.c5Title">WooCommerce Pay-Per-View</h3>
+            <h3 class="feature-title" data-i18n="features.c5Title">Bilhetes por jogo e passes de época</h3>
             <p class="feature-text" data-i18n="features.c5Text">
-              Monetize jogos avulso ou Passes de Época com tokens criptográficos anti-partilha, aceitando mais de 100 gateways de pagamento locais e internacionais.
+              Venda jogos individuais ou o campeonato inteiro pelo WooCommerce, aceitando os pagamentos do seu país com tokens protegidos contra partilha de links.
             </p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">🐳</div>
-            <h3 class="feature-title" data-i18n="features.c6Title">Servidor VPS em 60 Segundos</h3>
+            <h3 class="feature-title" data-i18n="features.c6Title">Servidor pronto numa VPS simples</h3>
             <p class="feature-text" data-i18n="features.c6Text">
-              Execute o nosso script de 1 comando numa VPS Ubuntu/Debian de $5/mês e obtenha Docker, MediaMTX, Nginx Keepalive e SSL Let's Encrypt prontos a emitir.
+              Um único comando numa VPS Ubuntu ou Debian de ~$5/mês instala Docker, MediaMTX, Nginx otimizado e certificado SSL Let's Encrypt sem ter de configurar tudo à mão.
             </p>
           </article>
         </div>
@@ -273,7 +273,7 @@
         <div class="section-header">
           <h2 id="compare-heading" class="section-title">YetuStream Lite vs YetuStream PRO</h2>
           <p class="section-desc" data-i18n="compare.desc">
-            Comece gratuitamente com a edição comunitária ou desbloqueie recursos profissionais de televisão, multi-desporto e monetização sem taxas mensais de streaming.
+            Pode usar a versão gratuita num canal ou passar para o PRO para emitir vários jogos ao mesmo tempo, vender bilhetes no WooCommerce e tirar a marca do plugin — sem mensalidades.
           </p>
         </div>
 
@@ -291,37 +291,37 @@
               <tr>
                 <th scope="row" data-i18n="compare.r1Label">Player Low-Latency HLS (LL-HLS)</th>
                 <td data-i18n="compare.r1Lite">Sim</td>
-                <td data-i18n="compare.r1Pro">Sim (Otimizado + WebRTC)</td>
+                <td data-i18n="compare.r1Pro">Sim (com WebRTC opcional)</td>
               </tr>
               <tr>
-                <th scope="row" data-i18n="compare.r2Label">Canais / Jogos em Direto Simultâneos</th>
-                <td data-i18n="compare.r2Lite">1 Canal</td>
+                <th scope="row" data-i18n="compare.r2Label">Canais / jogos em direto ao mesmo tempo</th>
+                <td data-i18n="compare.r2Lite">1 canal</td>
                 <td data-i18n="compare.r2Pro">Ilimitados</td>
               </tr>
               <tr>
-                <th scope="row" data-i18n="compare.r3Label">Modalidades Desportivas</th>
+                <th scope="row" data-i18n="compare.r3Label">Modalidades desportivas</th>
                 <td data-i18n="compare.r3Lite">Futebol</td>
                 <td data-i18n="compare.r3Pro">Futebol, Basquetebol, Futsal, Andebol e Voleibol</td>
               </tr>
               <tr>
-                <th scope="row" data-i18n="compare.r4Label">Consola Móvel de Operador (Thumb Dock &amp; Token)</th>
-                <td data-i18n="compare.r4Lite">Básica</td>
-                <td data-i18n="compare.r4Pro">Completa (Sem Login, Áudio Web API, Sets, Undo)</td>
+                <th scope="row" data-i18n="compare.r4Label">Painel móvel do operador</th>
+                <td data-i18n="compare.r4Lite">Básico</td>
+                <td data-i18n="compare.r4Pro">Completo (sem login, som, sets e Undo)</td>
               </tr>
               <tr>
-                <th scope="row" data-i18n="compare.r5Label">Temas de Placar &amp; White-Label</th>
-                <td data-i18n="compare.r5Lite">Tema Padrão (Com Atribuição)</td>
-                <td data-i18n="compare.r5Pro">5 Temas de TV + 100% White-Label + Marca d'Água</td>
+                <th scope="row" data-i18n="compare.r5Label">Visuais do placar e marca própria</th>
+                <td data-i18n="compare.r5Lite">Estilo padrão (com créditos)</td>
+                <td data-i18n="compare.r5Pro">5 estilos de TV + sem créditos + marca d'água</td>
               </tr>
               <tr>
-                <th scope="row" data-i18n="compare.r6Label">Spot de Vídeo Pré-Live sem OBS</th>
+                <th scope="row" data-i18n="compare.r6Label">Vídeo de espera antes do OBS</th>
                 <td data-i18n="compare.r6Lite">Não</td>
-                <td data-i18n="compare.r6Pro">Sim (Transição automática sem F5)</td>
+                <td data-i18n="compare.r6Pro">Sim (muda sozinho para o direto)</td>
               </tr>
               <tr>
-                <th scope="row" data-i18n="compare.r7Label">Bilhética Pay-Per-View &amp; Passe de Época</th>
+                <th scope="row" data-i18n="compare.r7Label">Bilhetes Pay-Per-View e passes de época</th>
                 <td data-i18n="compare.r7Lite">Não</td>
-                <td data-i18n="compare.r7Pro">Sim (Integração nativa WooCommerce)</td>
+                <td data-i18n="compare.r7Pro">Sim (integrado com WooCommerce)</td>
               </tr>
             </tbody>
           </table>
@@ -335,42 +335,42 @@
         <div class="contact-info-panel">
           <div class="live-kicker">
             <span class="live-dot" aria-hidden="true"></span>
-            <span data-i18n="contact.kicker">Atendimento Direto • Resposta Rápida</span>
+            <span data-i18n="contact.kicker">Fale connosco</span>
           </div>
 
-          <h2 id="contact-heading" class="section-title" data-i18n="contact.heading">Fale Connosco via WhatsApp</h2>
+          <h2 id="contact-heading" class="section-title" data-i18n="contact.heading">Dúvidas ou pedido de orçamento? Fale no WhatsApp</h2>
           <p class="section-desc">
-            <span data-i18n="contact.desc1">Precisa de um orçamento para a licença </span><strong>YetuStream PRO</strong><span data-i18n="contact.desc2">, apoio na instalação do servidor MediaMTX em VPS ou personalização para o seu clube, federação ou canal de media? Fale diretamente com a nossa equipa.</span>
+            <span data-i18n="contact.desc1">Quer saber o preço de licenças </span><strong>YetuStream PRO</strong><span data-i18n="contact.desc2">, precisa de ajuda para preparar a VPS com MediaMTX ou quer adaptar o player para o seu clube ou canal? Escreva diretamente para nós.</span>
           </p>
 
           <ul class="contact-checklist">
-            <li data-i18n="contact.chk1">Orçamentos para licenças PRO, multi-domínio e pacotes de época</li>
-            <li data-i18n="contact.chk2">Apoio técnico na configuração da VPS Ubuntu/Debian e SSL</li>
-            <li data-i18n="contact.chk3">Esclarecimento de dúvidas sobre Pay-Per-View WooCommerce e temas TV</li>
+            <li data-i18n="contact.chk1">Orçamentos para clubes, federações e projetos multi-site</li>
+            <li data-i18n="contact.chk2">Ajuda prática na instalação do servidor Ubuntu/Debian e DNS</li>
+            <li data-i18n="contact.chk3">Dúvidas sobre bilhetes WooCommerce ou personalização visual</li>
           </ul>
 
           <div class="contact-direct-card">
             <div class="contact-direct-meta">
-              <span class="contact-direct-label" data-i18n="contact.directLabel">WhatsApp Comercial &amp; Orçamentos</span>
+              <span class="contact-direct-label" data-i18n="contact.directLabel">WhatsApp Comercial</span>
               <span class="contact-direct-number">+244 955 583 402</span>
             </div>
             <a
               id="direct-whatsapp-link"
-              href="https://wa.me/244955583402?text=Ol%C3%A1%21%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20e%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20plugin%20YetuStream."
+              href="https://wa.me/244955583402?text=Ol%C3%A1%21%20Gostaria%20de%20saber%20mais%20sobre%20o%20plugin%20YetuStream."
               class="btn btn-whatsapp"
               target="_blank"
               rel="noopener noreferrer"
               data-i18n="contact.directBtn"
             >
-              Conversar Agora no WhatsApp ↗
+              Abrir conversa no WhatsApp ↗
             </a>
           </div>
         </div>
 
         <div class="contact-form-card">
-          <h3 id="quote-form-heading" class="contact-form-title" data-i18n="contact.formTitle">Solicitar Orçamento ou Informações</h3>
+          <h3 id="quote-form-heading" class="contact-form-title" data-i18n="contact.formTitle">Enviar mensagem rápida</h3>
           <p class="contact-form-intro" data-i18n="contact.formIntro">
-            Preencha os dados abaixo para gerar automaticamente uma mensagem estruturada no nosso WhatsApp.
+            Diga-nos quem é e o que precisa — ao clicar no botão, abrimos o WhatsApp com o texto pronto para enviar.
           </p>
 
           <form
@@ -383,9 +383,9 @@
           >
             <div class="form-field">
               <label for="contact-name" class="form-label">
-                <span data-i18n="contact.nameLabel">Nome completo</span> <span class="required-mark" aria-hidden="true">*</span>
+                <span data-i18n="contact.nameLabel">O seu nome</span> <span class="required-mark" aria-hidden="true">*</span>
               </label>
-              <span id="contact-name-hint" class="form-hint" data-i18n="contact.nameHint">Como devemos tratá-lo durante o atendimento.</span>
+              <span id="contact-name-hint" class="form-hint" data-i18n="contact.nameHint">Para sabermos com quem estamos a falar.</span>
               <input
                 type="text"
                 id="contact-name"
@@ -398,11 +398,11 @@
                 maxlength="100"
                 aria-describedby="contact-name-hint"
                 data-error="contact-name-error"
-                data-msg-missing="Indique o seu nome (mínimo 2 caracteres)."
-                data-msg-short="O nome deve ter pelo menos 2 caracteres."
+                data-msg-missing="Diga-nos o seu nome (mínimo 2 letras)."
+                data-msg-short="O nome precisa de pelo menos 2 letras."
               >
               <div id="contact-name-error" class="error-msg">
-                <span role="img" aria-label="Erro" data-i18n-aria-label="contact.errorIcon">❌</span> <span data-i18n="contact.nameError">Indique o seu nome (mínimo 2 caracteres).</span>
+                <span role="img" aria-label="Erro" data-i18n-aria-label="contact.errorIcon">❌</span> <span data-i18n="contact.nameError">Diga-nos o seu nome (mínimo 2 letras).</span>
               </div>
             </div>
 
@@ -410,7 +410,7 @@
               <label for="contact-org" class="form-label">
                 <span data-i18n="contact.orgLabel">Clube, organização ou site</span> <span class="optional-tag" data-i18n="contact.optional">(opcional)</span>
               </label>
-              <span id="contact-org-hint" class="form-hint" data-i18n="contact.orgHint">Ex.: Clube Desportivo, Canal de YouTube/Web ou URL do seu WordPress.</span>
+              <span id="contact-org-hint" class="form-hint" data-i18n="contact.orgHint">Ex.: clube desportivo, página de Facebook/YouTube ou site WordPress.</span>
               <input
                 type="text"
                 id="contact-org"
@@ -424,32 +424,32 @@
             </div>
 
             <fieldset class="form-fieldset">
-              <legend class="form-legend" data-i18n="contact.topicLegend">Assunto do contacto</legend>
+              <legend class="form-legend" data-i18n="contact.topicLegend">Sobre o que quer falar?</legend>
               <div class="radio-list">
                 <div class="radio-option">
-                  <input type="radio" id="topic-pro" name="topic" value="Orçamento Licença YetuStream PRO" checked>
-                  <label for="topic-pro" data-i18n="contact.tPro">Orçamento Licença YetuStream PRO</label>
+                  <input type="radio" id="topic-pro" name="topic" value="Orçamento YetuStream PRO" checked>
+                  <label for="topic-pro" data-i18n="contact.tPro">Orçamento YetuStream PRO</label>
                 </div>
                 <div class="radio-option">
-                  <input type="radio" id="topic-vps" name="topic" value="Instalação VPS &amp; Media Engine (MediaMTX)">
-                  <label for="topic-vps" data-i18n="contact.tVps">Instalação VPS &amp; Media Engine (MediaMTX)</label>
+                  <input type="radio" id="topic-vps" name="topic" value="Ajuda com VPS e MediaMTX">
+                  <label for="topic-vps" data-i18n="contact.tVps">Ajuda com VPS e MediaMTX</label>
                 </div>
                 <div class="radio-option">
-                  <input type="radio" id="topic-custom" name="topic" value="Projeto à Medida / White-Label">
-                  <label for="topic-custom" data-i18n="contact.tCustom">Projeto à Medida / White-Label</label>
+                  <input type="radio" id="topic-custom" name="topic" value="Personalização / White-Label">
+                  <label for="topic-custom" data-i18n="contact.tCustom">Personalização / White-Label</label>
                 </div>
                 <div class="radio-option">
-                  <input type="radio" id="topic-info" name="topic" value="Outras Informações e Dúvidas Técnicas">
-                  <label for="topic-info" data-i18n="contact.tInfo">Outras Informações e Dúvidas Técnicas</label>
+                  <input type="radio" id="topic-info" name="topic" value="Dúvidas gerais">
+                  <label for="topic-info" data-i18n="contact.tInfo">Dúvidas gerais</label>
                 </div>
               </div>
             </fieldset>
 
             <div class="form-field">
               <label for="contact-message" class="form-label">
-                <span data-i18n="contact.msgLabel">Detalhes do pedido</span> <span class="required-mark" aria-hidden="true">*</span>
+                <span data-i18n="contact.msgLabel">Mensagem</span> <span class="required-mark" aria-hidden="true">*</span>
               </label>
-              <span id="contact-message-hint" class="form-hint" data-i18n="contact.msgHint">Descreva o que pretende transmitir, modalidades ou dúvidas sobre o plugin (mínimo 10 caracteres).</span>
+              <span id="contact-message-hint" class="form-hint" data-i18n="contact.msgHint">Conte-nos o que quer transmitir ou que dúvida tem (mínimo 10 caracteres).</span>
               <textarea
                 id="contact-message"
                 name="message"
@@ -461,16 +461,16 @@
                 enterkeyhint="send"
                 aria-describedby="contact-message-hint"
                 data-error="contact-message-error"
-                data-msg-missing="Escreva a sua mensagem ou pedido de orçamento (mínimo 10 caracteres)."
-                data-msg-short="A mensagem deve ter pelo menos 10 caracteres para podermos ajudar melhor."
+                data-msg-missing="Escreva uma mensagem rápida (mínimo 10 caracteres)."
+                data-msg-short="Escreva pelo menos 10 caracteres para podermos perceber o pedido."
               ></textarea>
               <div id="contact-message-error" class="error-msg">
-                <span role="img" aria-label="Erro" data-i18n-aria-label="contact.errorIcon">❌</span> <span data-i18n="contact.msgError">Escreva uma mensagem com pelo menos 10 caracteres.</span>
+                <span role="img" aria-label="Erro" data-i18n-aria-label="contact.errorIcon">❌</span> <span data-i18n="contact.msgError">Escreva pelo menos 10 caracteres.</span>
               </div>
             </div>
 
             <button type="submit" class="btn btn-whatsapp btn-block" data-i18n="contact.submitBtn">
-              Enviar Pedido via WhatsApp ➔
+              Enviar no WhatsApp ➔
             </button>
 
             <div id="whatsapp-form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
@@ -483,17 +483,17 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <span data-i18n="footer.copyPrefix">© 2026 </span><strong>YetuStream PRO</strong><span data-i18n="footer.copyMid"> • Ecossistema </span><code>bolayetu.com</code>
+        <span data-i18n="footer.copyPrefix">© 2026 </span><strong>YetuStream PRO</strong><span data-i18n="footer.copyMid"> • Parte de </span><code>bolayetu.com</code>
       </div>
       <ul class="footer-links">
-        <li><a href="https://docs.bolayetu.com" target="_blank" rel="noopener noreferrer" data-i18n="footer.docs">Documentação Online</a></li>
-        <li><a href="https://yetustream.bolayetu.com/install.sh" data-i18n="footer.installer">Instalador VPS (install.sh)</a></li>
+        <li><a href="https://docs.bolayetu.com" target="_blank" rel="noopener noreferrer" data-i18n="footer.docs">Documentação</a></li>
+        <li><a href="https://yetustream.bolayetu.com/install.sh" data-i18n="footer.installer">Script VPS (install.sh)</a></li>
         <li><a href="https://wa.me/244955583402" target="_blank" rel="noopener noreferrer">WhatsApp: +244 955 583 402</a></li>
         <li><a href="mailto:support@bolayetu.com">support@bolayetu.com</a></li>
       </ul>
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.5.3"></script>
+  <script src="js/app.js?v=1.5.4"></script>
 </body>
 </html>
