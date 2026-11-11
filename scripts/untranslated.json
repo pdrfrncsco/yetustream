@@ -1,0 +1,1657 @@
+[
+  {
+    "msgid": "YetuStream Event",
+    "msgctxt": "Add New on Toolbar",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:49"
+    ]
+  },
+  {
+    "msgid": "YetuStream",
+    "msgctxt": "Admin Menu text",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:48"
+    ]
+  },
+  {
+    "msgid": "Sports Events",
+    "msgctxt": "Post type general name",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:46"
+    ]
+  },
+  {
+    "msgid": "Sports Event",
+    "msgctxt": "Post type singular name",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:47"
+    ]
+  },
+  {
+    "msgid": "1. In OBS Studio, open <strong>Settings &gt; Stream</strong>.<br>2. Under <strong>Service</strong>, select <strong>Custom...</strong><br>3. Paste the <strong>Server</strong> and <strong>Stream Key</strong> from above.<br>4. Click <strong>Start Streaming</strong> in OBS. YetuStream will detect the signal and automatically switch the match to 🔴 <strong>LIVE</strong>!",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:482"
+    ]
+  },
+  {
+    "msgid": "2 Points",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:151"
+    ]
+  },
+  {
+    "msgid": "2-Minute Suspension",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:187"
+    ]
+  },
+  {
+    "msgid": "3 Points",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:152"
+    ]
+  },
+  {
+    "msgid": "6m/10m Penalty",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:126"
+    ]
+  },
+  {
+    "msgid": "7m Missed",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:186"
+    ]
+  },
+  {
+    "msgid": "7m Penalty Throw",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:185"
+    ]
+  },
+  {
+    "msgid": "7m Shootout",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:180"
+    ]
+  },
+  {
+    "msgid": "Accumulated Foul",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:125"
+    ]
+  },
+  {
+    "msgid": "Activate PRO License",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:320",
+      "includes/class-ssl-settings.php:696",
+      "includes/class-ssl-settings.php:706"
+    ]
+  },
+  {
+    "msgid": "Active License • All 5 TV Themes, Unlimited Channels, Pre-Live Video Spot and Pay-Per-View Unlocked.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:223"
+    ]
+  },
+  {
+    "msgid": "Active Support:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:343"
+    ]
+  },
+  {
+    "msgid": "Active Ticket:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:557"
+    ]
+  },
+  {
+    "msgid": "Add New Match / Event",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:50"
+    ]
+  },
+  {
+    "msgid": "Add New Sports Event",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:51"
+    ]
+  },
+  {
+    "msgid": "All Events",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:55"
+    ]
+  },
+  {
+    "msgid": "Allows querying real concurrent viewer connections directly on VPS port :9997.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:436"
+    ]
+  },
+  {
+    "msgid": "Are you sure you want to deactivate the PRO license from this site?",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:714"
+    ]
+  },
+  {
+    "msgid": "Attack Error / Out",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:218"
+    ]
+  },
+  {
+    "msgid": "Auto-hide after 15 seconds",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:898"
+    ]
+  },
+  {
+    "msgid": "Auto-hide after 30 seconds",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:899"
+    ]
+  },
+  {
+    "msgid": "Auto-hide after 60 seconds",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:900"
+    ]
+  },
+  {
+    "msgid": "Back to Matches List",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:289"
+    ]
+  },
+  {
+    "msgid": "Banner URL (728x90 or responsive image)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:886"
+    ]
+  },
+  {
+    "msgid": "Base Audience (Initial Offset):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:450"
+    ]
+  },
+  {
+    "msgid": "Block",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:158"
+    ]
+  },
+  {
+    "msgid": "Block Point",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:217"
+    ]
+  },
+  {
+    "msgid": "Blue Card (Report)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:190"
+    ]
+  },
+  {
+    "msgid": "Bottom Left",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:519"
+    ]
+  },
+  {
+    "msgid": "Bottom Right",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:865",
+      "includes/class-ssl-settings.php:520"
+    ]
+  },
+  {
+    "msgid": "Broadcast Parameters for Operator",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:248"
+    ]
+  },
+  {
+    "msgid": "Broadcast Status:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:336"
+    ]
+  },
+  {
+    "msgid": "Broadcast via Browser (WebRTC WHIP)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:511"
+    ]
+  },
+  {
+    "msgid": "Buyer:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:341"
+    ]
+  },
+  {
+    "msgid": "Channel Ready and Authorized for Streaming",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:427"
+    ]
+  },
+  {
+    "msgid": "Click Link (Optional):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:874"
+    ]
+  },
+  {
+    "msgid": "Click to view or copy",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1174"
+    ]
+  },
+  {
+    "msgid": "Club Logos / Crests",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:746"
+    ]
+  },
+  {
+    "msgid": "CodeCanyon / Envato Market Licensing",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:301"
+    ]
+  },
+  {
+    "msgid": "Compact",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:528"
+    ]
+  },
+  {
+    "msgid": "Compact (Discreet / Mobile Optimized)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:683"
+    ]
+  },
+  {
+    "msgid": "Competition / Tournament:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:270"
+    ]
+  },
+  {
+    "msgid": "Configuration in OBS Studio (or vMix):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:443"
+    ]
+  },
+  {
+    "msgid": "Configure Media Plane addresses (MediaMTX in Docker on VPS) for low-latency live sports streaming and stream authentication.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:292"
+    ]
+  },
+  {
+    "msgid": "Copy Key for OBS",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1175"
+    ]
+  },
+  {
+    "msgid": "Copy OBS Key",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:475"
+    ]
+  },
+  {
+    "msgid": "Copy OBS Stream Key",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:252"
+    ]
+  },
+  {
+    "msgid": "Copy Operator Link",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:506"
+    ]
+  },
+  {
+    "msgid": "Copy Server",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:465"
+    ]
+  },
+  {
+    "msgid": "Copy Shortcode",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:494"
+    ]
+  },
+  {
+    "msgid": "Copy mobile operator link for WhatsApp",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1198"
+    ]
+  },
+  {
+    "msgid": "Copy this URL and set it in the authHTTPAddress directive within your VPS mediamtx.yml:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:578"
+    ]
+  },
+  {
+    "msgid": "Create Ticket",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:570"
+    ]
+  },
+  {
+    "msgid": "Crest",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:291",
+      "includes/class-ssl-cpt.php:311"
+    ]
+  },
+  {
+    "msgid": "Customers who purchase this Season Pass will automatically have access to this match without needing an individual ticket.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:601"
+    ]
+  },
+  {
+    "msgid": "Customers with this product in their account will have unlimited access to all live matches on the site.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:486"
+    ]
+  },
+  {
+    "msgid": "Customize exactly which elements to show or hide in this match broadcast:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:741"
+    ]
+  },
+  {
+    "msgid": "Date & Time (Kickoff):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:274"
+    ]
+  },
+  {
+    "msgid": "Deactivate License",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:315"
+    ]
+  },
+  {
+    "msgid": "Deactivating...",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:719"
+    ]
+  },
+  {
+    "msgid": "Default Position:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:513"
+    ]
+  },
+  {
+    "msgid": "Default Scale:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:525"
+    ]
+  },
+  {
+    "msgid": "Default Theme:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:501"
+    ]
+  },
+  {
+    "msgid": "Diagnostic address rejected for security reasons.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:201"
+    ]
+  },
+  {
+    "msgid": "Direct address for OBS Studio without proxy. Example: rtmp://stream.bolayetu.com:1935",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:384"
+    ]
+  },
+  {
+    "msgid": "Disabled / Hidden by default",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:701"
+    ]
+  },
+  {
+    "msgid": "Display Duration:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:895"
+    ]
+  },
+  {
+    "msgid": "Display Scoreboard on Screen:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:698"
+    ]
+  },
+  {
+    "msgid": "Displays live viewer count badge to visitors (👁️ 1,250). Formula: (Real Viewers × Multiplier) + Base.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:462"
+    ]
+  },
+  {
+    "msgid": "Each match or event has its own dedicated stream key.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:357"
+    ]
+  },
+  {
+    "msgid": "Edit Product",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:560"
+    ]
+  },
+  {
+    "msgid": "Edit Sports Event",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:53"
+    ]
+  },
+  {
+    "msgid": "Enabled (Visible)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:700"
+    ]
+  },
+  {
+    "msgid": "Ended (Finished)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:340"
+    ]
+  },
+  {
+    "msgid": "Enter your CodeCanyon Purchase Code to unlock unlimited channels, WooCommerce PPV, and official updates.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:307"
+    ]
+  },
+  {
+    "msgid": "Error connecting to VPS.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:642"
+    ]
+  },
+  {
+    "msgid": "Error contacting server.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:707"
+    ]
+  },
+  {
+    "msgid": "Error deactivating.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:734"
+    ]
+  },
+  {
+    "msgid": "Explore YetuStream PRO",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:789",
+      "includes/class-ssl-cpt.php:842"
+    ]
+  },
+  {
+    "msgid": "Extra Time",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:210",
+      "includes/class-ssl-operator.php:88",
+      "includes/class-ssl-operator.php:116"
+    ]
+  },
+  {
+    "msgid": "Extra Time 1",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:178"
+    ]
+  },
+  {
+    "msgid": "Extra Time 2",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:179"
+    ]
+  },
+  {
+    "msgid": "FT",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:161"
+    ]
+  },
+  {
+    "msgid": "Failed to connect to HLS VPS: ",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:215"
+    ]
+  },
+  {
+    "msgid": "Features with the [⭐ PRO] badge (TV Themes, Pre-Live Video Spot without OBS, and PPV) require YetuStream PRO.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:232"
+    ]
+  },
+  {
+    "msgid": "Free Mode Active (1 Concurrent Channel)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:231"
+    ]
+  },
+  {
+    "msgid": "Free Throw (+1)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:153"
+    ]
+  },
+  {
+    "msgid": "Full Recording / VoD Replay URL (Optional):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:347"
+    ]
+  },
+  {
+    "msgid": "GOAL",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:80",
+      "includes/class-ssl-operator.php:101",
+      "includes/class-ssl-operator.php:108",
+      "includes/class-ssl-operator.php:130",
+      "includes/class-ssl-operator.php:170",
+      "includes/class-ssl-operator.php:195"
+    ]
+  },
+  {
+    "msgid": "Generated on publish",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1161"
+    ]
+  },
+  {
+    "msgid": "Generates an instant virtual WooCommerce ticket ready to sell.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:573"
+    ]
+  },
+  {
+    "msgid": "Global Season Pass (All-Access Pass):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:474"
+    ]
+  },
+  {
+    "msgid": "Global Station Watermark Logo (TV / Broadcaster):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:543"
+    ]
+  },
+  {
+    "msgid": "Global Webhook Secret (Internal Server Handshake)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:418"
+    ]
+  },
+  {
+    "msgid": "Goal",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:93",
+      "includes/class-ssl-operator.php:121",
+      "includes/class-ssl-operator.php:184"
+    ]
+  },
+  {
+    "msgid": "Granular Scoreboard Visibility Controls",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:738"
+    ]
+  },
+  {
+    "msgid": "HLS / LL-HLS Output URL",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:392"
+    ]
+  },
+  {
+    "msgid": "Halftime",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:210",
+      "includes/class-ssl-cpt.php:212",
+      "includes/class-ssl-operator.php:86",
+      "includes/class-ssl-operator.php:114",
+      "includes/class-ssl-operator.php:144",
+      "includes/class-ssl-operator.php:176"
+    ]
+  },
+  {
+    "msgid": "How it Works with Shared Hosting + VPS",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:600"
+    ]
+  },
+  {
+    "msgid": "How to start streaming:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:481"
+    ]
+  },
+  {
+    "msgid": "In YetuStream PRO, overlay your TV / broadcast station logo and monetize your stream with customizable sponsor banners.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:838"
+    ]
+  },
+  {
+    "msgid": "In YetuStream PRO, upload promotional MP4 teaser videos directly from the WordPress Media Library to loop before the match, with instant seamless switch to live HLS without keeping OBS running.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:785"
+    ]
+  },
+  {
+    "msgid": "Ingests heavy video streams via RTMP and distributes HLS/WebRTC segments to spectators.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:604"
+    ]
+  },
+  {
+    "msgid": "Insert Demo Key",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:334"
+    ]
+  },
+  {
+    "msgid": "Institutional station logo overlay displayed on the corner of the player across all broadcasts.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:550"
+    ]
+  },
+  {
+    "msgid": "Invalid sports event.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:246"
+    ]
+  },
+  {
+    "msgid": "LITE",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:287"
+    ]
+  },
+  {
+    "msgid": "LIVE / On Air",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:339"
+    ]
+  },
+  {
+    "msgid": "Large",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:530"
+    ]
+  },
+  {
+    "msgid": "Large (High Visibility / Big Screens)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:685"
+    ]
+  },
+  {
+    "msgid": "License Type:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:342"
+    ]
+  },
+  {
+    "msgid": "Lifetime",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:343"
+    ]
+  },
+  {
+    "msgid": "Linked Ticket Product:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:548"
+    ]
+  },
+  {
+    "msgid": "Live Audience Counter & Social Proof:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:444"
+    ]
+  },
+  {
+    "msgid": "Live Match Clock",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:758"
+    ]
+  },
+  {
+    "msgid": "Live Match Operator Console",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:308"
+    ]
+  },
+  {
+    "msgid": "Live Match Operator Console (Mobile Scoreboard & Clock):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:500"
+    ]
+  },
+  {
+    "msgid": "Live Viewers Counter",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:762"
+    ]
+  },
+  {
+    "msgid": "Local network error in WordPress.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:648"
+    ]
+  },
+  {
+    "msgid": "Logo URL (Transparent PNG)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:856"
+    ]
+  },
+  {
+    "msgid": "Loop promo video continuously",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:820"
+    ]
+  },
+  {
+    "msgid": "Manages matches, scoreboards, WooCommerce ticketing, and authorizes who can stream or watch.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:603"
+    ]
+  },
+  {
+    "msgid": "Match / Title",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1117"
+    ]
+  },
+  {
+    "msgid": "Match Access Control:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:537"
+    ]
+  },
+  {
+    "msgid": "Match Period Badge (1st Half, etc.)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:754"
+    ]
+  },
+  {
+    "msgid": "Match Period:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:327"
+    ]
+  },
+  {
+    "msgid": "MediaMTX API URL (Optional):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:431"
+    ]
+  },
+  {
+    "msgid": "MediaMTX on the VPS will accept the OBS connection as soon as you click Start Streaming.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:429"
+    ]
+  },
+  {
+    "msgid": "Mobile / Field Mode",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:344"
+    ]
+  },
+  {
+    "msgid": "Multiplier:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:456"
+    ]
+  },
+  {
+    "msgid": "Must end with /hls. Example: https://live.bolayetu.com/hls",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:397"
+    ]
+  },
+  {
+    "msgid": "New Sports Event",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:52"
+    ]
+  },
+  {
+    "msgid": "No events found in Trash.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:58"
+    ]
+  },
+  {
+    "msgid": "No sports events found.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:57",
+      "includes/class-ssl-operator.php:351"
+    ]
+  },
+  {
+    "msgid": "Normal",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:529"
+    ]
+  },
+  {
+    "msgid": "Normal (Balanced / Default)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:684"
+    ]
+  },
+  {
+    "msgid": "OBS Stream Key",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1121"
+    ]
+  },
+  {
+    "msgid": "Opacity (%):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:869"
+    ]
+  },
+  {
+    "msgid": "Open Admin Console",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:509",
+      "includes/class-ssl-operator.php:340"
+    ]
+  },
+  {
+    "msgid": "Operator Console",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:32",
+      "includes/class-ssl-operator.php:33"
+    ]
+  },
+  {
+    "msgid": "Operator Restricted Access",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:263"
+    ]
+  },
+  {
+    "msgid": "Or select an existing product:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:577"
+    ]
+  },
+  {
+    "msgid": "POINT",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:225"
+    ]
+  },
+  {
+    "msgid": "POINTS",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:137",
+      "includes/class-ssl-operator.php:202"
+    ]
+  },
+  {
+    "msgid": "PRO ACTIVE",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:285"
+    ]
+  },
+  {
+    "msgid": "PTS",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:162",
+      "includes/class-ssl-operator.php:163"
+    ]
+  },
+  {
+    "msgid": "Paste this shortcode anywhere on your site to display the player with live scoreboard and match clock:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:490"
+    ]
+  },
+  {
+    "msgid": "Penalty Missed",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:97"
+    ]
+  },
+  {
+    "msgid": "Permanent (with close button ✕)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:897"
+    ]
+  },
+  {
+    "msgid": "Personal Foul",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:154"
+    ]
+  },
+  {
+    "msgid": "Player & Scoreboard Visual Defaults:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:495"
+    ]
+  },
+  {
+    "msgid": "Please enter your CodeCanyon Purchase Code.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:675"
+    ]
+  },
+  {
+    "msgid": "Point",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:215"
+    ]
+  },
+  {
+    "msgid": "Pre-Live Video Spot (Automation Without OBS)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:782"
+    ]
+  },
+  {
+    "msgid": "Pre-Live Video Spot (WordPress Media Library)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:799"
+    ]
+  },
+  {
+    "msgid": "Price",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:568"
+    ]
+  },
+  {
+    "msgid": "Production VPS Example: https://live.bolayetu.com/webrtc (sub-second ultra low latency streaming).",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:410"
+    ]
+  },
+  {
+    "msgid": "Public",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1187"
+    ]
+  },
+  {
+    "msgid": "Pulsing LIVE Indicator",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:766"
+    ]
+  },
+  {
+    "msgid": "Quick Actions",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1123"
+    ]
+  },
+  {
+    "msgid": "RTMP Ingest URL",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:379"
+    ]
+  },
+  {
+    "msgid": "Ready to Stream on OBS?",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:246"
+    ]
+  },
+  {
+    "msgid": "Red Card",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:95",
+      "includes/class-ssl-operator.php:123",
+      "includes/class-ssl-operator.php:189"
+    ]
+  },
+  {
+    "msgid": "Regenerate Stream Key",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:518"
+    ]
+  },
+  {
+    "msgid": "Registered",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1185"
+    ]
+  },
+  {
+    "msgid": "Remove",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:813"
+    ]
+  },
+  {
+    "msgid": "Run in your VPS terminal to verify that WordPress responds with 200 OK:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:586"
+    ]
+  },
+  {
+    "msgid": "Save Settings",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:557"
+    ]
+  },
+  {
+    "msgid": "Scheduled",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1152"
+    ]
+  },
+  {
+    "msgid": "Scheduled (Waiting for Signal)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:338"
+    ]
+  },
+  {
+    "msgid": "Score",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:1119",
+      "includes/class-ssl-cpt.php:1197"
+    ]
+  },
+  {
+    "msgid": "Scoreboard Theme, Position & Scale",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:694"
+    ]
+  },
+  {
+    "msgid": "Season / Tournament Pass (Optional):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:599"
+    ]
+  },
+  {
+    "msgid": "Select Pre-Live Video Spot (MP4)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:809"
+    ]
+  },
+  {
+    "msgid": "Select Sponsor Banner",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:887"
+    ]
+  },
+  {
+    "msgid": "Select Watermark Logo",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:857"
+    ]
+  },
+  {
+    "msgid": "Select from Media Library",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:810"
+    ]
+  },
+  {
+    "msgid": "Select the match you want to manage in real time (score, clock, and events):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:310"
+    ]
+  },
+  {
+    "msgid": "Sending HTTP ping to VPS...",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:623"
+    ]
+  },
+  {
+    "msgid": "Server Settings",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:83"
+    ]
+  },
+  {
+    "msgid": "Server responded with unexpected HTTP status: %d (%d ms).",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:234"
+    ]
+  },
+  {
+    "msgid": "Service Ace",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:216"
+    ]
+  },
+  {
+    "msgid": "Set 1",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:207"
+    ]
+  },
+  {
+    "msgid": "Set 2",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:208"
+    ]
+  },
+  {
+    "msgid": "Set 3",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:209"
+    ]
+  },
+  {
+    "msgid": "Set 4",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:210"
+    ]
+  },
+  {
+    "msgid": "Set 5 (Tie-Break)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:211"
+    ]
+  },
+  {
+    "msgid": "Set Won",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:221"
+    ]
+  },
+  {
+    "msgid": "Stadium / Venue:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:278"
+    ]
+  },
+  {
+    "msgid": "Staging / Test VPS Environment:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:331"
+    ]
+  },
+  {
+    "msgid": "Streaming Server Settings",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:82"
+    ]
+  },
+  {
+    "msgid": "Substitution",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:96",
+      "includes/class-ssl-operator.php:124",
+      "includes/class-ssl-operator.php:157",
+      "includes/class-ssl-operator.php:191",
+      "includes/class-ssl-operator.php:220"
+    ]
+  },
+  {
+    "msgid": "Successfully connected to Media Plane! HTTP response %d in %d ms.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:227"
+    ]
+  },
+  {
+    "msgid": "Team Names",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:750"
+    ]
+  },
+  {
+    "msgid": "Technical Foul",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:155"
+    ]
+  },
+  {
+    "msgid": "Technical Timeout",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:219"
+    ]
+  },
+  {
+    "msgid": "Test Again",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:636",
+      "includes/class-ssl-settings.php:647"
+    ]
+  },
+  {
+    "msgid": "Testing connectivity...",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:621"
+    ]
+  },
+  {
+    "msgid": "Timeout",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:127",
+      "includes/class-ssl-operator.php:156",
+      "includes/class-ssl-operator.php:192"
+    ]
+  },
+  {
+    "msgid": "To start streaming, go to",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:358"
+    ]
+  },
+  {
+    "msgid": "Top Center",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:517"
+    ]
+  },
+  {
+    "msgid": "Top Left",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:864",
+      "includes/class-ssl-settings.php:516"
+    ]
+  },
+  {
+    "msgid": "Top Right",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:863",
+      "includes/class-ssl-settings.php:518"
+    ]
+  },
+  {
+    "msgid": "Unauthorized access. Invalid or expired operator key.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:262"
+    ]
+  },
+  {
+    "msgid": "VAR Decision",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:98"
+    ]
+  },
+  {
+    "msgid": "VPS Authentication Webhook",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:575"
+    ]
+  },
+  {
+    "msgid": "VPS MediaMTX:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:604"
+    ]
+  },
+  {
+    "msgid": "Validating with Envato...",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:680"
+    ]
+  },
+  {
+    "msgid": "Verifying license...",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:682"
+    ]
+  },
+  {
+    "msgid": "Video Challenge",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:222"
+    ]
+  },
+  {
+    "msgid": "View Sports Event",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-cpt.php:54"
+    ]
+  },
+  {
+    "msgid": "Warning: This secret is for internal handshake between MediaMTX and WordPress. DO NOT PASTE THIS INTO OBS STUDIO! Each match generates its own stream key in the Add New Event menu.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:423"
+    ]
+  },
+  {
+    "msgid": "WebRTC URL (WHEP / WHIP)",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:405"
+    ]
+  },
+  {
+    "msgid": "Where to find the Stream Key for OBS Studio?",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:354"
+    ]
+  },
+  {
+    "msgid": "WordPress (Current Web Host):",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:603"
+    ]
+  },
+  {
+    "msgid": "Yellow Card",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-operator.php:94",
+      "includes/class-ssl-operator.php:122",
+      "includes/class-ssl-operator.php:188"
+    ]
+  },
+  {
+    "msgid": "YetuStream",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:92"
+    ]
+  },
+  {
+    "msgid": "YetuStream > All Events",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:359"
+    ]
+  },
+  {
+    "msgid": "YetuStream — Settings",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:91"
+    ]
+  },
+  {
+    "msgid": "YetuStream — Streaming Server Settings",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:283"
+    ]
+  },
+  {
+    "msgid": "You can use the official demo testing key",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:331"
+    ]
+  },
+  {
+    "msgid": "Your YetuStream PRO license is active. All multi-channel, Pay-Per-View, and advanced match clock features are unlocked.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:305"
+    ]
+  },
+  {
+    "msgid": "Zero CPU consumption from video transcoding or massive concurrent streaming connections.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:605"
+    ]
+  },
+  {
+    "msgid": "Zero load on shared hosting:",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:605"
+    ]
+  },
+  {
+    "msgid": "cURL Connectivity Test",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:584"
+    ]
+  },
+  {
+    "msgid": "to unlock 100% of PRO features on this VPS prior to CodeCanyon release.",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:331"
+    ]
+  },
+  {
+    "msgid": "— No Global Season Pass Active —",
+    "msgctxt": "",
+    "occurrences": [
+      "includes/class-ssl-settings.php:478"
+    ]
+  }
+]
