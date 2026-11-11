@@ -147,7 +147,7 @@
 /* Toast Flutuante de Celebração de Golos / Eventos */
 .ssl-goal-toast {
     position: absolute;
-    top: 24px;
+    top: 68px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
@@ -938,9 +938,12 @@
     gap: 10px;
 }
 .ssl-scoreboard-overlay.ssl-theme-tv_broadcast .ssl-live-indicator {
-    background: #dc2626;
+    background: #334155;
     border-radius: 2px;
     font-weight: 900;
+}
+.ssl-scoreboard-overlay.ssl-theme-tv_broadcast .ssl-live-indicator.is-live {
+    background: #dc2626;
 }
 .ssl-scoreboard-overlay.ssl-theme-tv_broadcast .ssl-match-board {
     background: #1e293b;
@@ -1257,7 +1260,10 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
-    pointer-events: auto;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ssl-scoreboard-toggle-btn,
@@ -1343,6 +1349,112 @@
 }
 body.ssl-theatre-locked {
     overflow: hidden !important;
+}
+
+/* 10.4. Indicador de Carregamento / Buffering em Direto */
+.ssl-buffering-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    z-index: 16;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(9, 13, 22, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.ssl-video-container.is-buffering .ssl-buffering-spinner {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+.ssl-spinner-ring {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.18);
+    border-top-color: var(--ssl-accent, #38bdf8);
+    animation: ssl-spin 0.8s linear infinite;
+}
+@keyframes ssl-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 10.5. Auto-Hide de Controlos (Hover / Toque), Scrim Inferior & Tooltips */
+.ssl-video-container::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 112px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 100%);
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.ssl-video-container.ssl-controls-visible .ssl-floating-controls,
+.ssl-video-container.ssl-video-paused .ssl-floating-controls,
+.ssl-video-container:has(.ssl-floating-controls button:focus-visible) .ssl-floating-controls {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+.ssl-video-container.ssl-controls-visible:not(:has(.ssl-waiting-overlay[style*="display: flex"]))::after,
+.ssl-video-container.ssl-video-paused:not(:has(.ssl-waiting-overlay[style*="display: flex"]))::after,
+.ssl-video-container:has(.ssl-floating-controls button:focus-visible):not(:has(.ssl-waiting-overlay[style*="display: flex"]))::after {
+    opacity: 1;
+}
+.ssl-video-container.ssl-cursor-idle,
+.ssl-video-container.ssl-cursor-idle .ssl-video-element {
+    cursor: none;
+}
+.ssl-video-container.ssl-cursor-idle .ssl-hud-left,
+.ssl-video-container.ssl-cursor-idle .ssl-sponsor-banner,
+.ssl-video-container.ssl-cursor-idle .ssl-watermark-overlay a {
+    cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+    .ssl-floating-controls button {
+        position: relative;
+    }
+    .ssl-floating-controls button[data-tooltip]::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: calc(100% + 9px);
+        right: 0;
+        left: auto;
+        transform: translateY(4px);
+        background: rgba(9, 13, 22, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        padding: 5px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        z-index: 25;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .ssl-floating-controls button[data-tooltip]:hover::after,
+    .ssl-floating-controls button[data-tooltip]:focus-visible::after {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* 11. Adaptação Mobile de Alta Precisão (<= 640px) */
@@ -1488,6 +1600,17 @@ body.ssl-theatre-locked {
         width: 15px;
         height: 15px;
     }
+    .ssl-buffering-spinner {
+        width: 42px;
+        height: 42px;
+    }
+    .ssl-spinner-ring {
+        width: 22px;
+        height: 22px;
+    }
+    .ssl-floating-controls button::after {
+        display: none !important;
+    }
 
     /* Banner de patrocinador acima dos controles mobile */
     .ssl-sponsor-banner {
@@ -1556,8 +1679,18 @@ body.ssl-theatre-locked {
     .ssl-unmute-btn,
     .ssl-scoreboard-toggle-btn,
     .ssl-theatre-btn,
-    .ssl-pip-btn {
+    .ssl-pip-btn,
+    .ssl-floating-controls,
+    .ssl-video-container::after,
+    .ssl-buffering-spinner,
+    .ssl-floating-controls button[data-tooltip]::after {
         transition: none !important;
+    }
+    .ssl-floating-controls {
+        transform: none !important;
+    }
+    .ssl-spinner-ring {
+        animation-duration: 1.8s !important;
     }
 }
 

@@ -436,6 +436,11 @@ class SSL_Shortcode {
                     </div>
                 </div>
 
+                <!-- Indicador de Carregamento / Buffering (Ativo apenas em stalls de rede durante reprodução) -->
+                <div class="ssl-buffering-spinner" id="ssl-buffering-<?php echo esc_attr( $post_id ); ?>" aria-hidden="true">
+                    <span class="ssl-spinner-ring"></span>
+                </div>
+
                 <!-- Elemento de Vídeo HTML5 -->
                 <video id="ssl-video-<?php echo esc_attr( $post_id ); ?>"
                        class="ssl-video-element"
@@ -913,6 +918,7 @@ class SSL_Shortcode {
                 'live'               => __( 'LIVE', 'yetustream' ),
                 'ended'              => __( 'ENDED', 'yetustream' ),
                 'upcoming'           => __( 'UPCOMING', 'yetustream' ),
+                'unmute'             => __( 'Unmute', 'yetustream' ),
                 'broadcastEnded'     => __( 'Broadcast ended. Thank you for watching!', 'yetustream' ),
                 'waitingLiveSignal'  => __( 'Waiting for the live broadcast signal...', 'yetustream' ),
             )

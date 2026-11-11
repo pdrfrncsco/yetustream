@@ -208,7 +208,7 @@
     </div>
 
     <div class="dev-instructions">
-        💡 <strong>Dica de Desenvolvimento:</strong> Esta página consome diretamente os ficheiros locais <code>assets/css/player.css</code> e <code>assets/js/player.js</code>. Redimensione para &le; 640px (DevTools Mobile) e teste o modo <strong>Spot Pré-Live</strong>, <strong>Watermark</strong>, <strong>Ativar som</strong> e os controlos sem sobreposições.
+        💡 <strong>Dica de Desenvolvimento:</strong> Esta página consome diretamente os ficheiros locais <code>assets/css/player.css</code> e <code>assets/js/player.js</code>. Passe o rato sobre o player (ou toque no ecrã mobile) para revelar os controlos flutuantes (Alternar Placar, Modo Cinema, PiP) e dê duplo-clique para Modo Cinema.
     </div>
 
     <!-- PLAYER YETUSTREAM COMPLETO (Renderização v1.4.0) -->
@@ -377,6 +377,11 @@
                     </div>
                 </div>
 
+                <!-- Indicador de Carregamento / Buffering -->
+                <div class="ssl-buffering-spinner" id="ssl-buffering-423" aria-hidden="true">
+                    <span class="ssl-spinner-ring"></span>
+                </div>
+
                 <!-- Elemento de Vídeo HTML5 -->
                 <video id="ssl-video-423"
                        class="ssl-video-element"
@@ -429,6 +434,16 @@
 
 <!-- Scripts HLS e Player Controller -->
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+<script>
+window.YetuStreamPlayerI18n = {
+    live: 'AO VIVO',
+    ended: 'TERMINADO',
+    upcoming: 'EM BREVE',
+    unmute: 'Ativar som',
+    broadcastEnded: 'Transmissão terminada. Obrigado por assistir!',
+    waitingLiveSignal: 'A aguardar o início da transmissão ao vivo...'
+};
+</script>
 <script src="./sport-stream-live/wp-plugin/yetustream/assets/js/player.js"></script>
 
 <!-- Script Interativo do Playground Dev -->

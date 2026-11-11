@@ -104,6 +104,9 @@
         const sponsorBanner     = document.getElementById('ssl-sponsor-' + eventId);
         const sponsorCloseBtn   = document.getElementById('ssl-sponsor-close-' + eventId);
         const liveEdgeBtn       = document.getElementById('ssl-live-edge-' + eventId);
+        const videoContainer    = document.getElementById('ssl-video-container-' + eventId) || video.closest('.ssl-video-container');
+        const controlsCluster   = document.getElementById('ssl-controls-' + eventId) || (videoContainer ? videoContainer.querySelector('.ssl-floating-controls') : null);
+        let bufferingSpinner    = document.getElementById('ssl-buffering-' + eventId) || (videoContainer ? videoContainer.querySelector('.ssl-buffering-spinner') : null);
 
         const preliveUrl      = wrapper.getAttribute('data-prelive-url') || '';
         const preliveLoop     = (wrapper.getAttribute('data-prelive-loop') === '1');
@@ -121,6 +124,37 @@
         let retryTimer = null;
         let safariListenersAttached = false;
         let mediaListenersAttached = false;
+
+        // Estado do Auto-Hide dos Controlos & Buffering UX
+        let controlsIdleTimer = null;
+        let bufferingTimer = null;
+        let isMouseInside = false;
+        let isHoveringControls = false;
+        let hasStartedPlaying = false;
+        let lastTouchTime = 0;
+
+        const initialUnmuteTextEl = unmuteBtn ? unmuteBtn.querySelector('.ssl-unmute-text') : null;
+        const initialUnmuteLabel = (initialUnmuteTextEl && initialUnmuteTextEl.textContent) ? initialUnmuteTextEl.textContent.trim() : 'Ativar som';
+
+        if (videoContainer && !bufferingSpinner) {
+            bufferingSpinner = document.createElement('div');
+            bufferingSpinner.className = 'ssl-buffering-spinner';
+            bufferingSpinner.id = 'ssl-buffering-' + eventId;
+            bufferingSpinner.setAttribute('aria-hidden', 'true');
+            bufferingSpinner.innerHTML = '<span class="ssl-spinner-ring"></span>';
+            videoContainer.insertBefore(bufferingSpinner, video);
+        }
+
+        // Promover title nativo -> data-tooltip estilizado (sem duplicação nativa e preservando aria-label)
+        if (controlsCluster) {
+            controlsCluster.querySelectorAll('button[title]').forEach(function(btn) {
+                const tip = btn.getAttribute('title');
+                if (tip) {
+                    btn.setAttribute('data-tooltip', tip);
+                    btn.removeAttribute('title');
+                }
+            });
+        }
 
         // Estado do Cronómetro
         let localMin = 0;
@@ -169,6 +203,146 @@
         }
 
         /**
+         * Controlo de visibilidade automática da barra flutuante (Hover Desktop / Toque Mobile)
+         */
+        function isWaitingVisible() {
+            return !!(waitingOverlay && waitingOverlay.style.display !== 'none');
+        }
+
+        function isUserPaused() {
+            return !!(hasStartedPlaying && video.paused && !video.ended && !isWaitingVisible());
+        }
+
+        function syncVideoPausedClass() {
+            if (!videoContainer) return;
+            videoContainer.classList.toggle('ssl-video-paused', isUserPaused());
+        }
+
+        function hideControls(fromIdleTimer) {
+            if (!videoContainer) return;
+            clearTimeout(controlsIdleTimer);
+            controlsIdleTimer = null;
+
+            if (isUserPaused()) {
+                videoContainer.classList.remove('ssl-cursor-idle');
+                return;
+            }
+            if (fromIdleTimer && isHoveringControls) {
+                scheduleControlsHide();
+                return;
+            }
+
+            videoContainer.classList.remove('ssl-controls-visible');
+
+            const touchedRecently = (Date.now() - lastTouchTime) < 1200;
+            if (fromIdleTimer && isMouseInside && !touchedRecently && hasStartedPlaying && !video.paused && !isWaitingVisible()) {
+                videoContainer.classList.add('ssl-cursor-idle');
+            } else if (!isMouseInside) {
+                videoContainer.classList.remove('ssl-cursor-idle');
+            }
+        }
+
+        function scheduleControlsHide() {
+            clearTimeout(controlsIdleTimer);
+            const delay = ((Date.now() - lastTouchTime) < 5000) ? 3500 : 2800;
+            controlsIdleTimer = setTimeout(function() {
+                hideControls(true);
+            }, delay);
+        }
+
+        function showControls() {
+            if (!videoContainer) return;
+            videoContainer.classList.add('ssl-controls-visible');
+            videoContainer.classList.remove('ssl-cursor-idle');
+            scheduleControlsHide();
+        }
+
+        function showBuffering() {
+            if (!videoContainer || bufferingTimer || !hasStartedPlaying) return;
+            bufferingTimer = setTimeout(function() {
+                bufferingTimer = null;
+                if (!video.paused && !video.ended && !isWaitingVisible()) {
+                    videoContainer.classList.add('is-buffering');
+                }
+            }, 350);
+        }
+
+        function hideBuffering() {
+            clearTimeout(bufferingTimer);
+            bufferingTimer = null;
+            if (videoContainer) {
+                videoContainer.classList.remove('is-buffering');
+            }
+        }
+
+        if (videoContainer) {
+            if (controlsCluster) {
+                controlsCluster.addEventListener('mouseenter', function() {
+                    isHoveringControls = true;
+                    showControls();
+                });
+                controlsCluster.addEventListener('mouseleave', function() {
+                    isHoveringControls = false;
+                    scheduleControlsHide();
+                });
+            }
+
+            videoContainer.addEventListener('mouseenter', function() {
+                if ((Date.now() - lastTouchTime) < 800) return;
+                isMouseInside = true;
+                showControls();
+            });
+
+            videoContainer.addEventListener('mousemove', function() {
+                if ((Date.now() - lastTouchTime) < 800) return;
+                isMouseInside = true;
+                showControls();
+            });
+
+            videoContainer.addEventListener('mouseleave', function() {
+                isMouseInside = false;
+                isHoveringControls = false;
+                hideControls(false);
+            });
+
+            videoContainer.addEventListener('touchstart', function(e) {
+                if (e.touches && e.touches.length > 1) return;
+                lastTouchTime = Date.now();
+                isMouseInside = false;
+
+                // Toques em botões/links mantêm controlos ativos e não alternam fecho
+                if (e.target && e.target.closest('button, a, .ssl-unmute-btn, .ssl-live-edge-btn, .ssl-floating-controls, .ssl-sponsor-banner')) {
+                    showControls();
+                    return;
+                }
+
+                // Ignorar faixa inferior reservada aos controlos nativos de vídeo
+                const rect = videoContainer.getBoundingClientRect();
+                const touchY = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
+                if (touchY && rect.bottom - touchY <= 48) {
+                    return;
+                }
+
+                if (videoContainer.classList.contains('ssl-controls-visible') && !isUserPaused()) {
+                    hideControls(false);
+                } else {
+                    showControls();
+                }
+            }, { passive: true });
+
+            videoContainer.addEventListener('focusin', function(e) {
+                if (e.target && typeof e.target.matches === 'function' && e.target.matches(':focus-visible')) {
+                    showControls();
+                }
+            });
+
+            wrapper.addEventListener('ssl:user-activity', function() {
+                showControls();
+                syncVideoPausedClass();
+            });
+        }
+
+        /**
          * Sincroniza classes de estado no wrapper e visibilidade do crachá pré-live
          */
         function syncPlayerStateClasses() {
@@ -204,7 +378,7 @@
 
             const textEl = unmuteBtn.querySelector('.ssl-unmute-text');
             if (textEl) {
-                textEl.textContent = 'Ativar som';
+                textEl.textContent = getI18n('unmute', initialUnmuteLabel);
             }
 
             if (hasActiveMediaSource() && (video.muted || video.volume === 0)) {
@@ -215,6 +389,7 @@
         }
 
         function showWaitingOverlay(message) {
+            hideBuffering();
             if (waitingOverlay) {
                 waitingOverlay.style.display = 'flex';
                 if (message) {
@@ -225,6 +400,7 @@
             if (liveEdgeBtn) {
                 liveEdgeBtn.style.display = 'none';
             }
+            syncVideoPausedClass();
             syncUnmuteButton();
         }
 
@@ -232,6 +408,7 @@
             if (waitingOverlay) {
                 waitingOverlay.style.display = 'none';
             }
+            syncVideoPausedClass();
             syncUnmuteButton();
         }
 
@@ -274,12 +451,55 @@
             mediaListenersAttached = true;
 
             video.addEventListener('playing', function() {
+                hasStartedPlaying = true;
+                hideBuffering();
                 hideWaitingOverlay();
+                syncVideoPausedClass();
+            });
+
+            video.addEventListener('canplay', function() {
+                hideBuffering();
+            });
+
+            video.addEventListener('waiting', showBuffering);
+            video.addEventListener('stalled', showBuffering);
+
+            video.addEventListener('pause', function() {
+                hideBuffering();
+                syncVideoPausedClass();
+                if (isUserPaused()) {
+                    showControls();
+                }
+            });
+
+            video.addEventListener('play', function() {
+                syncVideoPausedClass();
+                if (videoContainer && videoContainer.classList.contains('ssl-controls-visible')) {
+                    scheduleControlsHide();
+                }
+            });
+
+            video.addEventListener('ended', function() {
+                hideBuffering();
+                syncVideoPausedClass();
+                if (isPreliveMode && !preliveLoop) {
+                    isPreliveMode = false;
+                    syncPlayerStateClasses();
+                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live broadcast signal...'));
+                }
+            });
+
+            video.addEventListener('error', function() {
+                hideBuffering();
             });
 
             video.addEventListener('timeupdate', function() {
-                if (video.currentTime > 0 && waitingOverlay && waitingOverlay.style.display !== 'none') {
-                    hideWaitingOverlay();
+                if (video.currentTime > 0) {
+                    hasStartedPlaying = true;
+                    hideBuffering();
+                    if (waitingOverlay && waitingOverlay.style.display !== 'none') {
+                        hideWaitingOverlay();
+                    }
                 }
                 if (liveEdgeBtn && hlsInstance && hlsInstance.liveSyncPosition && !isPreliveMode && currentStatus === 'live') {
                     const lag = hlsInstance.liveSyncPosition - video.currentTime;
@@ -583,16 +803,39 @@
                 try {
                     localStorage.setItem('ssl_board_hidden_' + eventId, nextHidden ? '1' : '0');
                 } catch (err) {}
+                showControls();
             });
         }
 
         // 9. Modo Cinema / Web-Fullscreen (Anti-Stripping de Overlays em iOS Safari e Android)
+        function toggleTheatreMode() {
+            const isTheatre = wrapper.classList.toggle('is-theatre-mode');
+            document.body.classList.toggle('ssl-theatre-locked', isTheatre);
+            if (theatreBtn) {
+                theatreBtn.setAttribute('aria-pressed', isTheatre ? 'true' : 'false');
+            }
+            showControls();
+        }
+
         if (theatreBtn) {
             theatreBtn.addEventListener('click', function(e) {
                 e.preventDefault();
-                const isTheatre = wrapper.classList.toggle('is-theatre-mode');
-                document.body.classList.toggle('ssl-theatre-locked', isTheatre);
-                theatreBtn.setAttribute('aria-pressed', isTheatre ? 'true' : 'false');
+                toggleTheatreMode();
+            });
+        }
+
+        // 9.1. Duplo-Clique na Área do Vídeo Alterna Modo Cinema com Placar Preso ao DOM
+        if (videoContainer) {
+            videoContainer.addEventListener('dblclick', function(e) {
+                if (e.target && e.target.closest('button, a, .ssl-floating-controls, .ssl-hud-left, .ssl-sponsor-banner')) {
+                    return;
+                }
+                const rect = videoContainer.getBoundingClientRect();
+                if (rect.bottom - e.clientY <= 48) {
+                    return;
+                }
+                e.preventDefault();
+                toggleTheatreMode();
             });
         }
 
@@ -975,11 +1218,18 @@
             return;
         }
 
-        const activeWrapper = document.querySelector('.ssl-player-wrapper.is-theatre-mode') || document.querySelector('.ssl-player-wrapper');
+        const activeWrapper = document.querySelector('.ssl-player-wrapper.is-theatre-mode')
+            || document.querySelector('.ssl-player-wrapper:has(.ssl-video-container.ssl-controls-visible)')
+            || document.querySelector('.ssl-player-wrapper:focus-within')
+            || document.querySelector('.ssl-player-wrapper');
         if (!activeWrapper) return;
         const evId = activeWrapper.getAttribute('data-event-id');
         const vid = document.getElementById('ssl-video-' + evId);
         if (!vid) return;
+
+        function wakeControls() {
+            activeWrapper.dispatchEvent(new CustomEvent('ssl:user-activity'));
+        }
 
         if (e.code === 'Space' || e.code === 'KeyK') {
             e.preventDefault();
@@ -1028,6 +1278,10 @@
             } else if (document.pictureInPictureEnabled) {
                 vid.requestPictureInPicture().catch(function() {});
             }
+        }
+
+        if (['Space', 'KeyK', 'KeyM', 'KeyS', 'KeyC', 'KeyT', 'Escape', 'KeyP'].indexOf(e.code) !== -1) {
+            wakeControls();
         }
     });
 })();

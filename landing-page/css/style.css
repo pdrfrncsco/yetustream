@@ -18,6 +18,13 @@
     --accent-on-primary: #061224;
     --accent-live: #ef4444;
     --accent-emerald: #10b981;
+    --accent-emerald-hover: #34d399;
+    --accent-on-emerald: #041a12;
+    --border-input: #64748b;
+    --error-border: #f87171;
+    --error-text: #fecaca;
+    --error-bg: rgba(239, 68, 68, 0.14);
+    --valid-border: #34d399;
 
     --radius-sm: 8px;
     --radius-md: 14px;
@@ -63,14 +70,21 @@
     max-inline-size: 100%;
   }
 
-  button, a {
+  button, a, input, textarea, select {
     font: inherit;
     color: inherit;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
   }
 }
 
 @layer base {
-  :where(a:any-link, button, summary, [tabindex]):focus-visible {
+  :where(a:any-link, button, summary, input, textarea, select, [tabindex]):focus-visible {
     outline: 3px solid var(--accent-primary-hover);
     outline-offset: 3px;
     border-radius: 4px;
@@ -140,6 +154,18 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 1.5rem;
+  }
+
+  main section[id],
+  .installer-box[id] {
+    scroll-margin-block-start: 5.5rem;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: clamp(1.75rem, 3vw, 3.25rem);
+    align-items: start;
   }
 }
 
@@ -224,6 +250,20 @@
   .btn-secondary:hover {
     border-color: var(--border-strong);
     background-color: #232f46;
+  }
+
+  .btn-whatsapp {
+    background-color: var(--accent-emerald);
+    color: var(--accent-on-emerald);
+  }
+
+  .btn-whatsapp:hover {
+    background-color: var(--accent-emerald-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-block {
+    inline-size: 100%;
   }
 
   /* Hero */
@@ -495,6 +535,251 @@
     font-size: 0.82rem;
   }
 
+  /* Contact & Quote Form */
+  .contact-info-panel .section-title {
+    margin-block-end: 1rem;
+  }
+
+  .contact-checklist {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1.75rem;
+    padding-inline-start: 0;
+    list-style: none;
+    color: var(--text-secondary);
+  }
+
+  .contact-checklist li {
+    position: relative;
+    padding-inline-start: 1.65rem;
+  }
+
+  .contact-checklist li::before {
+    content: "✓";
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--accent-emerald-hover);
+    font-weight: 800;
+  }
+
+  .contact-direct-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.35rem;
+    background: var(--bg-surface);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: var(--radius-md);
+  }
+
+  .contact-direct-meta {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .contact-direct-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .contact-direct-number {
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .contact-form-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 2.5vw, 2rem);
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.55);
+  }
+
+  .contact-form-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-block-end: 0.35rem;
+  }
+
+  .contact-form-intro {
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    margin-block-end: 1.5rem;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .form-label,
+  .form-legend {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--text-primary);
+  }
+
+  .form-legend {
+    margin-block-end: 0.5rem;
+  }
+
+  .required-mark {
+    color: var(--error-border);
+  }
+
+  .optional-tag {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.85rem;
+  }
+
+  .form-hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .form-input,
+  .form-textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    line-height: 1.5;
+    inline-size: 100%;
+    box-sizing: border-box;
+    min-block-size: 48px;
+    padding: 0.7rem 0.95rem;
+    background-color: #0b1120;
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-input);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-block-size: 7.5rem;
+  }
+
+  .form-input:focus-visible,
+  .form-textarea:focus-visible {
+    outline: 3px solid var(--accent-primary-hover);
+    outline-offset: 2px;
+    border-color: var(--accent-primary);
+  }
+
+  .radio-list {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 48px;
+    padding: 0.45rem 0.9rem;
+    background-color: #0b1120;
+    border: 1.5px solid var(--border-input);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .radio-option input[type="radio"] {
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--accent-emerald);
+    cursor: pointer;
+  }
+
+  .radio-option label {
+    flex: 1;
+    cursor: pointer;
+    padding-block: 0.35rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .radio-option:has(input:checked) {
+    border-color: var(--accent-emerald);
+    background-color: rgba(16, 185, 129, 0.1);
+  }
+
+  .radio-option:has(input:checked) label {
+    color: var(--text-primary);
+    font-weight: 650;
+  }
+
+  :is(.form-input, .form-textarea):is(:user-invalid, .user-invalid-fallback) {
+    border-color: var(--error-border);
+    background-color: var(--error-bg);
+  }
+
+  :is(.form-input, .form-textarea):is(:user-valid, .user-valid-fallback) {
+    border-color: var(--valid-border);
+  }
+
+  .error-msg {
+    display: none;
+    margin-block-start: 0.2rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    background-color: var(--error-bg);
+    border-inline-start: 3px solid var(--error-border);
+    color: var(--error-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  :is(.form-input, .form-textarea):is(:user-invalid, .user-invalid-fallback) ~ .error-msg {
+    display: block;
+  }
+
+  .form-feedback {
+    display: none;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .form-feedback.is-visible {
+    display: block;
+  }
+
+  .form-feedback a {
+    color: var(--accent-primary-hover);
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+
+  @media (pointer: coarse) {
+    .btn,
+    .form-input,
+    .form-textarea,
+    .radio-option {
+      min-block-size: 52px;
+    }
+  }
+
   /* Footer */
   .site-footer {
     border-block-start: 1px solid var(--border-subtle);
@@ -550,8 +835,19 @@
   .feature-card,
   .installer-box,
   .mockup-stage,
-  .table-wrap {
+  .table-wrap,
+  .contact-direct-card,
+  .contact-form-card,
+  .form-input,
+  .form-textarea,
+  .radio-option,
+  .error-msg,
+  .form-feedback {
     border: 1px solid CanvasText;
+  }
+
+  .radio-option:has(input:checked) {
+    border: 2px solid Highlight;
   }
 
   .live-dot {

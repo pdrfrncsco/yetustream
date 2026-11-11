@@ -29,6 +29,7 @@
           <li><a href="#recursos" class="nav-link">Recursos</a></li>
           <li><a href="#instalador" class="nav-link">Instalador VPS</a></li>
           <li><a href="#comparacao" class="nav-link">Lite vs PRO</a></li>
+          <li><a href="#contacto" class="nav-link">Fale Connosco</a></li>
           <li><a href="https://docs.bolayetu.com" class="nav-link" target="_blank" rel="noopener noreferrer">Documentação ↗</a></li>
           <li><a href="https://codecanyon.net/item/yetustream-pro-live-sports-streaming-platform/55998800" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Obter YetuStream PRO</a></li>
         </ul>
@@ -220,6 +221,154 @@
         </div>
       </div>
     </section>
+
+    <!-- Contact / WhatsApp Section -->
+    <section id="contacto" class="section section-alt" aria-labelledby="contact-heading">
+      <div class="container contact-grid">
+        <div class="contact-info-panel">
+          <div class="live-kicker">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Atendimento Direto • Resposta Rápida</span>
+          </div>
+
+          <h2 id="contact-heading" class="section-title">Fale Connosco via WhatsApp</h2>
+          <p class="section-desc">
+            Precisa de um orçamento para a licença <strong>YetuStream PRO</strong>, apoio na instalação do servidor MediaMTX em VPS ou personalização para o seu clube, federação ou canal de media? Fale diretamente com a nossa equipa.
+          </p>
+
+          <ul class="contact-checklist">
+            <li>Orçamentos para licenças PRO, multi-domínio e pacotes de época</li>
+            <li>Apoio técnico na configuração da VPS Ubuntu/Debian e SSL</li>
+            <li>Esclarecimento de dúvidas sobre Pay-Per-View WooCommerce e temas TV</li>
+          </ul>
+
+          <div class="contact-direct-card">
+            <div class="contact-direct-meta">
+              <span class="contact-direct-label">WhatsApp Comercial &amp; Orçamentos</span>
+              <span class="contact-direct-number">+244 955 583 402</span>
+            </div>
+            <a
+              href="https://wa.me/244955583402?text=Ol%C3%A1%21%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20e%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20plugin%20YetuStream."
+              class="btn btn-whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Conversar Agora no WhatsApp ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-form-card">
+          <h3 id="quote-form-heading" class="contact-form-title">Solicitar Orçamento ou Informações</h3>
+          <p class="contact-form-intro">
+            Preencha os dados abaixo para gerar automaticamente uma mensagem estruturada no nosso WhatsApp.
+          </p>
+
+          <form
+            id="whatsapp-quote-form"
+            class="contact-form"
+            action="https://wa.me/244955583402"
+            method="GET"
+            target="_blank"
+            aria-labelledby="quote-form-heading"
+          >
+            <div class="form-field">
+              <label for="contact-name" class="form-label">
+                Nome completo <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <span id="contact-name-hint" class="form-hint">Como devemos tratá-lo durante o atendimento.</span>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                class="form-input"
+                autocomplete="name"
+                enterkeyhint="next"
+                required
+                minlength="2"
+                maxlength="100"
+                aria-describedby="contact-name-hint"
+                data-error="contact-name-error"
+                data-msg-missing="Indique o seu nome (mínimo 2 caracteres)."
+                data-msg-short="O nome deve ter pelo menos 2 caracteres."
+              >
+              <div id="contact-name-error" class="error-msg">
+                <span role="img" aria-label="Erro">❌</span> Indique o seu nome (mínimo 2 caracteres).
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="contact-org" class="form-label">
+                Clube, organização ou site <span class="optional-tag">(opcional)</span>
+              </label>
+              <span id="contact-org-hint" class="form-hint">Ex.: Clube Desportivo, Canal de YouTube/Web ou URL do seu WordPress.</span>
+              <input
+                type="text"
+                id="contact-org"
+                name="organization"
+                class="form-input"
+                autocomplete="organization"
+                enterkeyhint="next"
+                maxlength="120"
+                aria-describedby="contact-org-hint"
+              >
+            </div>
+
+            <fieldset class="form-fieldset">
+              <legend class="form-legend">Assunto do contacto</legend>
+              <div class="radio-list">
+                <div class="radio-option">
+                  <input type="radio" id="topic-pro" name="topic" value="Orçamento Licença YetuStream PRO" checked>
+                  <label for="topic-pro">Orçamento Licença YetuStream PRO</label>
+                </div>
+                <div class="radio-option">
+                  <input type="radio" id="topic-vps" name="topic" value="Instalação VPS &amp; Media Engine (MediaMTX)">
+                  <label for="topic-vps">Instalação VPS &amp; Media Engine (MediaMTX)</label>
+                </div>
+                <div class="radio-option">
+                  <input type="radio" id="topic-custom" name="topic" value="Projeto à Medida / White-Label">
+                  <label for="topic-custom">Projeto à Medida / White-Label</label>
+                </div>
+                <div class="radio-option">
+                  <input type="radio" id="topic-info" name="topic" value="Outras Informações e Dúvidas Técnicas">
+                  <label for="topic-info">Outras Informações e Dúvidas Técnicas</label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-field">
+              <label for="contact-message" class="form-label">
+                Detalhes do pedido <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <span id="contact-message-hint" class="form-hint">Descreva o que pretende transmitir, modalidades ou dúvidas sobre o plugin (mínimo 10 caracteres).</span>
+              <textarea
+                id="contact-message"
+                name="message"
+                class="form-textarea"
+                rows="4"
+                required
+                minlength="10"
+                maxlength="1000"
+                enterkeyhint="send"
+                aria-describedby="contact-message-hint"
+                data-error="contact-message-error"
+                data-msg-missing="Escreva a sua mensagem ou pedido de orçamento (mínimo 10 caracteres)."
+                data-msg-short="A mensagem deve ter pelo menos 10 caracteres para podermos ajudar melhor."
+              ></textarea>
+              <div id="contact-message-error" class="error-msg">
+                <span role="img" aria-label="Erro">❌</span> Escreva uma mensagem com pelo menos 10 caracteres.
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-whatsapp btn-block">
+              Enviar Pedido via WhatsApp ➔
+            </button>
+
+            <div id="whatsapp-form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -230,6 +379,7 @@
       <ul class="footer-links">
         <li><a href="https://docs.bolayetu.com" target="_blank" rel="noopener noreferrer">Documentação Online</a></li>
         <li><a href="https://yetustream.bolayetu.com/install.sh">Instalador VPS (install.sh)</a></li>
+        <li><a href="https://wa.me/244955583402" target="_blank" rel="noopener noreferrer">WhatsApp: +244 955 583 402</a></li>
         <li><a href="mailto:support@bolayetu.com">support@bolayetu.com</a></li>
       </ul>
     </div>
