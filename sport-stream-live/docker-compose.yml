@@ -47,8 +47,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       # Monta o plugin diretamente do código-fonte local (hot reload de código PHP/JS/CSS)
-      - ./wp-plugin/sport-stream-live:/var/www/html/wp-content/plugins/sport-stream-live
-      - ./wp-plugin/yetustream:/var/www/html/wp-content/plugins/yetustream
+      # ./wp-plugin/yetustream:/var/www/html/wp-content/plugins/yetustream
       - ./config/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
     networks:
       - kyanda_net
@@ -108,7 +107,6 @@ services:
       WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-wordpress_dev_pass}
     volumes:
       - wp_data:/var/www/html
-      - ./wp-plugin/sport-stream-live:/var/www/html/wp-content/plugins/sport-stream-live
       - ./wp-plugin/yetustream:/var/www/html/wp-content/plugins/yetustream
     networks:
       - kyanda_net

@@ -23,6 +23,10 @@ class SSL_CPT {
         // Desativa o editor de blocos (Gutenberg) para sport_event proporcionando um painel desportivo profissional e direto
         add_filter( 'use_block_editor_for_post_type', array( $this, 'disable_block_editor' ), 10, 2 );
 
+        // Garante que as metaboxes essenciais do YetuStream nunca sejam ocultadas nas Opções de Tela
+        add_filter( 'hidden_meta_boxes', array( $this, 'ensure_essential_metaboxes_visible' ), 10, 2 );
+        add_filter( 'default_hidden_meta_boxes', array( $this, 'ensure_essential_metaboxes_visible' ), 10, 2 );
+
         // Colunas personalizadas na lista de Eventos Desportivos
         add_filter( 'manage_sport_event_posts_columns', array( $this, 'register_custom_columns' ) );
         add_action( 'manage_sport_event_posts_custom_column', array( $this, 'render_custom_columns' ), 10, 2 );
@@ -36,6 +40,40 @@ class SSL_CPT {
             return false;
         }
         return $use_block_editor;
+    }
+
+    /**
+     * Garante que as metaboxes vitais do YetuStream fiquem sempre visíveis
+     * no ecrã de edição de sport_event, mesmo se o utilizador as tiver ocultado
+     * inadvertidamente nas Opções de Tela do WordPress.
+     *
+     * @param array                 $hidden Lista de IDs de metaboxes ocultas.
+     * @param WP_Screen|string|null $screen Ecrã atual do WordPress.
+     * @return array
+     */
+    public function ensure_essential_metaboxes_visible( $hidden, $screen ): array {
+        if ( ! is_array( $hidden ) ) {
+            $hidden = array();
+        }
+
+        $is_sport_event = false;
+        if ( is_object( $screen ) && isset( $screen->post_type ) && 'sport_event' === $screen->post_type ) {
+            $is_sport_event = true;
+        } elseif ( is_string( $screen ) && 'sport_event' === $screen ) {
+            $is_sport_event = true;
+        }
+
+        if ( $is_sport_event ) {
+            $essential = array(
+                'ssl_match_details',
+                'ssl_broadcaster_box',
+                'ssl_player_customizer_box',
+                'ssl_access_box',
+            );
+            $hidden = array_values( array_diff( $hidden, $essential ) );
+        }
+
+        return $hidden;
     }
 
     /**
@@ -351,6 +389,28 @@ class SSL_CPT {
                 </p>
             </div>
 
+            <!-- Linha 5: Escalações das Equipas (Lineups - Titulares & Suplentes) -->
+            <?php
+            $lineups_home = get_post_meta( $post->ID, '_ssl_lineups_home', true );
+            $lineups_away = get_post_meta( $post->ID, '_ssl_lineups_away', true );
+            ?>
+            <div style="margin-top: 18px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px;">
+                <label><strong>👥 <?php esc_html_e( 'Match Lineups / Rosters (Starting XI & Bench):', 'yetustream' ); ?></strong></label>
+                <p class="description" style="margin: 2px 0 8px; font-size: 12px; color: #64748b;">
+                    <?php esc_html_e( 'Enter one player per line (e.g., "1 - Hugo Marques (GK)" or "10 - Gilberto"). Display on frontend with [yetustream_lineups].', 'yetustream' ); ?>
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px;">
+                    <div>
+                        <span style="font-weight: 700; font-size: 12px; color: #0f172a;"><?php esc_html_e( 'Home Team Squad:', 'yetustream' ); ?></span>
+                        <textarea name="_ssl_lineups_home" rows="5" class="widefat" style="font-family: monospace; font-size: 12px; margin-top: 4px;" placeholder="1 - Player 1 (GK)&#10;4 - Player 2&#10;10 - Player 3"><?php echo esc_textarea( $lineups_home ); ?></textarea>
+                    </div>
+                    <div>
+                        <span style="font-weight: 700; font-size: 12px; color: #0f172a;"><?php esc_html_e( 'Away Team Squad:', 'yetustream' ); ?></span>
+                        <textarea name="_ssl_lineups_away" rows="5" class="widefat" style="font-family: monospace; font-size: 12px; margin-top: 4px;" placeholder="1 - Player 1 (GK)&#10;5 - Player 2&#10;9 - Player 3"><?php echo esc_textarea( $lineups_away ); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
             <div class="ssl-fast-sync-notice" style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <button type="button" id="ssl-sync-score-now" class="button button-secondary">
@@ -509,6 +569,21 @@ class SSL_CPT {
                     <a href="<?php echo esc_url( $admin_op_url ); ?>" target="_blank" class="button">🖥️ <?php esc_html_e( 'Open Admin Console', 'yetustream' ); ?></a>
                     <a href="<?php echo esc_url( $operator_url ); ?>" target="_blank" class="button button-secondary">📱 <?php esc_html_e( 'Test Mobile Console', 'yetustream' ); ?></a>
                     <a href="<?php echo esc_url( $webrtc_pub_url ); ?>" target="_blank" class="button button-link" style="margin-left: auto;">🌐 <?php esc_html_e( 'Broadcast via Browser (WebRTC WHIP)', 'yetustream' ); ?></a>
+                </div>
+            </div>
+
+            <!-- PASSO 5: OBS STUDIO / VMIX TRANSPARENT OVERLAY (BROWSER SOURCE) -->
+            <div style="background: #090d16; color: #fff; padding: 16px; border: 1px solid #1e293b; border-radius: 8px; margin-top: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                    <label style="color: #38bdf8; font-size: 14px;"><strong>🎬 <?php esc_html_e( 'OBS Studio / vMix Browser Source HUD Overlay (100% Transparent):', 'yetustream' ); ?></strong></label>
+                    <span style="font-size: 11px; background: #0284c7; color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 4px;">PRO HUD</span>
+                </div>
+                <p style="margin: 4px 0 10px; font-size: 12px; color: #94a3b8;">
+                    <?php esc_html_e( 'Add this URL as a Browser Source in OBS Studio (1920x1080) to burn the live scoreboard and goal celebrations directly onto your live camera broadcast feed with a fully transparent background:', 'yetustream' ); ?>
+                </p>
+                <div class="ssl-copy-input-group">
+                    <input type="text" readonly value="<?php echo esc_url( add_query_arg( 'yetustream_obs_hud', $post->ID, home_url( '/' ) ) ); ?>" class="widefat code" style="background: #111827; color: #38bdf8; font-size: 13px;" onclick="this.select();" />
+                    <button type="button" class="button button-primary ssl-copy-btn" data-clipboard="<?php echo esc_url( add_query_arg( 'yetustream_obs_hud', $post->ID, home_url( '/' ) ) ); ?>" style="white-space: nowrap;">📋 <?php esc_html_e( 'Copy OBS Overlay URL', 'yetustream' ); ?></button>
                 </div>
             </div>
 
@@ -991,6 +1066,12 @@ class SSL_CPT {
         }
         if ( isset( $_POST['_ssl_vod_replay_url'] ) ) {
             update_post_meta( $post_id, '_ssl_vod_replay_url', esc_url_raw( wp_unslash( $_POST['_ssl_vod_replay_url'] ) ) );
+        }
+        if ( isset( $_POST['_ssl_lineups_home'] ) ) {
+            update_post_meta( $post_id, '_ssl_lineups_home', sanitize_textarea_field( wp_unslash( $_POST['_ssl_lineups_home'] ) ) );
+        }
+        if ( isset( $_POST['_ssl_lineups_away'] ) ) {
+            update_post_meta( $post_id, '_ssl_lineups_away', sanitize_textarea_field( wp_unslash( $_POST['_ssl_lineups_away'] ) ) );
         }
         if ( isset( $_POST['_ssl_access_type'] ) ) {
             $access = sanitize_text_field( wp_unslash( $_POST['_ssl_access_type'] ) );

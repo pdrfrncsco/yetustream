@@ -35,6 +35,14 @@ class SSL_Shortcode {
 
         // Placar Desportivo Isolado (Live Blogging & Sidebar Widgets)
         add_shortcode( 'yetustream_scoreboard', array( $this, 'render_standalone_scoreboard' ) );
+
+        // Escalações das Equipas (Starting XI & Bench)
+        add_shortcode( 'yetustream_lineups', array( $this, 'render_lineups' ) );
+        add_shortcode( 'yetustream_roster', array( $this, 'render_lineups' ) );
+
+        // Estatísticas Comparativas da Partida
+        add_shortcode( 'yetustream_stats', array( $this, 'render_stats' ) );
+        add_shortcode( 'yetustream_statistics', array( $this, 'render_stats' ) );
     }
 
     /**
@@ -956,5 +964,171 @@ class SSL_Shortcode {
                 ),
             )
         );
+    }
+
+    /**
+     * Renderiza as Escalações das Equipas [yetustream_lineups id="123"]
+     *
+     * @param array|string $atts
+     * @return string
+     */
+    public function render_lineups( $atts ): string {
+        $atts = shortcode_atts( array(
+            'id' => 0,
+        ), $atts, 'yetustream_lineups' );
+
+        $post_id = (int) $atts['id'];
+        if ( ! $post_id ) {
+            $post_id = get_the_ID();
+        }
+
+        if ( ! $post_id || 'sport_event' !== get_post_type( $post_id ) ) {
+            return '';
+        }
+
+        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
+        $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true );
+        $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true );
+        $lineups_home   = get_post_meta( $post_id, '_ssl_lineups_home', true );
+        $lineups_away   = get_post_meta( $post_id, '_ssl_lineups_away', true );
+
+        $home_players = ! empty( $lineups_home ) ? array_filter( array_map( 'trim', explode( "\n", $lineups_home ) ) ) : array();
+        $away_players = ! empty( $lineups_away ) ? array_filter( array_map( 'trim', explode( "\n", $lineups_away ) ) ) : array();
+
+        if ( empty( $home_players ) && empty( $away_players ) ) {
+            return '<div class="ssl-lineups-empty" style="text-align: center; color: #94a3b8; font-size: 13px; padding: 24px; background: rgba(15,23,42,0.6); border-radius: 8px;">' . esc_html__( 'Escalações oficiais ainda não disponíveis para esta partida.', 'yetustream' ) . '</div>';
+        }
+
+        ob_start();
+        ?>
+        <div class="ssl-lineups-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
+            <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
+                <h4 style="margin: 0; font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8;">
+                    📋 <?php esc_html_e( 'Escalações Oficiais & Convocados', 'yetustream' ); ?>
+                </h4>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <!-- Equipa Casa -->
+                <div class="ssl-lineup-col">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #0284c7;">
+                        <?php if ( ! empty( $team_home_logo ) ) : ?>
+                            <img src="<?php echo esc_url( $team_home_logo ); ?>" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+                        <?php endif; ?>
+                        <strong style="font-size: 14px; text-transform: uppercase; color: #fff;"><?php echo esc_html( $team_home ); ?></strong>
+                    </div>
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+                        <?php foreach ( $home_players as $player ) : ?>
+                            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(30, 41, 59, 0.5); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                                <span style="color: #38bdf8; font-weight: 800;">👤</span>
+                                <span><?php echo esc_html( $player ); ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+
+                <!-- Equipa Fora -->
+                <div class="ssl-lineup-col">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #10b981;">
+                        <?php if ( ! empty( $team_away_logo ) ) : ?>
+                            <img src="<?php echo esc_url( $team_away_logo ); ?>" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+                        <?php endif; ?>
+                        <strong style="font-size: 14px; text-transform: uppercase; color: #fff;"><?php echo esc_html( $team_away ); ?></strong>
+                    </div>
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+                        <?php foreach ( $away_players as $player ) : ?>
+                            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(30, 41, 59, 0.5); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                                <span style="color: #10b981; font-weight: 800;">👤</span>
+                                <span><?php echo esc_html( $player ); ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+
+    /**
+     * Renderiza Estatísticas Comparativas da Partida [yetustream_stats id="123"]
+     *
+     * @param array|string $atts
+     * @return string
+     */
+    public function render_stats( $atts ): string {
+        $atts = shortcode_atts( array(
+            'id' => 0,
+        ), $atts, 'yetustream_stats' );
+
+        $post_id = (int) $atts['id'];
+        if ( ! $post_id ) {
+            $post_id = get_the_ID();
+        }
+
+        if ( ! $post_id || 'sport_event' !== get_post_type( $post_id ) ) {
+            return '';
+        }
+
+        $team_home   = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+        $team_away   = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
+        $stats_raw   = get_post_meta( $post_id, '_ssl_match_stats', true ) ?: '{}';
+        $stats       = json_decode( $stats_raw, true ) ?: array();
+
+        $defaults = array(
+            'possession_home'      => 50,
+            'possession_away'      => 50,
+            'shots_home'           => 0,
+            'shots_away'           => 0,
+            'shots_on_target_home' => 0,
+            'shots_on_target_away' => 0,
+            'corners_home'         => 0,
+            'corners_away'         => 0,
+            'fouls_home'           => 0,
+            'fouls_away'           => 0,
+        );
+        $s = wp_parse_args( $stats, $defaults );
+
+        $items = array(
+            array( 'label' => __( 'Posse de Bola', 'yetustream' ), 'home' => $s['possession_home'] . '%', 'away' => $s['possession_away'] . '%', 'bar_home' => $s['possession_home'], 'bar_away' => $s['possession_away'] ),
+            array( 'label' => __( 'Total de Remates', 'yetustream' ), 'home' => $s['shots_home'], 'away' => $s['shots_away'], 'bar_home' => $s['shots_home'], 'bar_away' => $s['shots_away'] ),
+            array( 'label' => __( 'Remates à Baliza', 'yetustream' ), 'home' => $s['shots_on_target_home'], 'away' => $s['shots_on_target_away'], 'bar_home' => $s['shots_on_target_home'], 'bar_away' => $s['shots_on_target_away'] ),
+            array( 'label' => __( 'Pontapés de Canto', 'yetustream' ), 'home' => $s['corners_home'], 'away' => $s['corners_away'], 'bar_home' => $s['corners_home'], 'bar_away' => $s['corners_away'] ),
+            array( 'label' => __( 'Faltas Cometidas', 'yetustream' ), 'home' => $s['fouls_home'], 'away' => $s['fouls_away'], 'bar_home' => $s['fouls_home'], 'bar_away' => $s['fouls_away'] ),
+        );
+
+        ob_start();
+        ?>
+        <div class="ssl-stats-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
+                <span style="font-weight: 800; color: #38bdf8; text-transform: uppercase; font-size: 13px;"><?php echo esc_html( $team_home ); ?></span>
+                <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">📊 <?php esc_html_e( 'Estatísticas do Jogo', 'yetustream' ); ?></strong>
+                <span style="font-weight: 800; color: #10b981; text-transform: uppercase; font-size: 13px;"><?php echo esc_html( $team_away ); ?></span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <?php foreach ( $items as $it ) : ?>
+                    <?php
+                    $tot = floatval( $it['bar_home'] ) + floatval( $it['bar_away'] );
+                    $pct_home = ( $tot > 0 ) ? round( ( floatval( $it['bar_home'] ) / $tot ) * 100 ) : 50;
+                    $pct_away = 100 - $pct_home;
+                    ?>
+                    <div class="ssl-stat-row">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 700;">
+                            <span style="color: #38bdf8;"><?php echo esc_html( $it['home'] ); ?></span>
+                            <span style="color: #94a3b8;"><?php echo esc_html( $it['label'] ); ?></span>
+                            <span style="color: #10b981;"><?php echo esc_html( $it['away'] ); ?></span>
+                        </div>
+                        <div style="height: 8px; background: rgba(30, 41, 59, 0.8); border-radius: 9999px; overflow: hidden; display: flex;">
+                            <div style="width: <?php echo esc_attr( $pct_home ); ?>%; background: #0284c7; transition: width 0.4s ease;"></div>
+                            <div style="width: <?php echo esc_attr( $pct_away ); ?>%; background: #10b981; transition: width 0.4s ease;"></div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
     }
 }

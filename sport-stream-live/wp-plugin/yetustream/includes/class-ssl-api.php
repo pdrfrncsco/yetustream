@@ -57,6 +57,20 @@ class SSL_API {
                 ),
             ) );
 
+            // 2.1 Rota de compatibilidade retroativa para temas e integrações (/event/{id})
+            register_rest_route( $ns, '/event/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::READABLE, // GET
+                'callback'            => array( $this, 'get_score' ),
+                'permission_callback' => '__return_true',
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
             // 3. Atualização rápida de placar e período (Painel Admin & Consola do Operador)
             register_rest_route( $ns, '/score/(?P<id>\d+)', array(
                 'methods'             => WP_REST_Server::CREATABLE, // POST
@@ -104,6 +118,20 @@ class SSL_API {
                 'methods'             => WP_REST_Server::CREATABLE, // POST
                 'callback'            => array( $this, 'handle_operator_regen_token' ),
                 'permission_callback' => array( $this, 'check_admin_edit_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
+            // 7. Atualização das Estatísticas da Partida (Posse, Remates, Cantos, Faltas)
+            register_rest_route( $ns, '/operator/stats/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'update_stats' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
                 'args'                => array(
                     'id' => array(
                         'validate_callback' => function( $param ) {
@@ -507,6 +535,25 @@ class SSL_API {
             }
         }
 
+        // Estatísticas do Jogo
+        $stats_json = get_post_meta( $post_id, '_ssl_match_stats', true ) ?: '{}';
+        $stats_data = json_decode( $stats_json, true ) ?: array(
+            'possession_home'      => 50,
+            'possession_away'      => 50,
+            'shots_home'           => 0,
+            'shots_away'           => 0,
+            'shots_on_target_home' => 0,
+            'shots_on_target_away' => 0,
+            'corners_home'         => 0,
+            'corners_away'         => 0,
+            'fouls_home'           => 0,
+            'fouls_away'           => 0,
+        );
+
+        // Escalações das Equipas
+        $lineups_home = get_post_meta( $post_id, '_ssl_lineups_home', true ) ?: '';
+        $lineups_away = get_post_meta( $post_id, '_ssl_lineups_away', true ) ?: '';
+
         $stream_url = $can_watch ? ( rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8' ) : '';
 
         return new WP_REST_Response( array(
@@ -523,6 +570,11 @@ class SSL_API {
             'sets_score'     => $sets_score,
             'viewers_count'  => $viewers_count,
             'stream_url'     => $stream_url,
+            'stats'          => $stats_data,
+            'lineups'        => array(
+                'home' => $lineups_home,
+                'away' => $lineups_away,
+            ),
             'clock'          => array(
                 'status'      => $clock_status,
                 'minute'      => $clock_minute,
@@ -533,6 +585,44 @@ class SSL_API {
             ),
             'events'       => array_slice( $events_list, -35 ),
             'latest_event' => $latest_event,
+        ), 200 );
+    }
+
+    /**
+     * Atualização das estatísticas da partida via Consola do Operador
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function update_stats( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+
+        $stats = array(
+            'possession_home'      => isset( $params['possession_home'] ) ? min( 100, max( 0, absint( $params['possession_home'] ) ) ) : 50,
+            'possession_away'      => isset( $params['possession_away'] ) ? min( 100, max( 0, absint( $params['possession_away'] ) ) ) : 50,
+            'shots_home'           => isset( $params['shots_home'] ) ? absint( $params['shots_home'] ) : 0,
+            'shots_away'           => isset( $params['shots_away'] ) ? absint( $params['shots_away'] ) : 0,
+            'shots_on_target_home' => isset( $params['shots_on_target_home'] ) ? absint( $params['shots_on_target_home'] ) : 0,
+            'shots_on_target_away' => isset( $params['shots_on_target_away'] ) ? absint( $params['shots_on_target_away'] ) : 0,
+            'corners_home'         => isset( $params['corners_home'] ) ? absint( $params['corners_home'] ) : 0,
+            'corners_away'         => isset( $params['corners_away'] ) ? absint( $params['corners_away'] ) : 0,
+            'fouls_home'           => isset( $params['fouls_home'] ) ? absint( $params['fouls_home'] ) : 0,
+            'fouls_away'           => isset( $params['fouls_away'] ) ? absint( $params['fouls_away'] ) : 0,
+        );
+
+        update_post_meta( $post_id, '_ssl_match_stats', wp_json_encode( $stats ) );
+
+        return new WP_REST_Response( array(
+            'success' => true,
+            'message' => __( 'Match statistics updated successfully', 'yetustream' ),
+            'stats'   => $stats,
         ), 200 );
     }
 

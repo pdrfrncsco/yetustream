@@ -524,65 +524,441 @@
             <!-- 12.1. Shortcodes & Timeline -->
             <section id="shortcodes-guide" class="doc-section">
                 <h2 class="doc-h2">🌐 Shortcodes &amp; Live Timeline</h2>
-                <p>Drop any of these shortcodes into standard WordPress pages, Gutenberg blocks, or Elementor widgets:</p>
+                <p>YetuStream includes four flexible shortcodes that you can drop into standard WordPress pages, Gutenberg blocks, Elementor widgets, sidebar text widgets, or custom PHP theme templates. Each shortcode is fully responsive and inherits your platform brand colors automatically.</p>
 
-                <h3 class="doc-h3">1. Match Schedule &amp; Live Grid</h3>
-                <div class="code-block-wrapper">
-                    <div class="code-header">
-                        <span class="code-title">Shortcode — Matches Grid</span>
-                        <button type="button" class="btn-copy">Copy Shortcode</button>
-                    </div>
-                    <pre><code>[yetustream_matches status="all" columns="3" limit="12" show_tabs="true"]</code></pre>
+                <h3 class="doc-h3">Shortcode Quick Reference</h3>
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Shortcode Tag</th>
+                                <th scope="col">Primary Purpose</th>
+                                <th scope="col">Key Attributes</th>
+                                <th scope="col">Aliases</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>[yetustream_player]</code></td>
+                                <td>LL-HLS live video player, scoreboard overlay, Pre-Live spot, paywall check &amp; sponsor banners.</td>
+                                <td><code>id</code>, <code>theme</code>, <code>position</code>, <code>size</code>, <code>scoreboard</code>, <code>show_*</code></td>
+                                <td><code>[yetustream]</code>, <code>[sportstream_player]</code>, <code>[sport_stream]</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>[yetustream_matches]</code></td>
+                                <td>Responsive fixture grid and schedule center with interactive status tabs.</td>
+                                <td><code>status</code>, <code>sport</code>, <code>competition</code>, <code>limit</code>, <code>columns</code>, <code>show_tabs</code></td>
+                                <td><code>[yetustream_grid]</code>, <code>[yetustream_fixtures]</code>, <code>[sportstream_matches]</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>[yetustream_timeline]</code></td>
+                                <td>Live play-by-play match events timeline with real-time REST polling (3.5s).</td>
+                                <td><code>id</code></td>
+                                <td><code>[yetustream_events]</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>[yetustream_scoreboard]</code></td>
+                                <td>Ultra-lightweight live score card without video (ideal for sidebars &amp; live blogging).</td>
+                                <td><code>id</code></td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <p>Outputs a responsive grid of upcoming, live, and finished fixtures with filter tabs:</p>
-                <ul>
-                    <li><code>status</code>: <code>all</code> (default), <code>live</code>, <code>scheduled</code>, or <code>ended</code>.</li>
-                    <li><code>columns</code>: <code>1</code>, <code>2</code>, <code>3</code> (default), or <code>4</code>.</li>
-                    <li><code>limit</code>: Maximum fixtures to load (default: <code>12</code>).</li>
-                    <li><code>sport</code>: Optionally filter to <code>football</code>, <code>basketball</code>, <code>futsal</code>, <code>handball</code>, or <code>volleyball</code>.</li>
-                    <li><code>competition</code>: Optionally match part of the competition name.</li>
-                    <li><code>show_tabs</code>: <code>true</code> (default) or <code>false</code> to hide the filter tabs.</li>
-                </ul>
 
-                <h3 class="doc-h3">2. Video Player Embed</h3>
+                <!-- 1. Player Shortcode -->
+                <h3 class="doc-h3">1. Video Player: <code>[yetustream_player]</code></h3>
+                <p>Renders the complete broadcast player container: Low-Latency HLS video stream, floating scoreboard overlay, Pre-Live Video spot loop, channel watermark, sponsor banners, Theater Mode button, keyboard shortcuts, and WooCommerce paywall validation.</p>
+
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Attribute</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Default</th>
+                                <th scope="col">Allowed Values &amp; Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>id</code></td>
+                                <td><code>int</code></td>
+                                <td><code>0</code> (auto)</td>
+                                <td>Match post ID (e.g. <code>123</code>). If omitted inside single match templates or posts, YetuStream auto-detects the current post ID via <code>get_the_ID()</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>theme</code></td>
+                                <td><code>string</code></td>
+                                <td>Match / Global</td>
+                                <td>
+                                    Scoreboard visual theme:<br>
+                                    • <code>glassmorphism</code>: Dark translucent overlay with subtle blur.<br>
+                                    • <code>tv</code>: Crisp solid broadcast bar inspired by television graphics.<br>
+                                    • <code>minimal</code>: Clean transparent overlay with drop shadow.<br>
+                                    • <code>led</code>: Monospace digital arena LED scoreboard.<br>
+                                    • <code>ticker</code>: Edge-to-edge top strip across the full player width.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>position</code></td>
+                                <td><code>string</code></td>
+                                <td>Match / Global</td>
+                                <td>Scoreboard screen position: <code>top-left</code>, <code>top-center</code>, <code>top-right</code>, <code>bottom-left</code>, or <code>bottom-right</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>size</code></td>
+                                <td><code>string</code></td>
+                                <td>Match / Global</td>
+                                <td>Scoreboard scale: <code>compact</code> (mobile-friendly), <code>normal</code> (standard), or <code>large</code> (TV / desktop).</td>
+                            </tr>
+                            <tr>
+                                <td><code>scoreboard</code></td>
+                                <td><code>string</code></td>
+                                <td><code>true</code></td>
+                                <td>Set to <code>false</code> or <code>0</code> to hide the entire scoreboard overlay for clean, unobstructed stream-only feeds.</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_logos</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (show club crests / logos) or <code>0</code> (hide logos).</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_names</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (show team names) or <code>0</code> (hide team names).</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_period</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (show match period badge such as 1st Half, 2nd Half, Sets, Quarters) or <code>0</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_clock</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (show synchronized live match timer &amp; stoppage time) or <code>0</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_viewers</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (show live viewer count badge <code>👁️ 1,250</code>) or <code>0</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_live_badge</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (show 🔴 LIVE / ENDED status badge) or <code>0</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>allow_toggle</code></td>
+                                <td><code>string</code></td>
+                                <td><code>1</code></td>
+                                <td><code>1</code> (allow viewers to toggle scoreboard overlay on/off with button or <kbd>S</kbd> key) or <code>0</code>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
                 <div class="code-block-wrapper">
                     <div class="code-header">
-                        <span class="code-title">Shortcode — Video Player</span>
+                        <span class="code-title">Player — Default Embed (By Event ID)</span>
                         <button type="button" class="btn-copy">Copy Shortcode</button>
                     </div>
                     <pre><code>[yetustream_player id="123"]</code></pre>
                 </div>
-                <p>Renders the LL-HLS player, scoreboard overlay, Pre-Live Spot, Theater Mode, and WooCommerce ticket check for match ID <code>123</code> (omit <code>id</code> inside a match's own template). Optional attributes such as <code>theme</code>, <code>position</code>, <code>size</code>, and <code>scoreboard</code> override global player settings for that embed.</p>
 
-                <h3 class="doc-h3">3. Live Play-by-Play Timeline (Auto-Updating)</h3>
                 <div class="code-block-wrapper">
                     <div class="code-header">
-                        <span class="code-title">Shortcode — Live Match Timeline</span>
+                        <span class="code-title">Player — Auto-Detect on Single Match Template</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_player]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Player — TV Broadcast Theme (Top-Center Position)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_player id="123" theme="tv" position="top-center" size="normal"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Player — Arena LED Display (Top-Right &amp; Compact)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_player id="123" theme="led" position="top-right" size="compact"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Player — Minimal Clean (Bottom-Left Position)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_player id="123" theme="minimal" position="bottom-left"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Player — Clean Stream Only (Scoreboard Overlay Disabled)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_player id="123" scoreboard="false"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Player — Custom Visibility (Logos, Clock &amp; Viewers Only)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_player id="123" show_logos="1" show_names="0" show_clock="1" show_viewers="1"]</code></pre>
+                </div>
+
+                <!-- 2. Matches Grid Shortcode -->
+                <h3 class="doc-h3">2. Match Schedule &amp; Live Grid: <code>[yetustream_matches]</code></h3>
+                <p>Outputs a responsive fixture grid of live, upcoming, and finished matches with interactive status filter tabs (All Matches, Live, Upcoming, Results). Visitors can view team crests, match dates, live scores, and direct links to watch each stream or purchase PPV tickets.</p>
+
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Attribute</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Default</th>
+                                <th scope="col">Allowed Values &amp; Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>status</code></td>
+                                <td><code>string</code></td>
+                                <td><code>all</code></td>
+                                <td>Filter by match broadcast status: <code>all</code> (all matches), <code>live</code> (currently on air), <code>scheduled</code> (upcoming), or <code>ended</code> (finished / VoD replays).</td>
+                            </tr>
+                            <tr>
+                                <td><code>sport</code></td>
+                                <td><code>string</code></td>
+                                <td><code>""</code> (all)</td>
+                                <td>Filter by sport discipline: <code>football</code>, <code>basketball</code>, <code>futsal</code>, <code>handball</code>, or <code>volleyball</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>competition</code></td>
+                                <td><code>string</code></td>
+                                <td><code>""</code></td>
+                                <td>Filter by competition or tournament name (e.g. <code>competition="Girabola"</code> or <code>competition="Champions League"</code>). Uses SQL <code>LIKE</code> matching.</td>
+                            </tr>
+                            <tr>
+                                <td><code>limit</code></td>
+                                <td><code>int</code></td>
+                                <td><code>12</code></td>
+                                <td>Maximum number of match cards to load in the grid.</td>
+                            </tr>
+                            <tr>
+                                <td><code>columns</code></td>
+                                <td><code>int</code></td>
+                                <td><code>3</code></td>
+                                <td>Grid column layout on desktop screens: <code>1</code>, <code>2</code>, <code>3</code>, or <code>4</code> (automatically adjusts to 1 column on mobile).</td>
+                            </tr>
+                            <tr>
+                                <td><code>show_tabs</code></td>
+                                <td><code>string</code></td>
+                                <td><code>true</code></td>
+                                <td><code>true</code> (shows interactive filter buttons: All, Live, Upcoming, Ended) or <code>false</code> (hides the tab bar).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Full Match Center with Tabs (Default 3 Columns)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches status="all" columns="3" limit="12" show_tabs="true"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Live-Only Matches Bar (2 Columns Without Tabs)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches status="live" columns="2" show_tabs="false"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Specific Competition (e.g. Girabola Fixtures)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches competition="Girabola" columns="3" limit="6" show_tabs="true"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Specific Sport Hub (e.g. Basketball Arena)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches sport="basketball" columns="3" limit="9" show_tabs="true"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Upcoming Fixtures Calendar</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches status="scheduled" columns="3" limit="6" show_tabs="false"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Completed Matches &amp; VoD Replays</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches status="ended" columns="3" limit="6" show_tabs="false"]</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Grid — Compact 1-Column List (Sidebar / Footer Widget)</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_matches columns="1" limit="4" show_tabs="false"]</code></pre>
+                </div>
+
+                <!-- 3. Timeline Shortcode -->
+                <h3 class="doc-h3">3. Live Match Timeline: <code>[yetustream_timeline]</code></h3>
+                <p>Displays an interactive, real-time play-by-play log of events recorded by the match operator (goals, yellow/red cards, substitutions, penalties, fouls, timeouts, volleyball sets, and video challenges). Events appear in reverse-chronological order (newest incident at the top).</p>
+
+                <div class="doc-alert info">
+                    <span class="doc-alert-icon">⚡</span>
+                    <div>
+                        <strong>Real-time polling with zero page reloads:</strong>
+                        The timeline automatically queries <code>/wp-json/yetustream/v1/score/{id}</code> every 3.5 seconds. When the operator logs a new incident on their phone, the item slides into the timeline with an animated glow highlight in under 4 seconds — fans never have to press F5.
+                    </div>
+                </div>
+
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Attribute</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Default</th>
+                                <th scope="col">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>id</code></td>
+                                <td><code>int</code></td>
+                                <td><code>0</code> (auto)</td>
+                                <td>Match post ID. Auto-detected when placed directly inside a single match post or template.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Timeline — By Match ID</span>
                         <button type="button" class="btn-copy">Copy Shortcode</button>
                     </div>
                     <pre><code>[yetustream_timeline id="123"]</code></pre>
                 </div>
-                <p>Displays chronological match events (goals, baskets, cards, substitutions, sets) logged from the operator console.</p>
-                <div class="doc-alert info">
-                    <span class="doc-alert-icon">⚡</span>
-                    <div>
-                        <strong>Updates automatically without refreshing:</strong>
-                        The timeline polls <code>/wp-json/yetustream/v1/score/{id}</code> every 3.5 seconds so viewers on the match page see new incidents appear automatically with a brief highlight transition — no F5 needed.
-                    </div>
-                </div>
-                <ul>
-                    <li><code>id</code>: Match post ID (auto-detected when placed on a single match page).</li>
-                </ul>
 
-                <h3 class="doc-h3">4. Scoreboard-Only Widget</h3>
                 <div class="code-block-wrapper">
                     <div class="code-header">
-                        <span class="code-title">Shortcode — Standalone Scoreboard</span>
+                        <span class="code-title">Timeline — Auto-Detect on Match Page</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_timeline]</code></pre>
+                </div>
+
+                <!-- 4. Standalone Scoreboard Shortcode -->
+                <h3 class="doc-h3">4. Standalone Scoreboard Card: <code>[yetustream_scoreboard]</code></h3>
+                <p>Renders a lightweight, high-performance scoreboard card showing match status, period badge, team crests, team names, and live scores. Ideal for sidebar widgets, floating header bars, live-blogging portals, or custom news articles where you want live score tracking <strong>without loading the full video stream</strong>.</p>
+
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Attribute</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Default</th>
+                                <th scope="col">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>id</code></td>
+                                <td><code>int</code></td>
+                                <td><code>0</code> (auto)</td>
+                                <td>Match post ID. Auto-detected when placed directly inside a single match post or template.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Scoreboard — Standalone Card by ID</span>
                         <button type="button" class="btn-copy">Copy Shortcode</button>
                     </div>
                     <pre><code>[yetustream_scoreboard id="123"]</code></pre>
                 </div>
-                <p>Shows a live score card without video — useful for sidebars, match centers, or text live blogs.</p>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">Scoreboard — Auto-Detect on Match Page</span>
+                        <button type="button" class="btn-copy">Copy Shortcode</button>
+                    </div>
+                    <pre><code>[yetustream_scoreboard]</code></pre>
+                </div>
+
+                <!-- 5. Integration Guides -->
+                <h3 class="doc-h3">5. Page Builder &amp; Developer Integration</h3>
+                <p>YetuStream shortcodes work out of the box in every major WordPress editing environment:</p>
+
+                <ul>
+                    <li><strong>Gutenberg (Block Editor):</strong> Add a core <strong>Shortcode</strong> block and paste any YetuStream shortcode.</li>
+                    <li><strong>Elementor:</strong> Drag the <strong>Shortcode</strong> widget into any column or section and paste the shortcode.</li>
+                    <li><strong>WPBakery / Divi / Beaver Builder:</strong> Insert a standard text/code/shortcode module.</li>
+                </ul>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">PHP Template — Dynamic Embedding</span>
+                        <button type="button" class="btn-copy">Copy Code</button>
+                    </div>
+                    <pre><code>&lt;?php
+// In single-sport_event.php or custom match template
+if ( function_exists( 'do_shortcode' ) ) {
+    echo do_shortcode( '[yetustream_player id="' . get_the_ID() . '"]' );
+}
+?&gt;</code></pre>
+                </div>
+
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="code-title">HTML Layout — Side-by-Side Player &amp; Live Timeline</span>
+                        <button type="button" class="btn-copy">Copy Code</button>
+                    </div>
+                    <pre><code>&lt;!-- 2-Column Broadcast Hub (e.g. Bootstrap, Tailwind or Custom Grid) --&gt;
+&lt;div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;"&gt;
+    &lt;div class="player-column"&gt;
+        [yetustream_player id="123" theme="tv" position="top-center"]
+    &lt;/div&gt;
+    &lt;div class="timeline-column"&gt;
+        [yetustream_timeline id="123"]
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                </div>
             </section>
 
             <!-- 13. WooCommerce Pay-Per-View -->
