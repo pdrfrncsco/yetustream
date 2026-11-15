@@ -47,7 +47,7 @@
     function initYetuStreamPlayer(wrapper) {
         const eventId = wrapper.getAttribute('data-event-id');
         let streamUrl = wrapper.getAttribute('data-stream-url') || '';
-        const vodUrl = wrapper.getAttribute('data-vod-url') || '';
+        let vodUrl = wrapper.getAttribute('data-vod-url') || '';
         const scoreUrl = wrapper.getAttribute('data-score-url') || '';
         let currentStatus = wrapper.getAttribute('data-event-status') || 'scheduled';
 
@@ -545,6 +545,8 @@
 
             const isDirectVideoFile = /\.(mp4|webm|ogg)(\?|#|$)/i.test(playbackUrl);
             if (isDirectVideoFile) {
+                if (waitingOverlay) waitingOverlay.style.display = 'none';
+                stopClockTick();
                 video.src = playbackUrl;
                 playVideoSafely();
                 return;
@@ -918,8 +920,23 @@
          * Polling contínuo do placar, cronómetro e eventos (a cada 3.5 segundos)
          */
         if (scoreUrl) {
+            // Gerar ou recuperar identificador anónimo do cliente para Heartbeat de Espectadores Reais
+            let clientId = '';
+            try {
+                clientId = sessionStorage.getItem('ssl_client_id');
+                if (!clientId) {
+                    clientId = 'yc_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+                    sessionStorage.setItem('ssl_client_id', clientId);
+                }
+            } catch(e) {}
+
             setInterval(function() {
-                fetch(scoreUrl)
+                const fetchHeaders = {};
+                if (clientId) {
+                    fetchHeaders['X-Yetu-Client-Id'] = clientId;
+                }
+
+                fetch(scoreUrl, { headers: fetchHeaders })
                     .then(function(res) {
                         if (!res.ok) throw new Error('Network response not ok');
                         return res.json();
@@ -969,9 +986,17 @@
 
                         // 5. Atualizar Contador de Espectadores ao Vivo
                         if (viewersBadge && viewersCountEl) {
-                            if (typeof data.viewers_count !== 'undefined' && data.viewers_count > 0 && currentStatus === 'live') {
+                            const vCount = parseInt(data.viewers_count, 10) || 0;
+                            if (vCount > 0 && currentStatus === 'live') {
                                 viewersBadge.style.display = 'inline-flex';
-                                viewersCountEl.textContent = Number(data.viewers_count).toLocaleString(document.documentElement.lang || undefined);
+                                const formatted = vCount.toLocaleString(document.documentElement.lang || undefined);
+                                if (viewersCountEl.textContent !== formatted) {
+                                    viewersCountEl.textContent = formatted;
+                                    viewersBadge.classList.add('ssl-viewers-updated');
+                                    setTimeout(function() {
+                                        viewersBadge.classList.remove('ssl-viewers-updated');
+                                    }, 400);
+                                }
                             } else {
                                 viewersBadge.style.display = 'none';
                             }
@@ -1007,12 +1032,18 @@
                                     syncPlayerStateClasses();
                                 }
                             } else if (currentStatus === 'ended') {
+                                if (data.vod_url && (!vodUrl || vodUrl !== data.vod_url)) {
+                                    vodUrl = data.vod_url;
+                                    wrapper.setAttribute('data-vod-url', vodUrl);
+                                }
                                 stopClockTick();
                                 if (viewersBadge) viewersBadge.style.display = 'none';
+                                if (liveEdgeBtn) liveEdgeBtn.style.display = 'none';
                                 isPreliveMode = false;
                                 syncPlayerStateClasses();
 
                                 if (vodUrl) {
+                                    if (waitingOverlay) waitingOverlay.style.display = 'none';
                                     setupHls(vodUrl);
                                 } else {
                                     if (hlsInstance) {

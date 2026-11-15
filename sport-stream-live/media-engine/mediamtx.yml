@@ -12,6 +12,11 @@ logDestinations: [stdout]
 # Se o WordPress responder HTTP 200, a transmissão é autorizada.
 authMethod: http
 authHTTPAddress: http://wordpress:80/wp-json/yetustream/v1/auth
+authHTTPExclude:
+  - action: api
+    path: ""
+  - action: playback
+    path: ""
 
 # FALLBACK PARA TESTES ISOLADOS (SEM WORDPRESS):
 # Se quiseres testar o MediaMTX sozinho sem validar chaves no WordPress,
@@ -50,15 +55,29 @@ api: yes
 apiAddress: :9997
 
 # ------------------------------------------------------------------------------
-# 6. Regras de Caminhos de Streams (Paths) & Gravação Opcional (VOD)
+# 5.1 Servidor de Playback de Gravações VoD (:9996)
+# ------------------------------------------------------------------------------
+playback: yes
+playbackAddress: :9996
+playbackAllowOrigins: ['*']
+
+# ------------------------------------------------------------------------------
+# 6. Regras de Caminhos de Streams (Paths) & Gravação Automática (VOD)
 # ------------------------------------------------------------------------------
 paths:
   all_others:
-    # Gravação automática de jogos em formato fmp4 (evita corrupção se a live cair)
-    # Para ativar, descomenta as linhas abaixo:
-    # record: yes
-    # recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f
-    # recordFormat: fmp4
-    # recordPartDuration: 1s
-    # recordSegmentDuration: 1h
-    # recordDeleteAfter: 7d
+    # Gravação contínua e segura em Fragmented MP4 (fmp4) sem risco de corrupção
+    record: yes
+    recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f_%z
+    recordFormat: fmp4
+    recordPartDuration: 1s
+    recordSegmentDuration: 4h
+    recordDeleteAfter: 30d
+
+    # Notifica o WordPress assim que a gravação é concluída
+    runOnRecordSegmentComplete: >-
+      wget -qO- --timeout=10 --post-data="{\"path\":\"$MTX_PATH\",\"segment_path\":\"$MTX_SEGMENT_PATH\",\"duration\":\"$MTX_SEGMENT_DURATION\"}" --header="Content-Type: application/json" http://wordpress:80/wp-json/yetustream/v1/recording-complete || true
+
+    # Dispara webhook quando o encoder desconectar (margem de 10 min gerida no WordPress)
+    runOnUnavailable: >-
+      wget -qO- --timeout=5 --post-data="{\"action\":\"unpublish\",\"path\":\"$MTX_PATH\"}" --header="Content-Type: application/json" http://wordpress:80/wp-json/yetustream/v1/auth || true

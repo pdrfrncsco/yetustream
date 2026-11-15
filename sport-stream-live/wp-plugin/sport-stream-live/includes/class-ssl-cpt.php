@@ -236,6 +236,14 @@ class SSL_CPT {
         $stadium      = get_post_meta( $post->ID, '_ssl_stadium', true ) ?: '';
         $sport_type   = get_post_meta( $post->ID, '_ssl_sport_type', true ) ?: 'football';
         $vod_url      = get_post_meta( $post->ID, '_ssl_vod_replay_url', true ) ?: '';
+        $vod_duration = (int) get_post_meta( $post->ID, '_ssl_vod_duration', true );
+        $vod_duration_str = '';
+        if ( $vod_duration > 0 ) {
+            $hours = floor( $vod_duration / 3600 );
+            $mins  = floor( ( $vod_duration % 3600 ) / 60 );
+            $secs  = $vod_duration % 60;
+            $vod_duration_str = ( $hours > 0 ) ? sprintf( '%02d:%02d:%02d', $hours, $mins, $secs ) : sprintf( '%02d:%02d', $mins, $secs );
+        }
 
         $sports = array(
             'football'   => '⚽ ' . __( 'Football / Soccer', 'yetustream' ),
@@ -382,10 +390,33 @@ class SSL_CPT {
 
             <!-- Linha 4: Gravação / Repetição VoD Pós-Jogo (PRO) -->
             <div style="margin-top: 18px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px;">
-                <label for="ssl_vod_replay_url"><strong>📹 <?php esc_html_e( 'Full Recording / VoD Replay URL (Optional):', 'yetustream' ); ?></strong></label>
-                <input type="url" id="ssl_vod_replay_url" name="_ssl_vod_replay_url" value="<?php echo esc_url( $vod_url ); ?>" placeholder="Ex: https://live.bolayetu.com/recordings/match_423.mp4" class="widefat" style="margin-top: 6px;" />
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <label for="ssl_vod_replay_url"><strong>📹 <?php esc_html_e( 'Full Recording / VoD Replay URL:', 'yetustream' ); ?></strong></label>
+                    <?php if ( ! empty( $vod_url ) ) : ?>
+                        <span style="background: #10b981; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px;">
+                            ✅ <?php esc_html_e( 'VoD Ready', 'yetustream' ); ?><?php echo ! empty( $vod_duration_str ) ? ' (' . esc_html( $vod_duration_str ) . ')' : ''; ?>
+                        </span>
+                    <?php elseif ( 'live' === $event_status ) : ?>
+                        <span style="background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px;">
+                            ⏺️ <?php esc_html_e( 'Auto-Recording Active on Media Plane', 'yetustream' ); ?>
+                        </span>
+                    <?php else : ?>
+                        <span style="background: #64748b; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px;">
+                            ⏳ <?php esc_html_e( 'Auto-populated when live ends', 'yetustream' ); ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <input type="url" id="ssl_vod_replay_url" name="_ssl_vod_replay_url" value="<?php echo esc_url( $vod_url ); ?>" placeholder="Ex: https://live.bolayetu.com/recordings/match_423.mp4" class="widefat" />
+                    <?php if ( ! empty( $vod_url ) ) : ?>
+                        <a href="<?php echo esc_url( $vod_url ); ?>" target="_blank" rel="noopener" class="button button-secondary" style="white-space: nowrap;">
+                            ▶ <?php esc_html_e( 'Preview Video', 'yetustream' ); ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
                 <p class="description" style="margin-top: 4px; font-size: 12px; color: #64748b;">
-                    <?php esc_html_e( 'When the match status changes to "Ended", the player automatically plays this recording.', 'yetustream' ); ?>
+                    <?php esc_html_e( 'When the match status changes to "Ended", the player automatically plays this recording. MediaMTX populates this automatically via webhook.', 'yetustream' ); ?>
                 </p>
             </div>
 

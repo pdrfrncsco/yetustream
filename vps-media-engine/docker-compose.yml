@@ -15,6 +15,7 @@ services:
       # Portas HTTP vinculadas ESTRITAMENTE a 127.0.0.1 (protegidas atrás do Nginx SSL)
       - "127.0.0.1:8888:8888"   # LL-HLS Output
       - "127.0.0.1:8889:8889"   # WebRTC WHEP / WHIP
+      - "127.0.0.1:9996:9996"   # MediaMTX Playback Server API
       - "127.0.0.1:9997:9997"   # MediaMTX Control API
     environment:
       - MTX_LOGLEVEL=info

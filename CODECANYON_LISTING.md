@@ -50,7 +50,7 @@ Copie e cole o código HTML abaixo na caixa **Description** do formulário do Co
   <li><strong>Station Watermark &amp; Sponsor Banners:</strong> Add your channel logo watermark to a corner and display clickable sponsor graphics with optional auto-hide timers.</li>
   <li><strong>Club Crests &amp; Team Logos:</strong> Upload home and away team badges from the WordPress Media Library to display inside the scoreboard and match grid.</li>
   <li><strong>Floating Unmute Button:</strong> One-tap unmute control to pair cleanly with browser muted-autoplay rules.</li>
-  <li><strong>Live Viewer Counter:</strong> Display active viewers (e.g., <code>👁️ 1,250 watching</code>) fed by MediaMTX metrics with configurable base and multiplier options.</li>
+  <li><strong>Real-Time Live Viewer Counter &amp; Hybrid Engine (v1.8.0):</strong> Ultra-accurate live viewer detection combining MediaMTX active playback sessions with sliding-window browser heartbeats. Features pulsing emerald status indicator, mobile operator console audience badge, minimum viewer display threshold, and configurable social proof multipliers.</li>
   <li><strong>Matches Grid Shortcode [yetustream_matches]:</strong> Filterable grid of upcoming, live, and finished fixtures ("All Matches", "🔴 Live", "📅 Upcoming", "🏁 Results").</li>
   <li><strong>Match Timeline [yetustream_timeline] &amp; Standalone Scoreboard:</strong> Live play-by-play feed that polls for new incidents without a page reload, plus a scoreboard-only card for live blogs.</li>
   <li><strong>WooCommerce Pay-Per-View &amp; Season Passes:</strong> Gate individual matches behind single tickets or tournament passes protected by HMAC playback tokens.</li>
@@ -61,7 +61,8 @@ Copie e cole o código HTML abaixo na caixa **Description** do formulário do Co
   <li><strong>Goal &amp; Card Notifications:</strong> Animated banner overlays appear inside the player whenever a goal, yellow card, red card, or substitution is logged.</li>
   <li><strong>Mobile Operator Console:</strong> Stadium staff can update scores, stoppages, match periods, sets, and incidents from any phone or tablet using a passwordless token link—no WordPress login required.</li>
   <li><strong>5 Multi-Sport Presets:</strong> Built-in layouts and actions for Football (90 min), Basketball (4 quarters + 1/2/3 pts), Futsal (20 min halves), Handball, and Volleyball (sets tracking).</li>
-  <li><strong>Post-Match VoD Replay:</strong> Add an MP4 or playlist recording URL to switch the player to on-demand replay once a match ends.</li>
+  <li><strong>Automated VoD Pipeline &amp; Replays (v1.7.0):</strong> Zero-corruption Fragmented MP4 (fMP4) recording at the Media Plane with automatic webhook linking, 10-minute disconnect grace period, dynamic live-to-VoD player transition, multi-quality presets (1080p/720p/480p), and Cloudflare R2 / AWS S3 cloud offloading readiness.</li>
+  <li><strong>VoD Replay Gallery [yetustream_vod_gallery]:</strong> On-demand match replay archive grid with formatted duration badges (<code>HH:MM:SS</code>), seek/scrub timeline support via HTTP 206 Byte Ranges, and Pay-Per-View access control.</li>
   <li><strong>OBS Studio &amp; vMix Ready:</strong> Stream over RTMP (port 1935) or WebRTC/WHIP from desktop encoders or mobile cameras.</li>
   <li><strong>Encoder Wait Screen:</strong> Displays an animated waiting screen and auto-reconnects when the encoder is offline or restarting.</li>
   <li><strong>Cloudflare Real-IP Support:</strong> Nginx config handles proxied WordPress auth webhooks reliably while keeping ingest/streaming subdomains on DNS Only.</li>

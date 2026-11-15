@@ -62,7 +62,9 @@ O script automaticamente:
 - ✅ Configura o Firewall UFW abrindo as portas `22`, `80`, `443`, `1935` e `8189/udp`.
 - ✅ Emite certificado SSL oficial Let's Encrypt com renovação automática.
 - ✅ Configura o proxy reverso Nginx com cache inteligente (manifestos `.m3u8` sem cache, chunks `.m4s` com cache rápido e buffering desativado para baixa latência).
-- ✅ Inicia o contentor do MediaMTX em Docker.
+- ✅ Configura a rota `/recordings/` para distribuição de ficheiros VoD em fMP4 com suporte a HTTP 206 Byte Ranges.
+- ✅ Configura o proxy para a API interna de Playback do MediaMTX na porta `:9996` (`/playback/`).
+- ✅ Inicia o contentor do MediaMTX em Docker com gravação automática e webhooks vinculados ao WordPress.
 
 ---
 
@@ -73,11 +75,23 @@ No painel de administração do seu WordPress na hospedagem partilhada:
    - **URL de Ingestão RTMP:** `rtmp://live.seusite.com:1935`
    - **URL de Saída HLS / LL-HLS:** `https://live.seusite.com/hls`
    - **URL WebRTC (WHEP / WHIP):** `https://live.seusite.com/webrtc`
+   - **URL Base de Gravações VoD:** `https://live.seusite.com/recordings`
 3. Clique em **Guardar Definições**.
 
 ---
 
-## 🧪 Testar a Transmissão
+## 📼 Gravação Automática & VoD Replays
+
+O MediaMTX grava todas as transmissões em **Fragmented MP4 (fMP4)** na pasta `/opt/yetustream-media/recordings/<canal>/`:
+
+- **Imunidade a falhas:** Caso o OBS encerre abruptamente ou a internet caia, o ficheiro permanece 100% íntegro e reproduzível.
+- **Margem de Tolerância de 10 minutos:** Se o streamer desconectar, o jogo não é finalizado de imediato, permitindo reconexões rápidas do operador.
+- **Webhook Automático:** Ao concluir a gravação, o webhook `runOnRecordSegmentComplete` envia o caminho e duração para o WordPress (`/wp-json/yetustream/v1/recording-complete`), vinculando o replay ao evento e mudando o estado para `ended`.
+- **Transição Dinâmica:** O player dos espectadores muda automaticamente de live HLS para a gravação VoD com barra de seek/scrub sem necessidade de atualizar a página.
+
+---
+
+## 🧪 Testar a Transmissão e Gravações
 
 ### Teste Rápido sem OBS Studio (Direto na VPS):
 Para simular uma câmara ao vivo transmitindo com FFmpeg:
@@ -100,13 +114,23 @@ Para simular uma câmara ao vivo transmitindo com FFmpeg:
 4. Clique em **Iniciar Transmissão**.
 5. Abra a página do jogo no seu site WordPress — o player começará a tocar automaticamente em Low-Latency HLS com placar e cronómetro ao vivo!
 
+### Teste de Range Requests VoD no Nginx:
+```bash
+curl -I -H "Range: bytes=0-1024" https://live.seusite.com/recordings/jogo_demo_123/nome_arquivo.mp4
+# Deve retornar: HTTP/2 206 Partial Content e Accept-Ranges: bytes
+```
+
 ---
 
-## 🛠️ Comandos de Manutenção
+## 🛠️ Comandos de Manutenção e Atualização
 
-- **Ver logs de transmissão em direto:**
+- **Atualizar VPS existente para suporte VoD:**
   ```bash
-  docker compose logs -f media_engine
+  sudo ./update-vps.sh
+  ```
+- **Ver logs de transmissão e gravação em tempo real:**
+  ```bash
+  docker compose logs -f
   ```
 - **Reiniciar o Media Engine:**
   ```bash

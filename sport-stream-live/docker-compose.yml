@@ -68,6 +68,7 @@ services:
       - "${HLS_PORT:-8888}:8888"              # Low-Latency HLS (LL-HLS)
       - "${WEBRTC_PORT:-8889}:8889"          # WebRTC WHIP / WHEP
       - "${WEBRTC_ICE_PORT:-8189}:8189/udp"   # WebRTC ICE UDP Signaling
+      - "${PLAYBACK_PORT:-9996}:9996"         # MediaMTX Playback Server API
       - "${API_PORT:-9997}:9997"              # MediaMTX REST Control API
     environment:
       - MTX_LOGLEVEL=info

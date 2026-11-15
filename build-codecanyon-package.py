@@ -23,7 +23,7 @@ if sys.stdout.encoding != 'utf-8':
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(BASE_DIR, "dist")
 PACKAGE_DIR = os.path.join(DIST_DIR, "yetustream-codecanyon-package")
-FINAL_ZIP = os.path.join(DIST_DIR, "yetustream-codecanyon-v1.7.0.zip")
+FINAL_ZIP = os.path.join(DIST_DIR, "yetustream-codecanyon-v1.8.0.zip")
 ROOT_PACKAGE_ZIP = os.path.join(BASE_DIR, "yetustream-package.zip")
 
 def main():

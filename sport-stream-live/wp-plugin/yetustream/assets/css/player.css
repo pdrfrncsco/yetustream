@@ -452,6 +452,11 @@
     color: #34d399;
     white-space: nowrap;
     flex-shrink: 0;
+    transition: transform 0.2s ease-in-out, background 0.3s ease;
+}
+
+.ssl-viewers-badge.ssl-viewers-updated {
+    transform: scale(1.08);
 }
 
 .ssl-viewers-dot {

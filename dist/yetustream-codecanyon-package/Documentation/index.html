@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YetuStream PRO — Documentation &amp; Setup Guide</title>
-    <link rel="stylesheet" href="css/style.css?v=1.5.1">
+    <link rel="stylesheet" href="css/style.css?v=1.8.0">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
 </head>
 <body>
@@ -15,10 +15,10 @@
             <button type="button" class="mobile-toggle-btn" id="mobile-toggle-btn" aria-controls="doc-sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
             <div class="doc-logo-badge" aria-hidden="true">📡</div>
             <div class="doc-logo-text">YetuStream <span>PRO</span></div>
-            <span class="doc-logo-version">v1.5.0</span>
+            <span class="doc-logo-version">v1.8.0</span>
         </div>
         <nav class="doc-header-nav" aria-label="Documentation links">
-            <span class="doc-badge-pill">v1.5.0 Docs</span>
+            <span class="doc-badge-pill">v1.8.0 Docs</span>
             <a href="#quickstart" class="doc-header-link">Quick Start</a>
             <a href="#vps-installer" class="doc-header-link">VPS Installer</a>
             <a href="#troubleshooting" class="doc-header-link">Troubleshooting</a>
@@ -1042,10 +1042,127 @@ if ( function_exists( 'do_shortcode' ) ) {
 
             <!-- 15. VoD Recording & Replays -->
             <section id="vod-replays" class="doc-section">
-                <h2 class="doc-h2">📼 Match Recordings (VoD)</h2>
+                <h2 class="doc-h2">📼 Automated Match Recordings &amp; VoD Replays (v1.7.0)</h2>
                 <p>
-                    MediaMTX can save full MP4 recordings on your VPS as games run. Once a match status moves to <code>ended</code>, paste the MP4 URL into the <strong>Full Recording / VoD Replay URL (Optional)</strong> field on the match screen — the player switches smoothly to replay playback while keeping final score graphics and Pay-Per-View ticket locks active.
+                    YetuStream v1.7.0 introduces an end-to-end, fully automated <strong>Video on Demand (VoD)</strong> recording pipeline. Matches broadcast over RTMP or WebRTC are automatically recorded at the Media Plane (VPS) into <strong>Fragmented MP4 (fMP4)</strong> without loading your WordPress web server, and linked directly to your match archives once completed.
                 </p>
+
+                <div class="doc-alert info">
+                    <span class="doc-alert-icon">🛡️</span>
+                    <div>
+                        <strong>Why Fragmented MP4 (fMP4)?</strong>
+                        Unlike traditional MP4 files whose container headers (<code>moov atom</code>) are written only when recording finishes normally, fMP4 writes self-contained atoms every second. If an arena loses power, an internet cable is unplugged, or OBS crashes mid-game, <strong>100% of the recorded video up to that instant remains playable and corrupt-free</strong>.
+                    </div>
+                </div>
+
+                <h3 class="doc-h3">1. End-to-End Recording Lifecycle</h3>
+                <div class="doc-step-box">
+                    <ol>
+                        <li><strong>Live Ingest Begins:</strong> OBS Studio or hardware encoder connects to <code>rtmp://live.yourdomain.com:1935/&lt;slug&gt;?key=&lt;stream_key&gt;</code>. MediaMTX begins streaming LL-HLS and simultaneously writes chunks to <code>/recordings/&lt;slug&gt;/&lt;timestamp&gt;.mp4</code>.</li>
+                        <li><strong>Stream Disconnect Tolerance:</strong> When an operator closes OBS, the <code>runOnUnavailable</code> hook sends an unpublish notice to WordPress. A <strong>10-Minute Disconnect Grace Period</strong> is scheduled. If the operator reconnects within 10 minutes (e.g., after an internet drop), the live stream resumes smoothly without match disruption.</li>
+                        <li><strong>Segment Finalization &amp; Webhook:</strong> Once recording finishes, the <code>runOnRecordSegmentComplete</code> hook fires a secure POST request to <code>/wp-json/yetustream/v1/recording-complete</code>.</li>
+                        <li><strong>Automatic Replay Linkage:</strong> WordPress automatically stores the public VoD URL (<code>_ssl_vod_replay_url</code>), records video duration (<code>_ssl_vod_duration</code>), marks the match as <code>ended</code>, and triggers background S3/Cloudflare R2 cloud upload hooks.</li>
+                        <li><strong>Dynamic Player Transition:</strong> Active spectators watching the live player are automatically transitioned to the VoD recording with full play/pause, seek, volume, and fullscreen controls without needing to refresh the page.</li>
+                    </ol>
+                </div>
+
+                <h3 class="doc-h3">2. WordPress VoD Settings (YetuStream &gt; Settings)</h3>
+                <div class="doc-table-wrap">
+                    <table class="doc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Setting</th>
+                                <th scope="col">Default</th>
+                                <th scope="col">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>Enable Auto-Recording</code></td>
+                                <td><code>Enabled</code></td>
+                                <td>Master switch to record all live matches automatically in fMP4 format on the VPS.</td>
+                            </tr>
+                            <tr>
+                                <td><code>VoD Public Base URL</code></td>
+                                <td><code>https://live.yourdomain.com/recordings</code></td>
+                                <td>Public HTTPS URL served by Nginx where video recordings can be retrieved by web browsers.</td>
+                            </tr>
+                            <tr>
+                                <td><code>Recording Quality</code></td>
+                                <td><code>1080p (Source Quality)</code></td>
+                                <td>Select between <strong>1080p (Source Pass-through)</strong>, <strong>720p HD</strong>, or <strong>480p SD</strong> to manage disk usage on your VPS.</td>
+                            </tr>
+                            <tr>
+                                <td><code>Disconnect Grace Period</code></td>
+                                <td><code>10 minutes</code></td>
+                                <td>Tolerance window in minutes before an unpublished match automatically changes its status to <em>Terminado (ended)</em>. Set between 1 and 60 minutes.</td>
+                            </tr>
+                            <tr>
+                                <td><code>Auto-Switch Player to VoD</code></td>
+                                <td><code>Enabled</code></td>
+                                <td>Automatically switches connected spectators from live HLS to the recorded replay upon match conclusion.</td>
+                            </tr>
+                            <tr>
+                                <td><code>Storage Driver</code></td>
+                                <td><code>Local VPS Disk</code></td>
+                                <td>Choose between <strong>Local VPS Storage</strong> or <strong>Cloudflare R2 / AWS S3</strong> for unlimited external archive storage.</td>
+                            </tr>
+                            <tr>
+                                <td><code>Retention Policy</code></td>
+                                <td><code>30 days</code></td>
+                                <td>Automatically purges local recordings older than the specified days to prevent VPS disk saturation.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="doc-h3">3. Cloudflare R2 / AWS S3 Cloud Architecture</h3>
+                <p>
+                    YetuStream includes built-in driver hooks for offloading recordings from your VPS to S3-compatible object storage (such as <strong>Cloudflare R2</strong>, <strong>AWS S3</strong>, <strong>Wasabi</strong>, or <strong>DigitalOcean Spaces</strong>).
+                </p>
+                <ul>
+                    <li><strong>S3 Endpoint:</strong> e.g., <code>https://&lt;account-id&gt;.r2.cloudflarestorage.com</code></li>
+                    <li><strong>Bucket Name:</strong> e.g., <code>yetustream-replays</code></li>
+                    <li><strong>Access Key &amp; Secret Key:</strong> S3 API credentials with write permission.</li>
+                    <li><strong>Public CDN Domain:</strong> e.g., <code>https://replays.yourdomain.com</code></li>
+                </ul>
+
+                <h3 class="doc-h3">4. Nginx Reverse Proxy Configuration for VoD</h3>
+                <p>
+                    For browsers to play and seek through recorded videos, Nginx must serve files with <strong>HTTP 206 Partial Content (Byte Ranges)</strong> and proper CORS headers. Add this block to your Nginx virtual host (<code>/etc/nginx/sites-available/yetustream.conf</code>):
+                </p>
+                <pre><code># Distribuição de Ficheiros Gravados / VoD Replays
+location /recordings/ {
+    alias /opt/yetustream-media/recordings/;
+    autoindex off;
+    add_header Accept-Ranges bytes;
+    add_header Access-Control-Allow-Origin * always;
+    add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+    add_header Access-Control-Allow-Headers "*" always;
+    add_header Access-Control-Expose-Headers "Content-Length, Content-Range" always;
+    add_header Cache-Control "public, max-age=86400" always;
+
+    if ($request_method = 'OPTIONS') {
+        return 204;
+    }
+}
+
+# Proxy para MediaMTX Playback Server API (:9996)
+location ~ ^/playback(/?)(.*)$ {
+    proxy_pass http://127.0.0.1:9996/$2$is_args$args;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    add_header Access-Control-Allow-Origin * always;
+}</code></pre>
+
+                <h3 class="doc-h3">5. VoD Shortcodes &amp; Frontend Display</h3>
+                <ul>
+                    <li><code>[yetustream_player id="123"]</code>: Automatically plays live HLS when match is in progress, and switches to the VoD replay once ended.</li>
+                    <li><code>[yetustream_vod_gallery]</code> or <code>[sport_vod_gallery]</code>: Displays an on-demand grid of completed match replays with duration chips and Pay-Per-View gate status.</li>
+                </ul>
             </section>
 
             <!-- 16. Troubleshooting -->
@@ -1073,6 +1190,31 @@ if ( function_exists( 'do_shortcode' ) ) {
                     <li><strong>Cause:</strong> Both MediaMTX and Nginx are sending <code>Access-Control-Allow-Origin</code> headers at the same time.
                         <br><em>Fix:</em> Ensure Nginx strips upstream CORS duplicates via <code>proxy_hide_header Access-Control-Allow-Origin;</code> before adding its own header, or re-run <code>install.sh</code>.</li>
                 </ul>
+
+                <h3 class="doc-h3">4. Nginx error: "location '/recordings/' is outside location '\.(m3u8|m4s|ts)$'"</h3>
+                <ul>
+                    <li><strong>Cause:</strong> The <code>location /recordings/</code> block was accidentally pasted inside the regex location block. In Nginx, prefix locations cannot be nested inside regex locations.
+                        <br><em>Fix:</em> In <code>/etc/nginx/sites-available/yetustream.conf</code>, place <code>location /recordings/ { ... }</code> as an independent sibling block directly inside <code>server { ... }</code>. Ensure the regex block ends before <code>/recordings/</code> begins.</li>
+                </ul>
+
+                <h3 class="doc-h3">5. MediaMTX Docker logs print "wget: bad address ''"</h3>
+                <ul>
+                    <li><strong>Cause:</strong> The <code>runOnRecordSegmentComplete</code> webhook command evaluated an empty host address because the variable was omitted or unresolved in the container environment.
+                        <br><em>Fix:</em> Open <code>/opt/yetustream-media/mediamtx.yml</code> and replace any relative or unexpanded URL with your fully qualified WordPress REST endpoint:
+                        <br><code>https://yourdomain.com/wp-json/yetustream/v1/recording-complete</code>. Restart MediaMTX with <code>docker compose restart</code>.</li>
+                </ul>
+
+                <h3 class="doc-h3">6. Recorded VoD video cannot be scrubbed or seeked</h3>
+                <ul>
+                    <li><strong>Cause:</strong> Nginx is serving the MP4 file without HTTP Byte Range support.
+                        <br><em>Fix:</em> Ensure <code>add_header Accept-Ranges bytes;</code> and <code>add_header Access-Control-Expose-Headers "Content-Length, Content-Range";</code> are present inside the <code>location /recordings/</code> block. Test with <code>curl -I -H "Range: bytes=0-1024" https://live.yourdomain.com/recordings/path/file.mp4</code> and confirm it returns <code>HTTP 206 Partial Content</code>.</li>
+                </ul>
+
+                <h3 class="doc-h3">7. Live Viewer Counter returns 0 or MediaMTX Control API returns 401 Unauthorized</h3>
+                <ul>
+                    <li><strong>Cause:</strong> When <code>authMethod: http</code> is enabled, MediaMTX delegates API requests unless excluded, and port 9997 is blocked externally by default.
+                        <br><em>Fix:</em> In <code>/opt/yetustream-media/mediamtx.yml</code>, ensure <code>authHTTPExclude:</code> includes <code>- action: api</code> and <code>- action: playback</code>. In Nginx (<code>yetustream.conf</code>), confirm the internal proxy route <code>location ~ ^/api/metrics/(.*)$ { proxy_pass http://127.0.0.1:9997/v3/$1$is_args$args; ... }</code> is active, or simply re-run <code>bash update-vps.sh</code> on your media server.</li>
+                </ul>
             </section>
 
             <!-- 17. Changelog -->
@@ -1089,7 +1231,46 @@ if ( function_exists( 'do_shortcode' ) ) {
                         </thead>
                         <tbody>
                             <tr>
-                                <td><strong>v1.5.0</strong><br><span style="background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">LATEST</span></td>
+                                <td><strong>v1.8.0</strong><br><span style="background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">LATEST</span></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • <strong>Hybrid Real-Time Viewer Engine:</strong> Combines MediaMTX active playback sessions (<code>/v3/hlssessions/list</code>) with lightweight client heartbeats for pinpoint accuracy across LL-HLS, WebRTC, and proxied CDNs.<br>
+                                    • <strong>Nginx Metrics Reverse Proxy:</strong> Secure internal proxy route (<code>/api/metrics/</code>) to query MediaMTX Control API without exposing port 9997 publicly.<br>
+                                    • <strong>Operator Mobile Live Audience Badge:</strong> Real-time viewer count badge (<code>👁️ X a assistir</code>) integrated directly into the mobile operator console header with live socket connectivity indicator.<br>
+                                    • <strong>In-Memory Sliding-Window Heartbeat:</strong> Throttled 10-second cache persistence and sliding windows using WordPress transients with zero MySQL database overhead.<br>
+                                    • <strong>Social Proof &amp; Minimum Viewer Rules:</strong> Configurable minimum viewer threshold to display badge (hide on 0 viewers) plus optional base offsets and multipliers.<br>
+                                    • <strong>Dynamic UI Animations:</strong> Emerald pulse dot and smooth badge updates in the viewer player overlay upon audience changes.<br>
+                                    • <strong>Production VPS Engine Upgrades:</strong> Updated <code>install.sh</code> and <code>update-vps.sh</code> with automated <code>authHTTPExclude</code> and metrics routing.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.7.0</strong></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • <strong>Automated VoD Pipeline:</strong> Non-corruptible Fragmented MP4 (fMP4) recording directly on the Media Plane (VPS) with zero load on WordPress.<br>
+                                    • <strong>Webhook Automation:</strong> MediaMTX <code>runOnRecordSegmentComplete</code> automatically links canonical replay URLs and durations via <code>/recording-complete</code> endpoint.<br>
+                                    • <strong>10-Minute Disconnect Grace Period:</strong> <code>ssl_record_grace_period</code> prevents premature match termination during accidental OBS or mobile network drops.<br>
+                                    • <strong>Dynamic Live-to-VoD Player Switch:</strong> Seamless transition from live HLS to recorded VoD on match end without refreshing the browser.<br>
+                                    • <strong>Nginx VoD Delivery &amp; Range Seeking:</strong> Full timeline scrubbing with HTTP 206 Byte Ranges and MediaMTX Playback Server API (:9996).<br>
+                                    • <strong>Multi-Quality VoD Presets:</strong> Configurable recording resolutions (1080p Source, 720p HD, and 480p SD).<br>
+                                    • <strong>Cloud Storage Architecture:</strong> Ready for automated offloading to Cloudflare R2, AWS S3, Wasabi, or DigitalOcean Spaces.<br>
+                                    • <strong>Disk Retention Policies:</strong> Configurable auto-purge of old recordings (default 30 days) to prevent VPS disk saturation.<br>
+                                    • <strong>VoD Gallery Shortcode &amp; Theme Cards:</strong> <code>[yetustream_vod_gallery]</code> and duration-badged replay cards (<code>HH:MM:SS</code>).<br>
+                                    • <strong>New VPS Update Utility:</strong> <code>update-vps.sh</code> for seamless 1-step upgrades of production media servers.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.6.0</strong></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • <strong>SportsPress Fixture Integration:</strong> Automatic synchronization between SportsPress clubs/calendars and YetuStream live matches.<br>
+                                    • <strong>Webhook Security Hardening:</strong> Optional <code>X-MediaMTX-Secret</code> header authentication for all Media Plane callbacks.<br>
+                                    • <strong>Operator Token Rotation:</strong> On-demand regeneration and expiration safeguards for mobile scoring links.<br>
+                                    • <strong>Live Viewer Counter Polling:</strong> Adaptive exponential backoff for reader count requests to optimize VPS load.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.5.0</strong></td>
                                 <td>November 2026</td>
                                 <td>
                                     • <strong>5-Sport Operator Engine:</strong> Adapted scoring buttons, periods, and match event presets for Football, Futsal, Basketball, Handball, and Volleyball.<br>

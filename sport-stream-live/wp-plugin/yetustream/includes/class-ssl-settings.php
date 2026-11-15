@@ -142,6 +142,24 @@ class SSL_Settings {
             'default'           => 1.0,
         ) );
 
+        register_setting( 'ssl_settings_group', 'ssl_viewers_engine', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => 'hybrid',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_viewers_min_display', array(
+            'type'              => 'integer',
+            'sanitize_callback' => 'absint',
+            'default'           => 1,
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_viewers_api_secret', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '',
+        ) );
+
         register_setting( 'ssl_settings_group', 'ssl_global_season_pass_id', array(
             'type'              => 'integer',
             'sanitize_callback' => 'absint',
@@ -177,6 +195,79 @@ class SSL_Settings {
             'type'              => 'string',
             'sanitize_callback' => 'esc_url_raw',
             'default'           => '',
+        ) );
+
+        // Definições de Gravação e VoD (Video on Demand)
+        register_setting( 'ssl_settings_group', 'ssl_recordings_enabled', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '1',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_recordings_base_url', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'esc_url_raw',
+            'default'           => 'https://live.bolayetu.com/recordings',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_record_quality', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => 'source',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_record_grace_period', array(
+            'type'              => 'integer',
+            'sanitize_callback' => 'absint',
+            'default'           => 10,
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_auto_switch_vod', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '1',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_vod_storage_driver', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => 'local',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_s3_endpoint', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'esc_url_raw',
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_s3_bucket', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_s3_access_key', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_s3_secret_key', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_s3_public_domain', array(
+            'type'              => 'string',
+            'sanitize_callback' => 'esc_url_raw',
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_record_retention_days', array(
+            'type'              => 'integer',
+            'sanitize_callback' => 'absint',
+            'default'           => 30,
         ) );
     }
 
@@ -265,12 +356,30 @@ class SSL_Settings {
         $mediamtx_api   = get_option( 'ssl_mediamtx_api_url', '' );
         $viewers_base   = (int) get_option( 'ssl_viewers_base', 0 );
         $viewers_mult   = (float) get_option( 'ssl_viewers_multiplier', 1.0 );
+        $viewers_engine = get_option( 'ssl_viewers_engine', 'hybrid' );
+        $viewers_min    = (int) get_option( 'ssl_viewers_min_display', 1 );
+        $viewers_secret = get_option( 'ssl_viewers_api_secret', '' );
         $season_pass_id = (int) get_option( 'ssl_global_season_pass_id', 0 );
         $def_theme      = get_option( 'ssl_default_scoreboard_theme', 'glassmorphism' );
         $def_pos        = get_option( 'ssl_default_scoreboard_position', 'top-left' );
         $def_size       = get_option( 'ssl_default_scoreboard_size', 'normal' );
         $global_wtm_url = get_option( 'ssl_global_watermark_url', '' );
         $global_wtm_lnk = get_option( 'ssl_global_watermark_link', '' );
+
+        // Definições de Gravação e VoD
+        $vod_enabled    = ( '0' !== get_option( 'ssl_recordings_enabled', '1' ) );
+        $vod_base_url   = get_option( 'ssl_recordings_base_url', 'https://live.bolayetu.com/recordings' );
+        $vod_quality    = get_option( 'ssl_record_quality', 'source' );
+        $vod_grace_min  = (int) get_option( 'ssl_record_grace_period', 10 );
+        $vod_auto_sw    = ( '0' !== get_option( 'ssl_auto_switch_vod', '1' ) );
+        $vod_driver     = get_option( 'ssl_vod_storage_driver', 'local' );
+        $s3_endpoint    = get_option( 'ssl_s3_endpoint', '' );
+        $s3_bucket      = get_option( 'ssl_s3_bucket', '' );
+        $s3_access_key  = get_option( 'ssl_s3_access_key', '' );
+        $s3_secret_key  = get_option( 'ssl_s3_secret_key', '' );
+        $s3_domain      = get_option( 'ssl_s3_public_domain', '' );
+        $vod_retention  = (int) get_option( 'ssl_record_retention_days', 30 );
+        $record_webhook = rest_url( 'yetustream/v1/recording-complete' );
 
         $is_pro        = SSL_License::is_pro();
         $purchase_code = SSL_License::get_purchase_code();
@@ -428,12 +537,12 @@ class SSL_Settings {
                             <!-- 5. API Interna do MediaMTX (Métricas de Espectadores) -->
                             <tr>
                                 <th scope="row">
-                                    <label for="ssl_mediamtx_api_url"><strong><?php esc_html_e( 'MediaMTX API URL (Optional)', 'yetustream' ); ?></strong></label>
+                                    <label for="ssl_mediamtx_api_url"><strong><?php esc_html_e( 'MediaMTX Metrics / API URL', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
-                                    <input type="text" id="ssl_mediamtx_api_url" name="ssl_mediamtx_api_url" value="<?php echo esc_attr( $mediamtx_api ); ?>" placeholder="Ex: http://127.0.0.1:9997" class="regular-text code" style="width: 100%; max-width: 460px;" />
+                                    <input type="text" id="ssl_mediamtx_api_url" name="ssl_mediamtx_api_url" value="<?php echo esc_attr( $mediamtx_api ); ?>" placeholder="Ex: https://live.bolayetu.com/api/metrics ou http://127.0.0.1:9997" class="regular-text code" style="width: 100%; max-width: 460px;" />
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Lets WordPress read active viewer connections from MediaMTX on port :9997.', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'URL of the MediaMTX metrics endpoint (via Nginx proxy https://live.yourdomain.com/api/metrics or direct :9997) to read raw network streaming sessions.', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -441,25 +550,51 @@ class SSL_Settings {
                             <!-- 6. Contador de Espectadores & Prova Social -->
                             <tr>
                                 <th scope="row">
-                                    <label><strong><?php esc_html_e( 'Live Viewer Counter', 'yetustream' ); ?></strong></label>
+                                    <label><strong><?php esc_html_e( 'Live Viewer Counter & Engine', 'yetustream' ); ?></strong></label>
                                 </th>
                                 <td>
+                                    <div style="margin-bottom: 12px;">
+                                        <label for="ssl_viewers_engine" style="font-size: 13px; font-weight: 600; color: #1e293b; display: block; margin-bottom: 4px;">
+                                            <?php esc_html_e( 'Counting Architecture:', 'yetustream' ); ?>
+                                        </label>
+                                        <select id="ssl_viewers_engine" name="ssl_viewers_engine" style="width: 100%; max-width: 460px;">
+                                            <option value="hybrid" <?php selected( $viewers_engine, 'hybrid' ); ?>>
+                                                <?php esc_html_e( '⚡ Hybrid Engine (MediaMTX Network + Browser Heartbeat Fallback) — Recommended', 'yetustream' ); ?>
+                                            </option>
+                                            <option value="heartbeat" <?php selected( $viewers_engine, 'heartbeat' ); ?>>
+                                                <?php esc_html_e( '🌐 Browser Heartbeat Only (100% Real Active Spectator Tabs)', 'yetustream' ); ?>
+                                            </option>
+                                            <option value="mediamtx" <?php selected( $viewers_engine, 'mediamtx' ); ?>>
+                                                <?php esc_html_e( '📡 MediaMTX Network Sessions Only (HLS + WebRTC TCP/UDP)', 'yetustream' ); ?>
+                                            </option>
+                                        </select>
+                                        <p class="description" style="margin-top: 4px;">
+                                            <?php esc_html_e( 'The Hybrid engine combines network TCP/UDP streaming sessions with active browser presence, guaranteeing an accurate viewer count even if the VPS API or CDN is isolated.', 'yetustream' ); ?>
+                                        </p>
+                                    </div>
+
                                     <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
                                         <div>
+                                            <label for="ssl_viewers_min_display" style="font-size: 12px; color: #475569; display: block; margin-bottom: 2px;">
+                                                <?php esc_html_e( 'Min Viewers to Show:', 'yetustream' ); ?>
+                                            </label>
+                                            <input type="number" id="ssl_viewers_min_display" name="ssl_viewers_min_display" value="<?php echo esc_attr( $viewers_min ); ?>" min="0" step="1" style="width: 110px;" />
+                                        </div>
+                                        <div>
                                             <label for="ssl_viewers_base" style="font-size: 12px; color: #475569; display: block; margin-bottom: 2px;">
-                                                <?php esc_html_e( 'Base Offset:', 'yetustream' ); ?>
+                                                <?php esc_html_e( 'Base Offset (Social Proof):', 'yetustream' ); ?>
                                             </label>
                                             <input type="number" id="ssl_viewers_base" name="ssl_viewers_base" value="<?php echo esc_attr( $viewers_base ); ?>" min="0" step="1" style="width: 110px;" />
                                         </div>
                                         <div>
                                             <label for="ssl_viewers_multiplier" style="font-size: 12px; color: #475569; display: block; margin-bottom: 2px;">
-                                                <?php esc_html_e( 'Multiplier:', 'yetustream' ); ?>
+                                                <?php esc_html_e( 'Multiplier (Scale):', 'yetustream' ); ?>
                                             </label>
                                             <input type="number" id="ssl_viewers_multiplier" name="ssl_viewers_multiplier" value="<?php echo esc_attr( $viewers_mult ); ?>" min="1.0" step="0.1" style="width: 110px;" />
                                         </div>
                                     </div>
                                     <p class="description" style="margin-top: 6px;">
-                                        <?php esc_html_e( 'Shows a live viewer badge (👁️ 1,250) on active matches. Formula: (Active Readers × Multiplier) + Base.', 'yetustream' ); ?>
+                                        <?php esc_html_e( 'Formula: (Detected Viewers × Multiplier) + Base Offset. Displays 👁️ on active matches. Hidden when viewers count is below minimum.', 'yetustream' ); ?>
                                     </p>
                                 </td>
                             </tr>
@@ -551,6 +686,171 @@ class SSL_Settings {
                                     </p>
                                 </td>
                             </tr>
+
+                            <!-- ======================================================= -->
+                            <!-- SEPARADOR: VIDEO ON DEMAND (VOD) & GRAVAÇÕES           -->
+                            <!-- ======================================================= -->
+                            <tr>
+                                <th colspan="2" style="padding: 24px 0 10px 0; border-bottom: 2px solid #0284c7;">
+                                    <div style="display: flex; align-items: center; gap: 8px; font-size: 16px; color: #0284c7; font-weight: 800;">
+                                        <span>📹</span>
+                                        <span><?php esc_html_e( 'Video on Demand (VoD) & Automatic Recording Settings', 'yetustream' ); ?></span>
+                                    </div>
+                                </th>
+                            </tr>
+
+                            <!-- 10. Ativação de Gravação Automática -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_recordings_enabled"><strong><?php esc_html_e( 'Auto-Record Broadcasts', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <label>
+                                        <input type="checkbox" id="ssl_recordings_enabled" name="ssl_recordings_enabled" value="1" <?php checked( $vod_enabled, true ); ?> />
+                                        <?php esc_html_e( 'Automatically record all live broadcasts to disk in resilient Fragmented MP4 (fMP4) format.', 'yetustream' ); ?>
+                                    </label>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'When active, the Media Plane writes the live stream to /recordings/ without risk of file corruption if the connection drops.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <!-- 11. Qualidade da Gravação -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_record_quality"><strong><?php esc_html_e( 'Recording Video Quality', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <select id="ssl_record_quality" name="ssl_record_quality" style="width: 100%; max-width: 460px;">
+                                        <option value="source" <?php selected( $vod_quality, 'source' ); ?>><?php esc_html_e( '1080p / Source Quality (Direct Stream Copy - 0% CPU)', 'yetustream' ); ?></option>
+                                        <option value="720p" <?php selected( $vod_quality, '720p' ); ?>><?php esc_html_e( '720p HD (Balanced Quality & Storage)', 'yetustream' ); ?></option>
+                                        <option value="480p" <?php selected( $vod_quality, '480p' ); ?>><?php esc_html_e( '480p SD (Optimized for Low Bandwidth & Small Disk Size)', 'yetustream' ); ?></option>
+                                    </select>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Source quality copies the raw incoming stream with zero CPU transcoding overhead. 720p/480p utilize FFmpeg on the VPS.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <!-- 12. Margem de Tolerância na Desconexão (Grace Period) -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_record_grace_period"><strong><?php esc_html_e( 'Disconnect Grace Period', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="number" id="ssl_record_grace_period" name="ssl_record_grace_period" value="<?php echo esc_attr( $vod_grace_min ); ?>" min="1" max="60" step="1" class="small-text" />
+                                        <span><?php esc_html_e( 'minutes (Default: 10 minutes)', 'yetustream' ); ?></span>
+                                    </div>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'If OBS Studio or the stadium camera disconnects, WordPress waits this long before marking the match as "Ended", allowing operators to recover from temporary network drops.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <!-- 13. URL Base Pública das Gravações -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_recordings_base_url"><strong><?php esc_html_e( 'Recordings Public URL Base', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <input type="text" id="ssl_recordings_base_url" name="ssl_recordings_base_url" value="<?php echo esc_attr( $vod_base_url ); ?>" class="regular-text code" style="width: 100%; max-width: 460px;" />
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'The public HTTPS path where Nginx exposes the /recordings/ folder. Example: https://live.bolayetu.com/recordings', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <!-- 14. Transição Automática de Estado para VoD -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_auto_switch_vod"><strong><?php esc_html_e( 'Auto-Publish VoD Replay', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <label>
+                                        <input type="checkbox" id="ssl_auto_switch_vod" name="ssl_auto_switch_vod" value="1" <?php checked( $vod_auto_sw, true ); ?> />
+                                        <?php esc_html_e( 'Automatically populate VoD URL and switch match status to "Ended" when the final recording segment is finalized.', 'yetustream' ); ?>
+                                    </label>
+                                </td>
+                            </tr>
+
+                            <!-- 15. Destino de Armazenamento (Local vs Nuvem S3/R2) -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_vod_storage_driver"><strong><?php esc_html_e( 'VoD Storage Driver', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <select id="ssl_vod_storage_driver" name="ssl_vod_storage_driver" style="width: 100%; max-width: 460px;">
+                                        <option value="local" <?php selected( $vod_driver, 'local' ); ?>><?php esc_html_e( 'Local VPS Storage (/recordings/ served via Nginx)', 'yetustream' ); ?></option>
+                                        <option value="s3" <?php selected( $vod_driver, 's3' ); ?>><?php esc_html_e( 'Cloud Storage (Cloudflare R2 / AWS S3 / MinIO)', 'yetustream' ); ?></option>
+                                    </select>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Choose where recordings are archived and streamed to viewers.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <!-- 16. Configuração S3 / Cloudflare R2 (Exibido quando driver for s3) -->
+                            <tr id="ssl-s3-config-row" style="<?php echo ( 's3' === $vod_driver ) ? '' : 'display: none;'; ?>">
+                                <th scope="row">
+                                    <label><strong><?php esc_html_e( 'Cloud S3 / R2 Parameters', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; max-width: 520px; display: flex; flex-direction: column; gap: 10px;">
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 2px;">
+                                                <?php esc_html_e( 'S3 Endpoint URL:', 'yetustream' ); ?>
+                                            </label>
+                                            <input type="text" name="ssl_s3_endpoint" value="<?php echo esc_attr( $s3_endpoint ); ?>" placeholder="Ex: https://<accountid>.r2.cloudflarestorage.com" class="widefat code" />
+                                        </div>
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 2px;">
+                                                <?php esc_html_e( 'Bucket Name:', 'yetustream' ); ?>
+                                            </label>
+                                            <input type="text" name="ssl_s3_bucket" value="<?php echo esc_attr( $s3_bucket ); ?>" placeholder="Ex: yetustream-recordings" class="widefat" />
+                                        </div>
+                                        <div style="display: flex; gap: 10px;">
+                                            <div style="flex: 1;">
+                                                <label style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 2px;">
+                                                    <?php esc_html_e( 'Access Key ID:', 'yetustream' ); ?>
+                                                </label>
+                                                <input type="text" name="ssl_s3_access_key" value="<?php echo esc_attr( $s3_access_key ); ?>" class="widefat code" />
+                                            </div>
+                                            <div style="flex: 1;">
+                                                <label style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 2px;">
+                                                    <?php esc_html_e( 'Secret Access Key:', 'yetustream' ); ?>
+                                                </label>
+                                                <input type="password" name="ssl_s3_secret_key" value="<?php echo esc_attr( $s3_secret_key ); ?>" class="widefat code" />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 2px;">
+                                                <?php esc_html_e( 'Public CDN / Custom Domain for Playback:', 'yetustream' ); ?>
+                                            </label>
+                                            <input type="text" name="ssl_s3_public_domain" value="<?php echo esc_attr( $s3_domain ); ?>" placeholder="Ex: https://vod.bolayetu.com" class="widefat" />
+                                        </div>
+                                    </div>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Compatible with Cloudflare R2 (zero egress fees), Amazon AWS S3, Wasabi, or MinIO.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <!-- 17. Retenção de Gravações na VPS -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_record_retention_days"><strong><?php esc_html_e( 'Local Retention Period', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="number" id="ssl_record_retention_days" name="ssl_record_retention_days" value="<?php echo esc_attr( $vod_retention ); ?>" min="1" max="365" step="1" class="small-text" />
+                                        <span><?php esc_html_e( 'days (Default: 30 days)', 'yetustream' ); ?></span>
+                                    </div>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'MediaMTX automatically removes recordings older than this from the VPS disk to prevent storage exhaustion.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
                         </table>
 
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0;">
@@ -592,6 +892,19 @@ class SSL_Settings {
     "path": "demo_channel",
     "query": "key=YOUR_STREAM_KEY_HERE"
   }'</textarea>
+                    </div>
+
+                    <!-- Card Webhook Gravação VoD -->
+                    <div style="background: #f0fdf4; padding: 22px; border: 1px solid #bbf7d0; border-radius: 8px;">
+                        <h3 style="margin-top: 0; color: #166534; font-size: 16px;">
+                            📹 <?php esc_html_e( 'VoD Recording Webhook', 'yetustream' ); ?>
+                        </h3>
+                        <p style="font-size: 13px; color: #15803d; line-height: 1.5;">
+                            <?php esc_html_e( 'Used by MediaMTX in runOnRecordSegmentComplete to automatically populate match replays:', 'yetustream' ); ?>
+                        </p>
+                        <div style="background: #0f172a; color: #4ade80; padding: 12px 14px; border-radius: 6px; font-family: monospace; font-size: 12px; word-break: break-all; margin-bottom: 16px; border-left: 4px solid #4ade80;">
+                            <?php echo esc_html( $record_webhook ); ?>
+                        </div>
                     </div>
 
                     <!-- Card Arquitetura Hospedagem Partilhada + VPS -->
@@ -735,6 +1048,15 @@ class SSL_Settings {
                             deactivateBtn.disabled = false;
                         }
                     });
+                });
+            }
+
+            // 3. Toggle do Bloco de Configuração S3 / Cloudflare R2
+            var driverSelect = document.getElementById('ssl_vod_storage_driver');
+            var s3ConfigRow = document.getElementById('ssl-s3-config-row');
+            if (driverSelect && s3ConfigRow) {
+                driverSelect.addEventListener('change', function() {
+                    s3ConfigRow.style.display = (this.value === 's3') ? '' : 'none';
                 });
             }
         })();

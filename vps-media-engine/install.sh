@@ -296,12 +296,52 @@ server {
         }
     }
 
-    # 3. Fallback de Segurança para mídias solicitadas na raiz
-    location ~* \.(m3u8|m4s|ts|mp4)$ {
+    # 3. Distribuição de Ficheiros Gravados / VoD Replays
+    location /recordings/ {
+        alias $INSTALL_DIR/recordings/;
+        autoindex off;
+        add_header Accept-Ranges bytes;
+        add_header Access-Control-Allow-Origin * always;
+        add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "*" always;
+        add_header Access-Control-Expose-Headers "Content-Length, Content-Range" always;
+        add_header Cache-Control "public, max-age=86400" always;
+
+        if (\$request_method = 'OPTIONS') {
+            return 204;
+        }
+    }
+
+    # 4. Proxy para MediaMTX Playback Server API (:9996)
+    location ~ ^/playback(/?)(.*)$ {
+        proxy_pass http://127.0.0.1:9996/\$2\$is_args\$args;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        add_header Access-Control-Allow-Origin * always;
+    }
+
+    # 5. Endpoint de Métricas de Audiência em Tempo Real (MediaMTX Metrics API)
+    location ~ ^/api/metrics/(.*)$ {
+        limit_except GET HEAD { deny all; }
+        proxy_pass http://127.0.0.1:9997/v3/\$1\$is_args\$args;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        add_header Access-Control-Allow-Origin * always;
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+    }
+
+    # 6. Fallback de Segurança para mídias solicitadas na raiz (exclui mp4 para permitir VoD)
+    location ~* \.(m3u8|m4s|ts)$ {
         rewrite ^/(.*)$ /hls/\$1 permanent;
     }
 
-    # 4. Boas-vindas / Health Check
+    # 7. Boas-vindas / Health Check
     location = / {
         default_type text/html;
         return 200 '<!DOCTYPE html><html><head><meta charset="utf-8"><title>YetuStream Media Engine</title><style>body{background:#090d16;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}div{text-align:center;padding:40px;background:#131d2e;border:1px solid #1e293b;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.4);}h1{color:#38bdf8;margin:0 0 10px;}p{color:#94a3b8;margin:5px 0;}code{background:#1e293b;color:#38bdf8;padding:2px 8px;border-radius:4px;}</style></head><body><div><h1>📡 YetuStream Media Plane</h1><p>Motor de streaming desportivo ativo e operacional.</p><p>HLS: <code>/hls/&lt;canal&gt;/index.m3u8</code></p><p>WebRTC: <code>/webrtc/&lt;canal&gt;/publish</code></p></div></body></html>';
@@ -344,6 +384,9 @@ WP_AUTH_URL=$WP_AUTH_URL
 DOMAIN=$DOMAIN
 EOF
 
+# URL do Webhook de Gravação Concluída
+WP_REC_COMPLETE_URL="${WP_AUTH_URL%/auth}/recording-complete"
+
 # Gera o mediamtx.yml com buffers perfeitos
 cat << EOF > "$INSTALL_DIR/mediamtx.yml"
 ###############################################
@@ -357,6 +400,8 @@ logDestinations: [stdout]
 authMethod: http
 authHTTPAddress: $WP_AUTH_URL
 authHTTPExclude:
+  - action: api
+    path: ""
   - action: playback
     path: ""
 
@@ -384,21 +429,24 @@ webrtcAllowOrigin: "*"
 webrtcLocalUDPAddress: :8189
 webrtcIPsFromInterfaces: yes
 
-# RTSP desativado por padrão
-rtsp: no
+# Servidor de Playback de Gravações VoD (:9996)
+playback: yes
+playbackAddress: :9996
+playbackAllowOrigins: ['*']
 
 # Caminhos de Gravação e Ingestão
 paths:
   all_others:
-    record: no
-
-  "~^jogo_.*$":
     record: yes
-    recordPath: /recordings/%path_%Y-%m-%d_%H-%M-%S.mp4
+    recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f_%z
     recordFormat: fmp4
-    recordPartDuration: 2s
-    recordSegmentDuration: 30m
-    recordDeleteAfter: 7d
+    recordPartDuration: 1s
+    recordSegmentDuration: 4h
+    recordDeleteAfter: 30d
+    runOnRecordSegmentComplete: >-
+      sh -c 'wget -qO- --timeout=10 --post-data="{\"path\":\"$MTX_PATH\",\"segment_path\":\"$MTX_SEGMENT_PATH\",\"duration\":\"$MTX_SEGMENT_DURATION\"}" --header="Content-Type: application/json" "$WP_REC_COMPLETE_URL" || true'
+    runOnUnavailable: >-
+      sh -c 'wget -qO- --timeout=5 --post-data="{\"action\":\"unpublish\",\"path\":\"$MTX_PATH\"}" --header="Content-Type: application/json" "$WP_AUTH_URL" || true'
 EOF
 
 echo -e "\n${BLUE}[7/7] A inicializar contentores com Docker Compose...${NC}"
@@ -412,7 +460,8 @@ echo "==========================================================================
 echo -e "Copie e cole estas credenciais no Assistente do WordPress (YetuStream Setup):"
 echo -e "  1. URL de Ingestão RTMP:       ${YELLOW}rtmp://$DOMAIN:1935${NC}"
 echo -e "  2. URL de Saída HLS / LL-HLS:  ${YELLOW}https://$DOMAIN/hls${NC}"
-echo -e "  3. URL WebRTC (WHEP / WHIP):   ${YELLOW}https://$DOMAIN/webrtc${NC}\n"
+echo -e "  3. URL WebRTC (WHEP / WHIP):   ${YELLOW}https://$DOMAIN/webrtc${NC}"
+echo -e "  4. URL de Gravações VoD:       ${YELLOW}https://$DOMAIN/recordings${NC}\n"
 echo -e "🔍 ${CYAN}Para monitorizar o streaming em tempo real na VPS:${NC}"
 echo -e "   cd $INSTALL_DIR && docker compose logs -f\n"
 echo -e "🧪 ${CYAN}Teste rápido de conectividade:${NC}"

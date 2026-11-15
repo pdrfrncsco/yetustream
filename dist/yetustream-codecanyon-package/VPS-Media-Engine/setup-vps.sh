@@ -61,7 +61,7 @@ echo -e "\n${BLUE}[4/7] A gerar Certificado SSL Let's Encrypt para $DOMAIN...${N
 systemctl stop nginx || true
 certbot certonly --standalone -d "$DOMAIN" --non-interactive --agree-tos -m "$SSL_EMAIL" --pre-hook "systemctl stop nginx || true"
 
-echo -e "\n${BLUE}[5/7] A configurar Nginx Reverse Proxy...${NC}"
+echo -e "\n${BLUE}[5/7] A configurar Nginx Reverse Proxy com Auth Proxy...${NC}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NGINX_CONF_TEMPLATE="$SCRIPT_DIR/nginx/yetustream.conf"
 NGINX_TARGET="/etc/nginx/sites-available/yetustream.conf"
@@ -71,7 +71,9 @@ if [ ! -f "$NGINX_CONF_TEMPLATE" ]; then
     exit 1
 fi
 
-sed "s/DOMAIN_NAME/$DOMAIN/g" "$NGINX_CONF_TEMPLATE" > "$NGINX_TARGET"
+WP_HOST=$(echo "$WP_AUTH_URL" | awk -F[/:] '{print $4}')
+
+sed "s|DOMAIN_NAME|$DOMAIN|g; s|WP_AUTH_URL_RAW|$WP_AUTH_URL|g; s|WP_HOST_RAW|$WP_HOST|g" "$NGINX_CONF_TEMPLATE" > "$NGINX_TARGET"
 
 # Ativa o site no Nginx
 ln -sf "$NGINX_TARGET" /etc/nginx/sites-enabled/yetustream.conf
@@ -113,8 +115,8 @@ systemctl enable nginx
 echo -e "\n${BLUE}[6/7] A configurar MediaMTX e Docker Compose...${NC}"
 cd "$SCRIPT_DIR"
 
-# Atualiza authHTTPAddress no mediamtx.yml
-sed -i "s|authHTTPAddress: .*|authHTTPAddress: $WP_AUTH_URL|g" "$SCRIPT_DIR/mediamtx.yml"
+# Atualiza authHTTPAddress no mediamtx.yml apontando para o auth-proxy local (Bypass ModSecurity)
+sed -i "s|authHTTPAddress: .*|authHTTPAddress: https://$DOMAIN/auth-proxy|g" "$SCRIPT_DIR/mediamtx.yml"
 
 # Cria ficheiro .env para o Compose
 cat <<EOF > "$SCRIPT_DIR/.env"

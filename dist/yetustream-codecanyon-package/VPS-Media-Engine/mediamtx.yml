@@ -13,6 +13,11 @@ logDestinations: [stdout]
 # Se o WordPress responder HTTP 200, a transmissão é autorizada.
 authMethod: http
 authHTTPAddress: https://seusite.com/wp-json/yetustream/v1/auth
+authHTTPExclude:
+  - action: api
+    path: ""
+  - action: playback
+    path: ""
 
 # ------------------------------------------------------------------------------
 # 2. Ingestão RTMP (:1935) — OBS Studio, vMix, Encoders de Hardware
@@ -46,17 +51,29 @@ api: yes
 apiAddress: :9997
 
 # ------------------------------------------------------------------------------
-# 6. Gravação Opcional de Jogos (VOD / Arquivo)
+# 5.1 Servidor Interno de Playback de Gravações (:9996)
+# ------------------------------------------------------------------------------
+playback: yes
+playbackAddress: :9996
+playbackAllowOrigins: ['*']
+
+# ------------------------------------------------------------------------------
+# 6. Gravação Automática de Jogos (VOD / Arquivo)
 # ------------------------------------------------------------------------------
 paths:
   all_others:
-    # Webhook opcional disparado quando o OBS Studio encerra a transmissão:
-    # runOnUnpublish: curl -s -X POST https://seusite.com/wp-json/yetustream/v1/auth -H "Content-Type: application/json" -d '{"action":"unpublish","path":"$MTX_PATH"}'
-    #
-    # Para ativar gravação automática em formato fmp4 sem risco de corrupção:
-    # record: yes
-    # recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S
-    # recordFormat: fmp4
-    # recordPartDuration: 1s
-    # recordSegmentDuration: 1h
-    # recordDeleteAfter: 7d
+    # Gravação contínua e segura em Fragmented MP4 (fmp4) sem risco de corrupção
+    record: yes
+    recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f_%z
+    recordFormat: fmp4
+    recordPartDuration: 1s
+    recordSegmentDuration: 4h
+    recordDeleteAfter: 30d
+
+    # Notifica o WordPress assim que a gravação for concluída
+    runOnRecordSegmentComplete: >-
+      sh -c 'wget -qO- --timeout=10 --post-data="{\"path\":\"$MTX_PATH\",\"segment_path\":\"$MTX_SEGMENT_PATH\",\"duration\":\"$MTX_SEGMENT_DURATION\"}" --header="Content-Type: application/json" "${MTX_AUTHHTTPADDRESS%/auth}/recording-complete" || true'
+
+    # Webhook disparado quando o OBS Studio encerra a transmissão (margem de 10 minutos gerida no WordPress)
+    runOnUnavailable: >-
+      sh -c 'wget -qO- --timeout=5 --post-data="{\"action\":\"unpublish\",\"path\":\"$MTX_PATH\"}" --header="Content-Type: application/json" "$MTX_AUTHHTTPADDRESS" || true'
