@@ -91,6 +91,43 @@ O MediaMTX grava todas as transmissões em **Fragmented MP4 (fMP4)** na pasta `/
 
 ---
 
+## 👁️ Contador de Espectadores Reais (Métricas MediaMTX & Nginx)
+
+O YetuStream Pro v1.8.0 inclui medição de audiência híbrida em tempo real combinando sessões ativas de rede no MediaMTX com heartbeats dos players dos navegadores:
+
+1. **Proxy Reverso Nginx (`/api/metrics/`):**
+   Encaminha pedidos seguros de leitura para a API interna do MediaMTX na porta `:9997`:
+   ```nginx
+   location ~ ^/api/metrics/(.*)$ {
+       limit_except GET HEAD { deny all; }
+       proxy_pass http://127.0.0.1:9997/v3/$1$is_args$args;
+       proxy_http_version 1.1;
+       proxy_set_header Host $host;
+       proxy_set_header X-Real-IP $remote_addr;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+       add_header Access-Control-Allow-Origin * always;
+       add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+   }
+   ```
+
+2. **Isenção de Autenticação (`authHTTPExclude`):**
+   No `mediamtx.yml`, a API interna de métricas está isenta de autenticação via webhook para prevenir erros `401 Unauthorized`:
+   ```yaml
+   authHTTPExclude:
+     - action: api
+       path: ""
+     - action: playback
+       path: ""
+   ```
+
+3. **Como Testar as Métricas:**
+   - **Local na VPS:** `curl -s http://127.0.0.1:9997/v3/paths/list`
+   - **Via Nginx (Subdomínio Real):** `curl -s https://live.seusite.com/api/metrics/paths/list`
+     *(Nota: Em servidores com múltiplos domínios virtuais, fazer curl para `http://127.0.0.1` sem cabeçalho Host cai no site padrão do Ubuntu e retorna 404. Teste sempre através do seu subdomínio de streaming configurado).*
+
+---
+
 ## 🧪 Testar a Transmissão e Gravações
 
 ### Teste Rápido sem OBS Studio (Direto na VPS):
