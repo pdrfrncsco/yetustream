@@ -27,6 +27,8 @@ class SSL_API {
      */
     public function __construct() {
         add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+        add_action( 'yetustream_disconnect_check', array( $this, 'process_disconnect_check' ) );
+        add_action( 'ssl_upload_recording_to_cloud', array( $this, 'process_cloud_upload' ), 10, 3 );
     }
 
     /**
@@ -45,6 +47,20 @@ class SSL_API {
 
             // 2. Consulta pública de placar, cronómetro e eventos em tempo real (Polling frontend)
             register_rest_route( $ns, '/score/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::READABLE, // GET
+                'callback'            => array( $this, 'get_score' ),
+                'permission_callback' => '__return_true',
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
+            // 2.1 Rota de compatibilidade retroativa para temas e integrações (/event/{id})
+            register_rest_route( $ns, '/event/(?P<id>\d+)', array(
                 'methods'             => WP_REST_Server::READABLE, // GET
                 'callback'            => array( $this, 'get_score' ),
                 'permission_callback' => '__return_true',
@@ -113,6 +129,20 @@ class SSL_API {
                 ),
             ) );
 
+            // 7. Atualização das Estatísticas da Partida (Posse, Remates, Cantos, Faltas)
+            register_rest_route( $ns, '/operator/stats/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'update_stats' ),
+                'permission_callback' => array( $this, 'check_operator_permission' ),
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
             // 7. Gestão de Sets (Voleibol)
             register_rest_route( $ns, '/operator/set/(?P<id>\d+)', array(
                 'methods'             => WP_REST_Server::CREATABLE, // POST
@@ -125,6 +155,13 @@ class SSL_API {
                         },
                     ),
                 ),
+            ) );
+
+            // 8. Webhook de Gravação Concluída (MediaMTX runOnRecordSegmentComplete)
+            register_rest_route( $ns, '/recording-complete', array(
+                'methods'             => WP_REST_Server::CREATABLE, // POST
+                'callback'            => array( $this, 'handle_recording_complete' ),
+                'permission_callback' => '__return_true',
             ) );
         }
     }
@@ -227,6 +264,11 @@ class SSL_API {
                     'message' => __( 'Invalid MediaMTX webhook secret.', 'yetustream' ),
                 ), 401 );
             }
+        }
+
+        // Autorizar chamadas de API interna do MediaMTX (healthcheck / metrics)
+        if ( 'api' === $action ) {
+            return new WP_REST_Response( array( 'status' => 'OK' ), 200 );
         }
 
         // Validação de Leitura / Playback (HLS & WebRTC WHEP)
@@ -383,6 +425,8 @@ class SSL_API {
 
             // Atualização automática de status para 'live' (mesmo que o jogo estivesse anteriormente 'ended' ou 'scheduled')
             update_post_meta( $event_id, '_ssl_event_status', 'live' );
+            update_post_meta( $event_id, '_ssl_last_disconnect_at', 0 );
+            wp_clear_scheduled_hook( 'yetustream_disconnect_check', array( $event_id ) );
 
             return new WP_REST_Response( array(
                 'status'   => 'OK',
@@ -393,9 +437,46 @@ class SSL_API {
 
         // Desconexão do Encoder (OBS Studio desconectou)
         if ( 'unpublish' === $action ) {
+            $raw_path = trim( $path, '/' );
+            if ( strpos( $raw_path, '?' ) !== false ) {
+                list( $raw_path, ) = explode( '?', $raw_path, 2 );
+            }
+            $clean_path      = preg_replace( '#^(live|stream)/#', '', $raw_path );
+            $slugs_to_search = array_unique( array_filter( array( $raw_path, $clean_path ) ) );
+
+            $events = get_posts( array(
+                'post_type'      => 'sport_event',
+                'posts_per_page' => 1,
+                'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+                'meta_query'     => array(
+                    array(
+                        'key'     => '_ssl_channel_slug',
+                        'value'   => $slugs_to_search,
+                        'compare' => 'IN',
+                    ),
+                ),
+            ) );
+
+            if ( ! empty( $events ) ) {
+                $event_id     = $events[0]->ID;
+                $grace_period = (int) get_option( 'ssl_record_grace_period', 10 );
+                update_post_meta( $event_id, '_ssl_last_disconnect_at', time() );
+
+                // Cancela agendamento anterior e cria novo com a margem configurada (padrão: 10 minutos)
+                wp_clear_scheduled_hook( 'yetustream_disconnect_check', array( $event_id ) );
+                wp_schedule_single_event( time() + ( $grace_period * MINUTE_IN_SECONDS ), 'yetustream_disconnect_check', array( $event_id ) );
+
+                return new WP_REST_Response( array(
+                    'status'       => 'OK',
+                    'event_id'     => $event_id,
+                    'grace_period' => $grace_period,
+                    'message'      => sprintf( __( 'Stream disconnect logged. Match will transition to ended in %d minutes if not reconnected.', 'yetustream' ), $grace_period ),
+                ), 200 );
+            }
+
             return new WP_REST_Response( array(
                 'status'  => 'OK',
-                'message' => __( 'Stream disconnect logged.', 'yetustream' ),
+                'message' => __( 'Stream disconnect logged for unknown channel.', 'yetustream' ),
             ), 200 );
         }
 
@@ -403,6 +484,162 @@ class SSL_API {
             'error'   => 'Unsupported action',
             'message' => __( 'Unsupported stream action.', 'yetustream' ),
         ), 401 );
+    }
+
+    /**
+     * Webhook chamado pelo MediaMTX quando um segmento gravado é finalizado (runOnRecordSegmentComplete)
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_recording_complete( WP_REST_Request $request ): WP_REST_Response {
+        $params = $request->get_json_params() ?: $request->get_params();
+
+        // Verificação opcional de Segredo de Webhook (Header X-MediaMTX-Secret ou parâmetro secret)
+        $configured_secret = (string) get_option( 'ssl_webhook_secret', '' );
+        if ( ! empty( $configured_secret ) ) {
+            $received_secret = $request->get_header( 'x-mediamtx-secret' ) ?: $request->get_param( 'secret' );
+            if ( empty( $received_secret ) || ! hash_equals( $configured_secret, (string) $received_secret ) ) {
+                return new WP_REST_Response( array(
+                    'error'   => 'Invalid webhook secret',
+                    'message' => __( 'Invalid MediaMTX webhook secret.', 'yetustream' ),
+                ), 401 );
+            }
+        }
+
+        $raw_path     = isset( $params['path'] ) ? sanitize_text_field( $params['path'] ) : '';
+        $segment_path = isset( $params['segment_path'] ) ? sanitize_text_field( $params['segment_path'] ) : '';
+        $duration     = isset( $params['duration'] ) ? floatval( $params['duration'] ) : 0;
+
+        $clean_path = preg_replace( '#^(live|stream)/#', '', trim( $raw_path, '/' ) );
+
+        if ( empty( $clean_path ) || empty( $segment_path ) ) {
+            return new WP_REST_Response( array(
+                'error'   => 'Missing required parameters',
+                'message' => __( 'Missing path or segment_path parameter.', 'yetustream' ),
+            ), 400 );
+        }
+
+        $slugs_to_search = array_unique( array_filter( array( $raw_path, $clean_path ) ) );
+
+        $events = get_posts( array(
+            'post_type'      => 'sport_event',
+            'posts_per_page' => 1,
+            'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+            'meta_query'     => array(
+                array(
+                    'key'     => '_ssl_channel_slug',
+                    'value'   => $slugs_to_search,
+                    'compare' => 'IN',
+                ),
+            ),
+        ) );
+
+        if ( empty( $events ) ) {
+            return new WP_REST_Response( array(
+                'error'   => 'Event not found',
+                'message' => sprintf( __( 'No event found with slug %s', 'yetustream' ), esc_html( $clean_path ) ),
+            ), 404 );
+        }
+
+        $event_id = $events[0]->ID;
+
+        // Normalizar caminho relativo para a URL pública (extrair o nome do ficheiro)
+        // O ficheiro é gravado em: /recordings/%path/%Y-%m-%d_...mp4
+        $filename = basename( $segment_path );
+        $rel_path = trim( $clean_path, '/' ) . '/' . $filename;
+
+        $driver = get_option( 'ssl_vod_storage_driver', 'local' );
+        if ( 's3' === $driver ) {
+            $s3_domain = get_option( 'ssl_s3_public_domain', '' );
+            if ( ! empty( $s3_domain ) ) {
+                $public_vod_url = rtrim( $s3_domain, '/' ) . '/' . $rel_path;
+            } else {
+                $base_url       = get_option( 'ssl_recordings_base_url', 'https://live.bolayetu.com/recordings' );
+                $public_vod_url = rtrim( $base_url, '/' ) . '/' . $rel_path;
+            }
+            // Disparar ação de background para upload para S3 / Cloudflare R2
+            do_action( 'ssl_upload_recording_to_cloud', $event_id, $segment_path, $rel_path );
+        } else {
+            $base_url       = get_option( 'ssl_recordings_base_url', 'https://live.bolayetu.com/recordings' );
+            $public_vod_url = rtrim( $base_url, '/' ) . '/' . $rel_path;
+        }
+
+        update_post_meta( $event_id, '_ssl_vod_replay_url', esc_url_raw( $public_vod_url ) );
+        update_post_meta( $event_id, '_ssl_vod_duration', round( $duration ) );
+        update_post_meta( $event_id, '_ssl_vod_file_path', $segment_path );
+
+        // Se auto switch estiver ativo e o evento estiver live ou agendado
+        $auto_switch = ( '0' !== get_option( 'ssl_auto_switch_vod', '1' ) );
+        if ( $auto_switch ) {
+            update_post_meta( $event_id, '_ssl_event_status', 'ended' );
+            update_post_meta( $event_id, '_ssl_match_period', __( 'Ended', 'yetustream' ) );
+            update_post_meta( $event_id, '_ssl_clock_status', 'stopped' );
+        }
+
+        // Registar evento no log
+        $events_json   = get_post_meta( $event_id, '_ssl_events_log', true ) ?: '[]';
+        $events_list   = json_decode( $events_json, true ) ?: array();
+        $events_list[] = array(
+            'id'        => 'rec_' . time(),
+            'minute'    => 90,
+            'seconds'   => 0,
+            'stoppage'  => 0,
+            'type'      => 'vod_ready',
+            'team'      => 'system',
+            'player'    => '',
+            'desc'      => __( 'Match recording archived and available as VoD Replay.', 'yetustream' ),
+            'timestamp' => time(),
+        );
+        update_post_meta( $event_id, '_ssl_events_log', wp_json_encode( $events_list ) );
+
+        return new WP_REST_Response( array(
+            'success'   => true,
+            'event_id'  => $event_id,
+            'vod_url'   => $public_vod_url,
+            'duration'  => round( $duration ),
+            'status'    => get_post_meta( $event_id, '_ssl_event_status', true ),
+            'message'   => __( 'Recording segment registered and VoD URL updated successfully.', 'yetustream' ),
+        ), 200 );
+    }
+
+    /**
+     * Executa a verificação após a margem configurada (padrão: 10 minutos) de desconexão
+     * Se o operador não reconectou, transita status para 'ended'
+     *
+     * @param int $event_id
+     */
+    public function process_disconnect_check( $event_id ): void {
+        $event_id = absint( $event_id );
+        if ( ! $event_id ) {
+            return;
+        }
+
+        $current_status = get_post_meta( $event_id, '_ssl_event_status', true );
+        if ( 'live' !== $current_status ) {
+            return;
+        }
+
+        $last_disc = (int) get_post_meta( $event_id, '_ssl_last_disconnect_at', true );
+        $grace_min = (int) get_option( 'ssl_record_grace_period', 10 );
+
+        // Se desconectou há pelo menos ($grace_min - 0.5) minutos e não voltou
+        if ( $last_disc > 0 && ( time() - $last_disc ) >= ( ( $grace_min * MINUTE_IN_SECONDS ) - 30 ) ) {
+            update_post_meta( $event_id, '_ssl_event_status', 'ended' );
+            update_post_meta( $event_id, '_ssl_match_period', __( 'Ended', 'yetustream' ) );
+            update_post_meta( $event_id, '_ssl_clock_status', 'stopped' );
+        }
+    }
+
+    /**
+     * Hook de background para upload para Cloudflare R2 ou AWS S3
+     *
+     * @param int $event_id
+     * @param string $local_path
+     * @param string $rel_path
+     */
+    public function process_cloud_upload( $event_id, $local_path, $rel_path ): void {
+        do_action( 'yetustream_cloud_uploaded', $event_id, $rel_path );
     }
 
     /**
@@ -432,40 +669,55 @@ class SSL_API {
         $sets_json      = get_post_meta( $post_id, '_ssl_sets_score', true ) ?: '{"home":0,"away":0,"current_set":1,"history":[]}';
         $sets_score     = json_decode( $sets_json, true ) ?: array( 'home' => 0, 'away' => 0, 'current_set' => 1, 'history' => array() );
 
-        // Cálculo de Espectadores ao Vivo (MediaMTX Readers + Prova Social)
+        // Cálculo de Espectadores ao Vivo (Motor Híbrido: Heartbeat + MediaMTX + Prova Social)
+        $client_id = sanitize_text_field( $request->get_header( 'x-yetu-client-id' ) ?: $request->get_param( 'client_id' ) );
+        if ( empty( $client_id ) && isset( $_SERVER['REMOTE_ADDR'] ) ) {
+            $client_id = md5( ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) . ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+        }
+
         $viewers_count = 0;
         if ( 'live' === $event_status ) {
+            // 1. Sempre registar o heartbeat do visitante conectado
+            $heartbeat_count = $this->register_viewer_heartbeat( $post_id, $client_id );
+
             $transient_key  = 'ssl_viewers_' . $post_id;
             $cached_viewers = get_transient( $transient_key );
 
             if ( false !== $cached_viewers ) {
                 $viewers_count = (int) $cached_viewers;
             } else {
-                $base_viewers = (int) get_option( 'ssl_viewers_base', 0 );
-                $multiplier   = (float) get_option( 'ssl_viewers_multiplier', 1.0 );
-                $real_readers = 0;
+                $engine        = get_option( 'ssl_viewers_engine', 'hybrid' );
+                $base_viewers  = (int) get_option( 'ssl_viewers_base', 0 );
+                $multiplier    = (float) get_option( 'ssl_viewers_multiplier', 1.0 );
+                $min_display   = (int) get_option( 'ssl_viewers_min_display', 1 );
+                $network_count = 0;
 
-                // Tentar consultar API interna do MediaMTX se configurada
-                $mediamtx_api = get_option( 'ssl_mediamtx_api_url', '' );
-                if ( ! empty( $mediamtx_api ) && ! empty( $channel_slug ) ) {
-                    $api_endpoint = rtrim( $mediamtx_api, '/' ) . '/v3/paths/get/' . $channel_slug;
-                    $resp = wp_remote_get( $api_endpoint, array( 'timeout' => 1 ) );
-                    if ( ! is_wp_error( $resp ) && 200 === wp_remote_retrieve_response_code( $resp ) ) {
-                        $body_data = json_decode( wp_remote_retrieve_body( $resp ), true );
-                        if ( isset( $body_data['readers'] ) && is_array( $body_data['readers'] ) ) {
-                            $real_readers = count( $body_data['readers'] );
-                        } elseif ( isset( $body_data['readerCount'] ) ) {
-                            $real_readers = (int) $body_data['readerCount'];
-                        }
+                // Consulta de sessões no MediaMTX se habilitado
+                if ( in_array( $engine, array( 'hybrid', 'mediamtx' ), true ) ) {
+                    $mediamtx_api = get_option( 'ssl_mediamtx_api_url', '' );
+                    if ( ! empty( $mediamtx_api ) && ! empty( $channel_slug ) ) {
+                        $network_count = $this->get_mediamtx_sessions_count( $mediamtx_api, $channel_slug );
                     }
                 }
 
-                $viewers_count = (int) round( ( $real_readers * $multiplier ) + $base_viewers );
-                if ( $viewers_count < 1 && $base_viewers > 0 ) {
-                    $viewers_count = $base_viewers;
+                // Seleção da audiência detectada segundo a arquitetura
+                if ( 'mediamtx' === $engine ) {
+                    $detected = $network_count;
+                } elseif ( 'heartbeat' === $engine ) {
+                    $detected = $heartbeat_count;
+                } else {
+                    // Híbrido: toma o maior valor entre sessões de rede e abas web ativas
+                    $detected = max( $network_count, $heartbeat_count );
                 }
 
-                // Cache de 3 segundos para proteger o WordPress e VPS sob picos de audiência
+                $viewers_count = (int) round( ( $detected * $multiplier ) + $base_viewers );
+
+                // Se inferior ao mínimo configurado (ou 0), oculta
+                if ( $viewers_count < $min_display ) {
+                    $viewers_count = 0;
+                }
+
+                // Cache dinâmico de 3 segundos para proteger o WordPress e a VPS sob picos
                 set_transient( $transient_key, $viewers_count, 3 );
             }
         }
@@ -507,7 +759,34 @@ class SSL_API {
             }
         }
 
-        $stream_url = $can_watch ? ( rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8' ) : '';
+        // Estatísticas do Jogo
+        $stats_json = get_post_meta( $post_id, '_ssl_match_stats', true ) ?: '{}';
+        $stats_data = json_decode( $stats_json, true ) ?: array(
+            'possession_home'      => 50,
+            'possession_away'      => 50,
+            'shots_home'           => 0,
+            'shots_away'           => 0,
+            'shots_on_target_home' => 0,
+            'shots_on_target_away' => 0,
+            'corners_home'         => 0,
+            'corners_away'         => 0,
+            'fouls_home'           => 0,
+            'fouls_away'           => 0,
+        );
+
+        // Escalações das Equipas
+        $lineups_home = get_post_meta( $post_id, '_ssl_lineups_home', true ) ?: '';
+        $lineups_away = get_post_meta( $post_id, '_ssl_lineups_away', true ) ?: '';
+
+        // Suporte VoD / Replay: se o jogo terminou e há gravação, substitui stream_url e expõe vod_url
+        $vod_url = (string) get_post_meta( $post_id, '_ssl_vod_replay_url', true );
+        $has_vod = ! empty( $vod_url );
+
+        if ( 'ended' === $event_status && $has_vod ) {
+            $stream_url = $can_watch ? $vod_url : '';
+        } else {
+            $stream_url = $can_watch ? ( rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8' ) : '';
+        }
 
         return new WP_REST_Response( array(
             'id'             => $post_id,
@@ -523,6 +802,13 @@ class SSL_API {
             'sets_score'     => $sets_score,
             'viewers_count'  => $viewers_count,
             'stream_url'     => $stream_url,
+            'vod_url'        => $vod_url,
+            'has_vod'        => $has_vod,
+            'stats'          => $stats_data,
+            'lineups'        => array(
+                'home' => $lineups_home,
+                'away' => $lineups_away,
+            ),
             'clock'          => array(
                 'status'      => $clock_status,
                 'minute'      => $clock_minute,
@@ -533,6 +819,44 @@ class SSL_API {
             ),
             'events'       => array_slice( $events_list, -35 ),
             'latest_event' => $latest_event,
+        ), 200 );
+    }
+
+    /**
+     * Atualização das estatísticas da partida via Consola do Operador
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function update_stats( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+
+        $stats = array(
+            'possession_home'      => isset( $params['possession_home'] ) ? min( 100, max( 0, absint( $params['possession_home'] ) ) ) : 50,
+            'possession_away'      => isset( $params['possession_away'] ) ? min( 100, max( 0, absint( $params['possession_away'] ) ) ) : 50,
+            'shots_home'           => isset( $params['shots_home'] ) ? absint( $params['shots_home'] ) : 0,
+            'shots_away'           => isset( $params['shots_away'] ) ? absint( $params['shots_away'] ) : 0,
+            'shots_on_target_home' => isset( $params['shots_on_target_home'] ) ? absint( $params['shots_on_target_home'] ) : 0,
+            'shots_on_target_away' => isset( $params['shots_on_target_away'] ) ? absint( $params['shots_on_target_away'] ) : 0,
+            'corners_home'         => isset( $params['corners_home'] ) ? absint( $params['corners_home'] ) : 0,
+            'corners_away'         => isset( $params['corners_away'] ) ? absint( $params['corners_away'] ) : 0,
+            'fouls_home'           => isset( $params['fouls_home'] ) ? absint( $params['fouls_home'] ) : 0,
+            'fouls_away'           => isset( $params['fouls_away'] ) ? absint( $params['fouls_away'] ) : 0,
+        );
+
+        update_post_meta( $post_id, '_ssl_match_stats', wp_json_encode( $stats ) );
+
+        return new WP_REST_Response( array(
+            'success' => true,
+            'message' => __( 'Match statistics updated successfully', 'yetustream' ),
+            'stats'   => $stats,
         ), 200 );
     }
 
@@ -822,5 +1146,117 @@ class SSL_API {
         }
 
         return new WP_REST_Response( array( 'error' => __( 'Invalid set action', 'yetustream' ) ), 400 );
+    }
+
+    /**
+     * Regista a presença de um espectador no jogo ao vivo via Heartbeat em memória (Transient)
+     *
+     * @param int $post_id
+     * @param string $client_id
+     * @return int Total de espectadores ativos nos últimos 15 segundos
+     */
+    private function register_viewer_heartbeat( int $post_id, string $client_id ): int {
+        if ( empty( $client_id ) ) {
+            return 0;
+        }
+
+        $now           = time();
+        $cutoff        = $now - 15; // Janela ativa de 15 segundos
+        $transient_key = 'ssl_hb_bucket_' . $post_id;
+        $bucket        = get_transient( $transient_key );
+
+        if ( ! is_array( $bucket ) ) {
+            $bucket = array();
+        }
+
+        // Se o cliente já foi registrado nos últimos 10s e o bucket não precisa de limpeza, economiza gravação
+        $needs_save = false;
+        if ( ! isset( $bucket[ $client_id ] ) || ( $now - $bucket[ $client_id ] ) >= 10 ) {
+            $bucket[ $client_id ] = $now;
+            $needs_save = true;
+        }
+
+        // Limpeza de clientes inativos (mais de 15s sem heartbeat)
+        foreach ( $bucket as $cid => $seen ) {
+            if ( $seen < $cutoff ) {
+                unset( $bucket[ $cid ] );
+                $needs_save = true;
+            }
+        }
+
+        if ( $needs_save ) {
+            set_transient( $transient_key, $bucket, 20 );
+        }
+
+        return count( $bucket );
+    }
+
+    /**
+     * Consulta as sessões de streaming de rede diretamente no MediaMTX (HLS + WebRTC)
+     *
+     * @param string $mediamtx_api
+     * @param string $channel_slug
+     * @return int
+     */
+    private function get_mediamtx_sessions_count( string $mediamtx_api, string $channel_slug ): int {
+        if ( empty( $mediamtx_api ) || empty( $channel_slug ) ) {
+            return 0;
+        }
+
+        $base_api       = rtrim( $mediamtx_api, '/' );
+        $clean_slug     = trim( $channel_slug, '/' );
+        $total_sessions = 0;
+
+        // Se a URL base já incluir o path específico ou custom metrics
+        if ( strpos( $base_api, '/api/metrics' ) !== false ) {
+            $hls_url = $base_api . '/hlssessions/list';
+        } elseif ( strpos( $base_api, '/v3' ) !== false ) {
+            $hls_url = $base_api . '/hlssessions/list';
+        } else {
+            $hls_url = $base_api . '/v3/hlssessions/list';
+        }
+
+        $headers = array( 'Accept' => 'application/json' );
+        $secret  = get_option( 'ssl_webhook_secret', '' ) ?: get_option( 'ssl_viewers_api_secret', '' );
+        if ( ! empty( $secret ) ) {
+            $headers['X-MediaMTX-Secret'] = $secret;
+        }
+
+        // 1. Tentar consultar hlssessions/list
+        $resp = wp_remote_get( $hls_url, array(
+            'timeout' => 1.5,
+            'headers' => $headers,
+        ) );
+
+        if ( ! is_wp_error( $resp ) && 200 === wp_remote_retrieve_response_code( $resp ) ) {
+            $data = json_decode( wp_remote_retrieve_body( $resp ), true );
+            if ( isset( $data['items'] ) && is_array( $data['items'] ) ) {
+                foreach ( $data['items'] as $session ) {
+                    $session_path = isset( $session['path'] ) ? trim( $session['path'], '/' ) : '';
+                    if ( $session_path === $clean_slug ) {
+                        $total_sessions++;
+                    }
+                }
+            } elseif ( isset( $data['itemCount'] ) ) {
+                $total_sessions += (int) $data['itemCount'];
+            }
+        } else {
+            // Fallback para paths/get/{channel_slug} se hlssessions não estiver disponível
+            $fallback_url = ( strpos( $base_api, '/v3' ) !== false ? $base_api : $base_api . '/v3' ) . '/paths/get/' . $clean_slug;
+            $resp_fb = wp_remote_get( $fallback_url, array(
+                'timeout' => 1.5,
+                'headers' => $headers,
+            ) );
+            if ( ! is_wp_error( $resp_fb ) && 200 === wp_remote_retrieve_response_code( $resp_fb ) ) {
+                $data_fb = json_decode( wp_remote_retrieve_body( $resp_fb ), true );
+                if ( isset( $data_fb['readers'] ) && is_array( $data_fb['readers'] ) ) {
+                    $total_sessions += count( $data_fb['readers'] );
+                } elseif ( isset( $data_fb['readerCount'] ) ) {
+                    $total_sessions += (int) $data_fb['readerCount'];
+                }
+            }
+        }
+
+        return $total_sessions;
     }
 }

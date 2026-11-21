@@ -2249,12 +2249,48 @@ msgstr "Vôlei"
 
 #: includes/class-ssl-shortcode.php:926
 msgid "Waiting for OBS or encoder signal... Reconnecting automatically."
-msgstr "Aguardando o sinal do OBS ou codificador... Reconectando automaticamente."
+msgstr "Breve interrupção no sinal da transmissão. Estamos restabelecendo a conexão — a transmissão retornará automaticamente."
 
 #: includes/class-ssl-shortcode.php:429
 #: includes/class-ssl-shortcode.php:925
 msgid "Waiting for the live stream signal..."
-msgstr "Aguardando o sinal da transmissão ao vivo..."
+msgstr "A transmissão ao vivo começará em instantes. Fique conosco!"
+
+msgid "Temporary signal interruption. Restoring live broadcast feed — please wait..."
+msgstr "Breve interrupção no sinal da transmissão. Estamos restabelecendo a conexão direta — por favor aguarde um momento."
+
+msgid "The live broadcast will begin shortly. Stay with us!"
+msgstr "A transmissão ao vivo começará em instantes. Fique conosco para acompanhar todas as emoções!"
+
+msgid "Broadcast ended. Thank you for watching with us!"
+msgstr "A transmissão desta partida terminou. Obrigado por ter assistido conosco!"
+
+msgid "Signal Interrupted"
+msgstr "Sinal Interrompido"
+
+msgid "Broadcast Starting Soon"
+msgstr "Transmissão em Breve"
+
+msgid "Broadcast Ended"
+msgstr "Transmissão Encerrada"
+
+msgid "Reconnecting Live Feed"
+msgstr "Restabelecendo Sinal"
+
+msgid "No need to refresh the page — playback will resume automatically."
+msgstr "Não precisa recarregar a página — o vídeo voltará automaticamente."
+
+msgid "Auto-reconnecting live stream..."
+msgstr "Restabelecendo sinal ao vivo..."
+
+msgid "Waiting for live signal from venue..."
+msgstr "Aguardando sinal direto do estádio..."
+
+msgid "Retry Now"
+msgstr "Tentar Reconectar"
+
+msgid "Checking signal..."
+msgstr "Verificando sinal..."
 
 #: includes/class-ssl-cpt.php:122
 msgid "Warning: Regenerating the stream key will immediately stop any active broadcast in OBS. Do you want to continue?"

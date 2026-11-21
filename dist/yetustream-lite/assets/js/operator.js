@@ -108,6 +108,11 @@
         const opCurrentSetBadge = document.getElementById('op-current-set-badge');
         const opSetsHistory = document.getElementById('op-sets-history');
 
+        // Audiência ao Vivo (Live Viewers)
+        const opViewersTag = document.getElementById('op-viewers-tag');
+        const opViewersCount = document.getElementById('op-viewers-count');
+        const scoreUrl = (restUrl ? (restUrl.replace(/\/operator\/?$/, '') + '/score/' + eventId) : '');
+
         // Mobile Thumb Dock DOM
         const dockHomeBtn = document.getElementById('op-dock-home-btn');
         const dockAwayBtn = document.getElementById('op-dock-away-btn');
@@ -768,5 +773,40 @@
                 }
             });
         }
+
+        // ----------------------------------------------------------------------
+        // 7. Polling de Audiência ao Vivo & Conectividade na Consola do Operador
+        // ----------------------------------------------------------------------
+        function pollOperatorStats() {
+            if (!scoreUrl) return;
+            fetch(scoreUrl)
+                .then(function(r) {
+                    if (!r.ok) throw new Error('Network error');
+                    return r.json();
+                })
+                .then(function(data) {
+                    if (connStatus) {
+                        connStatus.className = 'ssl-op-conn-dot connected';
+                        connStatus.title = getI18n('connectedToServer', 'Connected to server');
+                    }
+                    if (opViewersTag && opViewersCount) {
+                        const count = parseInt(data.viewers_count, 10) || 0;
+                        if (count > 0 && (data.event_status === 'live' || !data.event_status)) {
+                            opViewersTag.style.display = 'inline-flex';
+                            opViewersCount.textContent = count.toLocaleString();
+                        } else {
+                            opViewersTag.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(function() {
+                    if (connStatus) {
+                        connStatus.className = 'ssl-op-conn-dot disconnected';
+                        connStatus.title = getI18n('disconnectedFromServer', 'Connection lost, retrying...');
+                    }
+                });
+        }
+        setInterval(pollOperatorStats, 6000);
+        pollOperatorStats();
     });
 })();

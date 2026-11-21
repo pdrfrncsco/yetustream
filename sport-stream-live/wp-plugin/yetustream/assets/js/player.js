@@ -108,6 +108,17 @@
         const controlsCluster   = document.getElementById('ssl-controls-' + eventId) || (videoContainer ? videoContainer.querySelector('.ssl-floating-controls') : null);
         let bufferingSpinner    = document.getElementById('ssl-buffering-' + eventId) || (videoContainer ? videoContainer.querySelector('.ssl-buffering-spinner') : null);
 
+        // Elementos do Ecrã de Espera Desportivo
+        const waitingCard       = waitingOverlay ? waitingOverlay.querySelector('.ssl-waiting-card') : null;
+        const waitingBadge      = document.getElementById('ssl-waiting-badge-' + eventId);
+        const waitingBadgeText  = document.getElementById('ssl-waiting-badge-text-' + eventId);
+        const waitingMsgEl      = document.getElementById('ssl-waiting-msg-' + eventId);
+        const waitingHintEl     = document.getElementById('ssl-waiting-hint-' + eventId);
+        const reconnectNoticeEl = document.getElementById('ssl-reconnect-notice-' + eventId);
+        const reconnectTextEl   = document.getElementById('ssl-reconnect-text-' + eventId);
+        const retryBtn          = document.getElementById('ssl-retry-btn-' + eventId);
+        const waitingActionsEl  = document.getElementById('ssl-waiting-actions-' + eventId);
+
         const preliveUrl      = wrapper.getAttribute('data-prelive-url') || '';
         const preliveLoop     = (wrapper.getAttribute('data-prelive-loop') === '1');
         const sponsorDuration = parseInt(wrapper.getAttribute('data-sponsor-duration'), 10) || 0;
@@ -388,15 +399,92 @@
             }
         }
 
-        function showWaitingOverlay(message) {
+        function showWaitingOverlay(typeOrMessage, customMessage) {
             hideBuffering();
-            if (waitingOverlay) {
-                waitingOverlay.style.display = 'flex';
-                if (message) {
-                    const msgEl = document.getElementById('ssl-waiting-msg-' + eventId);
-                    if (msgEl) msgEl.textContent = message;
+            if (!waitingOverlay) return;
+
+            waitingOverlay.style.display = 'flex';
+
+            let mode = 'scheduled';
+            let msg = '';
+
+            // Detectar modo pretendido
+            if (typeOrMessage === 'interrupted' || typeOrMessage === 'error') {
+                mode = 'interrupted';
+                msg = customMessage || getI18n('waitingEncoderSignal', 'Temporary signal interruption. Restoring live broadcast feed — please wait...');
+            } else if (typeOrMessage === 'ended') {
+                mode = 'ended';
+                msg = customMessage || getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching with us!');
+            } else if (typeOrMessage === 'scheduled') {
+                mode = 'scheduled';
+                msg = customMessage || getI18n('waitingLiveSignal', 'The live broadcast will begin shortly. Stay with us!');
+            } else if (typeof typeOrMessage === 'string' && typeOrMessage) {
+                // String direta passada (compatibilidade retroativa)
+                const lower = typeOrMessage.toLowerCase();
+                if (lower.includes('ended') || lower.includes('terminada') || lower.includes('terminado') || currentStatus === 'ended') {
+                    mode = 'ended';
+                    msg = typeOrMessage;
+                } else if (currentStatus === 'live' || lower.includes('encoder') || lower.includes('obs') || lower.includes('interrup') || lower.includes('reconnect')) {
+                    mode = 'interrupted';
+                    // Se a mensagem contiver "OBS" ou "codificador" vindo de tradução técnica antiga, converte para mensagem amigável
+                    if (lower.includes('obs') || lower.includes('codificador')) {
+                        msg = getI18n('waitingEncoderSignal', 'Temporary signal interruption. Restoring live broadcast feed — please wait...');
+                    } else {
+                        msg = typeOrMessage;
+                    }
+                } else {
+                    mode = 'scheduled';
+                    msg = typeOrMessage;
+                }
+            } else {
+                // Chamada sem argumentos
+                if (currentStatus === 'ended') {
+                    mode = 'ended';
+                    msg = getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching with us!');
+                } else if (currentStatus === 'live') {
+                    mode = 'interrupted';
+                    msg = getI18n('waitingEncoderSignal', 'Temporary signal interruption. Restoring live broadcast feed — please wait...');
+                } else {
+                    mode = 'scheduled';
+                    msg = getI18n('waitingLiveSignal', 'The live broadcast will begin shortly. Stay with us!');
                 }
             }
+
+            // Atualizar o Badge de Estado
+            if (waitingBadge && waitingBadgeText) {
+                waitingBadge.classList.remove('ssl-badge-live', 'ssl-badge-scheduled', 'ssl-badge-ended');
+                if (mode === 'interrupted') {
+                    waitingBadge.classList.add('ssl-badge-live');
+                    waitingBadgeText.textContent = getI18n('interruptedBadge', 'Signal Interrupted');
+                } else if (mode === 'ended') {
+                    waitingBadge.classList.add('ssl-badge-ended');
+                    waitingBadgeText.textContent = getI18n('endedBadge', 'Broadcast Ended');
+                } else {
+                    waitingBadge.classList.add('ssl-badge-scheduled');
+                    waitingBadgeText.textContent = getI18n('upcomingBadge', 'Broadcast Starting Soon');
+                }
+            }
+
+            // Atualizar Mensagem Descritiva
+            if (waitingMsgEl && msg) {
+                waitingMsgEl.textContent = msg;
+            }
+
+            // Atualizar Dica e Ações
+            if (waitingHintEl) {
+                waitingHintEl.style.display = (mode === 'ended') ? 'none' : '';
+            }
+            if (waitingActionsEl) {
+                waitingActionsEl.style.display = (mode === 'ended') ? 'none' : 'flex';
+            }
+            if (reconnectTextEl) {
+                if (mode === 'interrupted') {
+                    reconnectTextEl.textContent = getI18n('reconnecting', 'Auto-reconnecting live stream...');
+                } else {
+                    reconnectTextEl.textContent = getI18n('waitingSignalNotice', 'Waiting for live signal from venue...');
+                }
+            }
+
             if (liveEdgeBtn) {
                 liveEdgeBtn.style.display = 'none';
             }
@@ -597,7 +685,7 @@
                                 consecutiveNetworkErrors++;
                                 console.warn('[YetuStream] Erro de rede HLS #' + consecutiveNetworkErrors, data);
                                 if (currentStatus !== 'ended') {
-                                    showWaitingOverlay(getI18n('waitingEncoderSignal', 'Waiting for OBS or encoder signal... Reconnecting automatically.'));
+                                    showWaitingOverlay('interrupted');
                                 }
                                 if (!isRecovering) {
                                     isRecovering = true;
@@ -623,7 +711,7 @@
                             default:
                                 console.error('[YetuStream] Erro fatal HLS irrecuperável:', data);
                                 if (currentStatus !== 'ended') {
-                                    showWaitingOverlay();
+                                    showWaitingOverlay('interrupted');
                                 }
                                 if (hlsInstance) {
                                     hlsInstance.destroy();
@@ -651,7 +739,7 @@
                     video.addEventListener('error', function() {
                         if (isPreliveMode) return;
                         if (currentStatus !== 'ended') {
-                            showWaitingOverlay();
+                            showWaitingOverlay('interrupted');
                         }
                         clearTimeout(retryTimer);
                         retryTimer = setTimeout(function() {
@@ -838,6 +926,28 @@
                 }
                 e.preventDefault();
                 toggleTheatreMode();
+            });
+        }
+
+        // 9.2. Botão de Reconexão Manual do Ecrã de Espera
+        if (retryBtn) {
+            retryBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (retryBtn.disabled) return;
+                retryBtn.disabled = true;
+                const originalHtml = retryBtn.innerHTML;
+                retryBtn.innerHTML = '<span class="ssl-spinner-ring" style="width:13px;height:13px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:4px;"></span> <span>' + getI18n('checkingSignal', 'Checking signal...') + '</span>';
+                if (reconnectTextEl) {
+                    reconnectTextEl.textContent = getI18n('checkingSignal', 'Checking signal...');
+                }
+                setupHls(activePlaybackUrl);
+                setTimeout(function() {
+                    retryBtn.disabled = false;
+                    retryBtn.innerHTML = originalHtml;
+                    if (reconnectTextEl) {
+                        reconnectTextEl.textContent = (currentStatus === 'live') ? getI18n('reconnecting', 'Auto-reconnecting live stream...') : getI18n('waitingSignalNotice', 'Waiting for live signal from venue...');
+                    }
+                }, 2500);
             });
         }
 
@@ -1053,14 +1163,14 @@
                                     video.pause();
                                     video.removeAttribute('src');
                                     video.load();
-                                    showWaitingOverlay(getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching.'));
+                                    showWaitingOverlay('ended');
                                 }
                             } else if (currentStatus === 'scheduled') {
                                 if (preliveUrl) {
                                     startPreliveSpot();
                                 } else {
                                     syncPlayerStateClasses();
-                                    showWaitingOverlay(getI18n('waitingLiveSignal', 'Waiting for the live stream signal...'));
+                                    showWaitingOverlay('scheduled');
                                 }
                             }
                         }

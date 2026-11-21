@@ -35,6 +35,14 @@ class SSL_Shortcode {
 
         // Placar Desportivo Isolado (Live Blogging & Sidebar Widgets)
         add_shortcode( 'yetustream_scoreboard', array( $this, 'render_standalone_scoreboard' ) );
+
+        // Escalações das Equipas (Starting XI & Bench)
+        add_shortcode( 'yetustream_lineups', array( $this, 'render_lineups' ) );
+        add_shortcode( 'yetustream_roster', array( $this, 'render_lineups' ) );
+
+        // Estatísticas Comparativas da Partida
+        add_shortcode( 'yetustream_stats', array( $this, 'render_stats' ) );
+        add_shortcode( 'yetustream_statistics', array( $this, 'render_stats' ) );
     }
 
     /**
@@ -416,23 +424,88 @@ class SSL_Shortcode {
                     </div>
                 </div>
 
-                <!-- Ecrã de Espera (Aguardando Sinal da Transmissão) -->
+                <!-- Ecrã de Espera Desportivo Profissional (Aguardando Sinal ou Queda de Transmissão) -->
                 <div class="ssl-waiting-overlay" id="ssl-waiting-<?php echo esc_attr( $post_id ); ?>" style="<?php echo ( $is_live || $has_prelive_spot || $has_vod ) ? 'display: none;' : 'display: flex;'; ?>">
-                    <div class="ssl-waiting-content">
-                        <div class="ssl-radar-pulse"></div>
-                        <h4 class="ssl-waiting-title"><?php echo esc_html( "$team_home vs $team_away" ); ?></h4>
+                    <div class="ssl-waiting-card">
+                        
+                        <!-- Badge de Estado Amigável -->
+                        <div class="ssl-waiting-badge-wrap">
+                            <span class="ssl-waiting-badge <?php echo 'ended' === $event_status ? 'ssl-badge-ended' : ( 'live' === $event_status ? 'ssl-badge-live' : 'ssl-badge-scheduled' ); ?>" id="ssl-waiting-badge-<?php echo esc_attr( $post_id ); ?>">
+                                <span class="ssl-waiting-dot"></span>
+                                <span class="ssl-waiting-badge-text" id="ssl-waiting-badge-text-<?php echo esc_attr( $post_id ); ?>">
+                                    <?php
+                                    if ( 'ended' === $event_status ) {
+                                        esc_html_e( 'Broadcast Ended', 'yetustream' );
+                                    } elseif ( 'live' === $event_status ) {
+                                        esc_html_e( 'Signal Interrupted', 'yetustream' );
+                                    } else {
+                                        esc_html_e( 'Broadcast Starting Soon', 'yetustream' );
+                                    }
+                                    ?>
+                                </span>
+                            </span>
+                        </div>
+
+                        <!-- Animação de Ondas de Sinal de Transmissão -->
+                        <div class="ssl-waiting-icon-wrap" aria-hidden="true">
+                            <div class="ssl-broadcast-waves">
+                                <span class="ssl-wave-ring r1"></span>
+                                <span class="ssl-wave-ring r2"></span>
+                                <div class="ssl-broadcast-center-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+                                        <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+                                        <circle cx="12" cy="12" r="2"></circle>
+                                        <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+                                        <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confronto / Nome das Equipas com Emblemas -->
+                        <div class="ssl-waiting-matchup">
+                            <?php if ( ! empty( $team_home_logo ) ) : ?>
+                                <img class="ssl-waiting-crest" src="<?php echo esc_url( $team_home_logo ); ?>" alt="<?php echo esc_attr( $team_home ); ?>" />
+                            <?php endif; ?>
+                            <h4 class="ssl-waiting-title"><?php echo esc_html( "$team_home vs $team_away" ); ?></h4>
+                            <?php if ( ! empty( $team_away_logo ) ) : ?>
+                                <img class="ssl-waiting-crest" src="<?php echo esc_url( $team_away_logo ); ?>" alt="<?php echo esc_attr( $team_away ); ?>" />
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Mensagem Amigável Principal -->
                         <p class="ssl-waiting-desc" id="ssl-waiting-msg-<?php echo esc_attr( $post_id ); ?>">
                             <?php
                             if ( 'ended' === $event_status ) {
-                                esc_html_e( 'Broadcast ended. Thank you for watching.', 'yetustream' );
+                                esc_html_e( 'Broadcast ended. Thank you for watching with us!', 'yetustream' );
+                            } elseif ( 'live' === $event_status ) {
+                                esc_html_e( 'Temporary signal interruption. Restoring live broadcast feed — please wait...', 'yetustream' );
                             } else {
-                                esc_html_e( 'Waiting for the live stream signal...', 'yetustream' );
+                                esc_html_e( 'The live broadcast will begin shortly. Stay with us!', 'yetustream' );
                             }
                             ?>
                         </p>
-                        <?php if ( 'ended' !== $event_status ) : ?>
-                            <span class="ssl-reconnect-notice"><?php esc_html_e( 'Auto-reconnect active.', 'yetustream' ); ?></span>
-                        <?php endif; ?>
+
+                        <!-- Dica Tranquilizadora -->
+                        <p class="ssl-waiting-hint" id="ssl-waiting-hint-<?php echo esc_attr( $post_id ); ?>" style="<?php echo 'ended' === $event_status ? 'display: none;' : ''; ?>">
+                            💡 <?php esc_html_e( 'No need to refresh the page — playback will resume automatically.', 'yetustream' ); ?>
+                        </p>
+
+                        <!-- Ações e Indicador de Reconexão -->
+                        <div class="ssl-waiting-actions" id="ssl-waiting-actions-<?php echo esc_attr( $post_id ); ?>">
+                            <?php if ( 'ended' !== $event_status ) : ?>
+                                <span class="ssl-reconnect-notice" id="ssl-reconnect-notice-<?php echo esc_attr( $post_id ); ?>">
+                                    <span class="ssl-reconnect-dot"></span>
+                                    <span class="ssl-reconnect-text" id="ssl-reconnect-text-<?php echo esc_attr( $post_id ); ?>"><?php esc_html_e( 'Auto-reconnecting live stream...', 'yetustream' ); ?></span>
+                                </span>
+                                <button type="button" class="ssl-retry-btn" id="ssl-retry-btn-<?php echo esc_attr( $post_id ); ?>" title="<?php esc_attr_e( 'Retry now', 'yetustream' ); ?>">
+                                    <span class="ssl-retry-icon">⚡</span>
+                                    <span><?php esc_html_e( 'Retry Now', 'yetustream' ); ?></span>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+
                     </div>
                 </div>
 
@@ -482,19 +555,23 @@ class SSL_Shortcode {
             'status'      => 'all', // all, live, scheduled, ended
             'sport'       => '',    // football, basketball, etc.
             'competition' => '',
-            'limit'       => 12,
+            'limit'       => 24,
             'columns'     => 3,     // 1, 2, 3, 4
             'show_tabs'   => 'true',
+            'group_by'    => 'day', // day, none
         ), $atts, 'yetustream_matches' );
 
         $this->enqueue_styles();
 
-        $meta_query = array();
+        // ── 1. Build meta_query filters ──
+        $meta_query = array( 'relation' => 'AND' );
 
-        if ( ! empty( $atts['status'] ) && 'all' !== $atts['status'] ) {
+        $requested_status = sanitize_text_field( $atts['status'] );
+
+        if ( ! empty( $requested_status ) && 'all' !== $requested_status ) {
             $meta_query[] = array(
                 'key'     => '_ssl_event_status',
-                'value'   => sanitize_text_field( $atts['status'] ),
+                'value'   => $requested_status,
                 'compare' => '=',
             );
         }
@@ -515,160 +592,268 @@ class SSL_Shortcode {
             );
         }
 
+        // ── 2. Professional Sort: LIVE first → Scheduled ASC (earliest game first) → Ended DESC (most recent first) ──
+        //    We fetch all posts and sort in PHP for a truly professional tri-state ordering.
         $args = array(
             'post_type'      => 'sport_event',
             'post_status'    => 'publish',
             'posts_per_page' => (int) $atts['limit'],
-            'meta_key'       => '_ssl_match_date',
-            'orderby'        => 'meta_value',
-            'order'          => 'DESC',
+            'meta_query'     => $meta_query,
         );
 
-        if ( ! empty( $meta_query ) ) {
-            $args['meta_query'] = $meta_query;
+        // If requesting a single status, optimise with direct DB ordering
+        if ( 'all' !== $requested_status && ! empty( $requested_status ) ) {
+            $args['meta_key'] = '_ssl_match_date';
+            $args['orderby']  = 'meta_value';
+            $args['order']    = ( 'ended' === $requested_status ) ? 'DESC' : 'ASC';
+        } else {
+            // For "all", fetch liberally and sort in PHP
+            $args['posts_per_page'] = max( (int) $atts['limit'], 50 );
         }
 
         $query = new WP_Query( $args );
+        $posts = $query->posts;
+
+        // ── 3. PHP-side professional sort ──
+        $status_priority = array( 'live' => 0, 'scheduled' => 1, 'ended' => 2 );
+        $now_ts = current_time( 'timestamp' );
+
+        usort( $posts, function( $a, $b ) use ( $status_priority, $now_ts ) {
+            $sa = get_post_meta( $a->ID, '_ssl_event_status', true ) ?: 'scheduled';
+            $sb = get_post_meta( $b->ID, '_ssl_event_status', true ) ?: 'scheduled';
+            $pa = $status_priority[ $sa ] ?? 1;
+            $pb = $status_priority[ $sb ] ?? 1;
+
+            // Different status groups: LIVE first, then Scheduled, then Ended
+            if ( $pa !== $pb ) {
+                return $pa - $pb;
+            }
+
+            $da = strtotime( get_post_meta( $a->ID, '_ssl_match_date', true ) ?: '2000-01-01' );
+            $db = strtotime( get_post_meta( $b->ID, '_ssl_match_date', true ) ?: '2000-01-01' );
+
+            if ( 'ended' === $sa ) {
+                // Ended: most recent first (DESC)
+                return $db - $da;
+            }
+            // Live & Scheduled: earliest first (ASC) — first game of the day comes first
+            return $da - $db;
+        });
+
+        // Trim to requested limit
+        $posts = array_slice( $posts, 0, (int) $atts['limit'] );
 
         $show_tabs = filter_var( $atts['show_tabs'], FILTER_VALIDATE_BOOLEAN );
+        $group_by  = sanitize_key( $atts['group_by'] );
         $cols      = max( 1, min( 4, (int) $atts['columns'] ) );
+
+        // ── 4. Count statuses for tab badges ──
+        $counts = array( 'live' => 0, 'scheduled' => 0, 'ended' => 0 );
+        foreach ( $posts as $p ) {
+            $st = get_post_meta( $p->ID, '_ssl_event_status', true ) ?: 'scheduled';
+            if ( isset( $counts[ $st ] ) ) {
+                $counts[ $st ]++;
+            }
+        }
+
+        // Unique ID for multi-instance support
+        $instance_id = 'ssl-mg-' . wp_unique_id();
 
         ob_start();
         ?>
-        <div class="ssl-matches-container">
+        <div class="ssl-matches-container" id="<?php echo esc_attr( $instance_id ); ?>">
             <?php if ( $show_tabs ) : ?>
                 <div class="ssl-tabs-nav">
-                    <button type="button" class="ssl-tab-btn active" data-filter="all">
+                    <button type="button" class="ssl-tab-btn active" data-filter="all" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         <?php esc_html_e( 'All Matches', 'yetustream' ); ?>
+                        <span class="ssl-tab-count"><?php echo esc_html( count( $posts ) ); ?></span>
                     </button>
-                    <button type="button" class="ssl-tab-btn" data-filter="live">
+                    <button type="button" class="ssl-tab-btn" data-filter="live" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         <span class="ssl-tab-dot red"></span> <?php esc_html_e( 'Live', 'yetustream' ); ?>
+                        <?php if ( $counts['live'] > 0 ) : ?>
+                            <span class="ssl-tab-count ssl-tab-count-live"><?php echo esc_html( $counts['live'] ); ?></span>
+                        <?php endif; ?>
                     </button>
-                    <button type="button" class="ssl-tab-btn" data-filter="scheduled">
+                    <button type="button" class="ssl-tab-btn" data-filter="scheduled" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         📅 <?php esc_html_e( 'Upcoming', 'yetustream' ); ?>
+                        <?php if ( $counts['scheduled'] > 0 ) : ?>
+                            <span class="ssl-tab-count"><?php echo esc_html( $counts['scheduled'] ); ?></span>
+                        <?php endif; ?>
                     </button>
-                    <button type="button" class="ssl-tab-btn" data-filter="ended">
+                    <button type="button" class="ssl-tab-btn" data-filter="ended" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         🏁 <?php esc_html_e( 'Results', 'yetustream' ); ?>
+                        <?php if ( $counts['ended'] > 0 ) : ?>
+                            <span class="ssl-tab-count"><?php echo esc_html( $counts['ended'] ); ?></span>
+                        <?php endif; ?>
                     </button>
                 </div>
             <?php endif; ?>
 
-            <div class="ssl-matches-grid ssl-cols-<?php echo esc_attr( $cols ); ?>">
+            <?php if ( ! empty( $posts ) ) : ?>
                 <?php
-                if ( $query->have_posts() ) :
-                    while ( $query->have_posts() ) :
-                        $query->the_post();
-                        $match_id    = get_the_ID();
-                        $home_name   = get_post_meta( $match_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
-                        $away_name   = get_post_meta( $match_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
-                        $home_logo   = get_post_meta( $match_id, '_ssl_team_home_logo', true );
-                        $away_logo   = get_post_meta( $match_id, '_ssl_team_away_logo', true );
-                        $score_home  = (int) get_post_meta( $match_id, '_ssl_score_home', true );
-                        $score_away  = (int) get_post_meta( $match_id, '_ssl_score_away', true );
-                        $period      = get_post_meta( $match_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
-                        $status      = get_post_meta( $match_id, '_ssl_event_status', true ) ?: 'scheduled';
-                        $match_date  = get_post_meta( $match_id, '_ssl_match_date', true );
-                        $competition = get_post_meta( $match_id, '_ssl_competition', true );
-                        $sport       = get_post_meta( $match_id, '_ssl_sport_type', true ) ?: 'football';
-                        $access_type = get_post_meta( $match_id, '_ssl_access_type', true ) ?: 'public';
-                        $permalink   = get_permalink( $match_id );
+                $current_day_label = '';
+                $today_date  = wp_date( 'Y-m-d' );
+                $tmrw_date   = wp_date( 'Y-m-d', strtotime( '+1 day' ) );
+                $yest_date   = wp_date( 'Y-m-d', strtotime( '-1 day' ) );
 
-                        $sport_icons = array(
-                            'football'   => '⚽',
-                            'basketball' => '🏀',
-                            'futsal'     => '⚽',
-                            'handball'   => '🤾',
-                            'volleyball' => '🏐',
-                        );
-                        $sport_icon = $sport_icons[ $sport ] ?? '🏆';
+                foreach ( $posts as $p ) :
+                    setup_postdata( $p );
+                    $match_id    = $p->ID;
+                    $home_name   = get_post_meta( $match_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+                    $away_name   = get_post_meta( $match_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
+                    $home_logo   = get_post_meta( $match_id, '_ssl_team_home_logo', true );
+                    $away_logo   = get_post_meta( $match_id, '_ssl_team_away_logo', true );
+                    $score_home  = (int) get_post_meta( $match_id, '_ssl_score_home', true );
+                    $score_away  = (int) get_post_meta( $match_id, '_ssl_score_away', true );
+                    $period      = get_post_meta( $match_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
+                    $status      = get_post_meta( $match_id, '_ssl_event_status', true ) ?: 'scheduled';
+                    $match_date  = get_post_meta( $match_id, '_ssl_match_date', true );
+                    $competition = get_post_meta( $match_id, '_ssl_competition', true );
+                    $sport       = get_post_meta( $match_id, '_ssl_sport_type', true ) ?: 'football';
+                    $access_type = get_post_meta( $match_id, '_ssl_access_type', true ) ?: 'public';
+                    $permalink   = get_permalink( $match_id );
+
+                    // ── Day header (grouping by day) ──
+                    if ( 'day' === $group_by && ! empty( $match_date ) ) {
+                        $this_day = wp_date( 'Y-m-d', strtotime( $match_date ) );
+                        if ( $this_day !== $current_day_label ) {
+                            // Close previous grid if not the first group
+                            if ( '' !== $current_day_label ) {
+                                echo '</div>'; // close ssl-matches-grid
+                            }
+
+                            $current_day_label = $this_day;
+
+                            // Human-friendly day label
+                            if ( $this_day === $today_date ) {
+                                $day_label = '📅 ' . __( 'Today', 'yetustream' ) . ' — ' . wp_date( 'l, d F', strtotime( $match_date ) );
+                            } elseif ( $this_day === $tmrw_date ) {
+                                $day_label = '📅 ' . __( 'Tomorrow', 'yetustream' ) . ' — ' . wp_date( 'l, d F', strtotime( $match_date ) );
+                            } elseif ( $this_day === $yest_date ) {
+                                $day_label = '📅 ' . __( 'Yesterday', 'yetustream' ) . ' — ' . wp_date( 'l, d F', strtotime( $match_date ) );
+                            } else {
+                                $day_label = '📅 ' . wp_date( 'l, d F Y', strtotime( $match_date ) );
+                            }
+                            ?>
+                            <div class="ssl-day-header" data-day="<?php echo esc_attr( $this_day ); ?>">
+                                <span class="ssl-day-label"><?php echo esc_html( $day_label ); ?></span>
+                            </div>
+                            <div class="ssl-matches-grid ssl-cols-<?php echo esc_attr( $cols ); ?>">
+                            <?php
+                        }
+                    } elseif ( '' === $current_day_label ) {
+                        // First card without day grouping — open the grid
+                        $current_day_label = '__no_group__';
                         ?>
-                        <div class="ssl-match-card" data-status="<?php echo esc_attr( $status ); ?>">
-                            <div class="ssl-card-header">
-                                <span class="ssl-card-comp">
-                                    <?php echo esc_html( $sport_icon . ' ' . ( $competition ?: __( 'Official Match', 'yetustream' ) ) ); ?>
-                                </span>
-                                <?php if ( 'live' === $status ) : ?>
-                                    <span class="ssl-badge-live">
-                                        <span class="ssl-live-dot"></span> <?php esc_html_e( 'LIVE', 'yetustream' ); ?>
-                                    </span>
-                                <?php elseif ( 'ended' === $status ) : ?>
-                                    <span class="ssl-badge-ended"><?php esc_html_e( 'ENDED', 'yetustream' ); ?></span>
-                                <?php else : ?>
-                                    <span class="ssl-badge-scheduled">
-                                        <?php echo ! empty( $match_date ) ? esc_html( date_i18n( 'd M • H:i', strtotime( $match_date ) ) ) : esc_html__( 'UPCOMING', 'yetustream' ); ?>
-                                    </span>
-                                <?php endif; ?>
-                            </div>
-
-                            <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-body">
-                                <div class="ssl-card-team ssl-card-home">
-                                    <?php if ( ! empty( $home_logo ) ) : ?>
-                                        <img class="ssl-card-crest" src="<?php echo esc_url( $home_logo ); ?>" alt="<?php echo esc_attr( $home_name ); ?>" />
-                                    <?php else : ?>
-                                        <div class="ssl-card-crest-placeholder">🛡️</div>
-                                    <?php endif; ?>
-                                    <span class="ssl-card-team-title"><?php echo esc_html( $home_name ); ?></span>
-                                </div>
-
-                                <div class="ssl-card-score-box">
-                                    <?php if ( 'live' === $status || 'ended' === $status ) : ?>
-                                        <span class="ssl-card-score-digits"><?php echo esc_html( $score_home . ' - ' . $score_away ); ?></span>
-                                        <span class="ssl-card-period"><?php echo esc_html( $period ); ?></span>
-                                    <?php else : ?>
-                                        <span class="ssl-card-vs">VS</span>
-                                        <?php if ( ! empty( $match_date ) ) : ?>
-                                            <span class="ssl-card-time"><?php echo esc_html( date_i18n( 'H:i', strtotime( $match_date ) ) ); ?></span>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="ssl-card-team ssl-card-away">
-                                    <?php if ( ! empty( $away_logo ) ) : ?>
-                                        <img class="ssl-card-crest" src="<?php echo esc_url( $away_logo ); ?>" alt="<?php echo esc_attr( $away_name ); ?>" />
-                                    <?php else : ?>
-                                        <div class="ssl-card-crest-placeholder">🛡️</div>
-                                    <?php endif; ?>
-                                    <span class="ssl-card-team-title"><?php echo esc_html( $away_name ); ?></span>
-                                </div>
-                            </a>
-
-                            <div class="ssl-card-footer">
-                                <?php if ( 'ppv_woocommerce' === $access_type && ! ssl_user_can_watch_event( $match_id ) ) : ?>
-                                    <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-ticket">
-                                        🎟️ <?php esc_html_e( 'Buy PPV Ticket', 'yetustream' ); ?>
-                                    </a>
-                                <?php elseif ( 'live' === $status ) : ?>
-                                    <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-live">
-                                        🔴 <?php esc_html_e( 'Watch Live', 'yetustream' ); ?>
-                                    </a>
-                                <?php elseif ( 'ended' === $status ) : ?>
-                                    <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-replay">
-                                        ▶️ <?php esc_html_e( 'View Results / Replay', 'yetustream' ); ?>
-                                    </a>
-                                <?php else : ?>
-                                    <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-details">
-                                        📅 <?php esc_html_e( 'Details & Reminder', 'yetustream' ); ?>
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-                        </div>
+                        <div class="ssl-matches-grid ssl-cols-<?php echo esc_attr( $cols ); ?>">
                         <?php
-                    endwhile;
-                    wp_reset_postdata();
-                else :
+                    }
+
+                    $sport_icons = array(
+                        'football'   => '⚽',
+                        'basketball' => '🏀',
+                        'futsal'     => '⚽',
+                        'handball'   => '🤾',
+                        'volleyball' => '🏐',
+                    );
+                    $sport_icon = $sport_icons[ $sport ] ?? '🏆';
                     ?>
+                    <div class="ssl-match-card" data-status="<?php echo esc_attr( $status ); ?>" data-match-date="<?php echo esc_attr( $match_date ); ?>">
+                        <div class="ssl-card-header">
+                            <span class="ssl-card-comp">
+                                <?php echo esc_html( $sport_icon . ' ' . ( $competition ?: __( 'Official Match', 'yetustream' ) ) ); ?>
+                            </span>
+                            <?php if ( 'live' === $status ) : ?>
+                                <span class="ssl-badge-live">
+                                    <span class="ssl-live-dot"></span> <?php esc_html_e( 'LIVE', 'yetustream' ); ?>
+                                </span>
+                            <?php elseif ( 'ended' === $status ) : ?>
+                                <span class="ssl-badge-ended"><?php esc_html_e( 'ENDED', 'yetustream' ); ?></span>
+                            <?php else : ?>
+                                <span class="ssl-badge-scheduled">
+                                    <?php echo ! empty( $match_date ) ? esc_html( date_i18n( 'd M • H:i', strtotime( $match_date ) ) ) : esc_html__( 'UPCOMING', 'yetustream' ); ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-body">
+                            <div class="ssl-card-team ssl-card-home">
+                                <?php if ( ! empty( $home_logo ) ) : ?>
+                                    <img class="ssl-card-crest" src="<?php echo esc_url( $home_logo ); ?>" alt="<?php echo esc_attr( $home_name ); ?>" />
+                                <?php else : ?>
+                                    <div class="ssl-card-crest-placeholder">🛡️</div>
+                                <?php endif; ?>
+                                <span class="ssl-card-team-title"><?php echo esc_html( $home_name ); ?></span>
+                            </div>
+
+                            <div class="ssl-card-score-box">
+                                <?php if ( 'live' === $status || 'ended' === $status ) : ?>
+                                    <span class="ssl-card-score-digits"><?php echo esc_html( $score_home . ' - ' . $score_away ); ?></span>
+                                    <span class="ssl-card-period"><?php echo esc_html( $period ); ?></span>
+                                <?php else : ?>
+                                    <span class="ssl-card-vs">VS</span>
+                                    <?php if ( ! empty( $match_date ) ) : ?>
+                                        <span class="ssl-card-time"><?php echo esc_html( date_i18n( 'H:i', strtotime( $match_date ) ) ); ?></span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="ssl-card-team ssl-card-away">
+                                <?php if ( ! empty( $away_logo ) ) : ?>
+                                    <img class="ssl-card-crest" src="<?php echo esc_url( $away_logo ); ?>" alt="<?php echo esc_attr( $away_name ); ?>" />
+                                <?php else : ?>
+                                    <div class="ssl-card-crest-placeholder">🛡️</div>
+                                <?php endif; ?>
+                                <span class="ssl-card-team-title"><?php echo esc_html( $away_name ); ?></span>
+                            </div>
+                        </a>
+
+                        <div class="ssl-card-footer">
+                            <?php if ( 'ppv_woocommerce' === $access_type && ! ssl_user_can_watch_event( $match_id ) ) : ?>
+                                <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-ticket">
+                                    🎟️ <?php esc_html_e( 'Buy PPV Ticket', 'yetustream' ); ?>
+                                </a>
+                            <?php elseif ( 'live' === $status ) : ?>
+                                <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-live">
+                                    🔴 <?php esc_html_e( 'Watch Live', 'yetustream' ); ?>
+                                </a>
+                            <?php elseif ( 'ended' === $status ) : ?>
+                                <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-replay">
+                                    ▶️ <?php esc_html_e( 'View Results / Replay', 'yetustream' ); ?>
+                                </a>
+                            <?php else : ?>
+                                <a href="<?php echo esc_url( $permalink ); ?>" class="ssl-card-action-btn ssl-btn-details">
+                                    📅 <?php esc_html_e( 'Details & Reminder', 'yetustream' ); ?>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php
+                endforeach;
+                wp_reset_postdata();
+
+                // Close the last grid
+                if ( '' !== $current_day_label ) {
+                    echo '</div>'; // close ssl-matches-grid
+                }
+                ?>
+            <?php else : ?>
+                <div class="ssl-matches-grid ssl-cols-<?php echo esc_attr( $cols ); ?>">
                     <div class="ssl-empty-matches" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b; background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1;">
                         <span style="font-size: 32px; display: block; margin-bottom: 8px;">⚽</span>
                         <strong><?php esc_html_e( 'No matches found.', 'yetustream' ); ?></strong>
                         <p style="margin: 4px 0 0; font-size: 13px;"><?php esc_html_e( 'Please check back later for new broadcasts.', 'yetustream' ); ?></p>
                     </div>
-                <?php endif; ?>
-            </div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <script>
         document.addEventListener('DOMContentLoaded', function() {
-            var tabBtns = document.querySelectorAll('.ssl-tab-btn');
+            var container = document.getElementById('<?php echo esc_js( $instance_id ); ?>');
+            if (!container) return;
+
+            var tabBtns = container.querySelectorAll('.ssl-tab-btn');
             if (!tabBtns.length) return;
 
             tabBtns.forEach(function(btn) {
@@ -676,14 +861,29 @@ class SSL_Shortcode {
                     tabBtns.forEach(function(b) { b.classList.remove('active'); });
                     this.classList.add('active');
 
-                    var filter = this.getAttribute('data-filter');
-                    var cards = document.querySelectorAll('.ssl-match-card');
+                    var filter   = this.getAttribute('data-filter');
+                    var cards    = container.querySelectorAll('.ssl-match-card');
+                    var dayHeads = container.querySelectorAll('.ssl-day-header');
+
+                    // Track visible days for day-header toggle
+                    var visibleDays = {};
 
                     cards.forEach(function(card) {
-                        if (filter === 'all' || card.getAttribute('data-status') === filter) {
-                            card.style.display = 'flex';
+                        var show = (filter === 'all' || card.getAttribute('data-status') === filter);
+                        card.style.display = show ? 'flex' : 'none';
+                        if (show) {
+                            var md = card.getAttribute('data-match-date') || '';
+                            if (md) visibleDays[md.substring(0, 10)] = true;
+                        }
+                    });
+
+                    // Show/hide day headers based on visible cards
+                    dayHeads.forEach(function(dh) {
+                        var dayKey = dh.getAttribute('data-day');
+                        if (filter === 'all' || visibleDays[dayKey]) {
+                            dh.style.display = '';
                         } else {
-                            card.style.display = 'none';
+                            dh.style.display = 'none';
                         }
                     });
                 });
@@ -921,9 +1121,17 @@ class SSL_Shortcode {
                 'unmute'               => __( 'Unmute', 'yetustream' ),
                 'home'                 => __( 'Home', 'yetustream' ),
                 'away'                 => __( 'Away', 'yetustream' ),
-                'broadcastEnded'       => __( 'Broadcast ended. Thank you for watching.', 'yetustream' ),
-                'waitingLiveSignal'    => __( 'Waiting for the live stream signal...', 'yetustream' ),
-                'waitingEncoderSignal' => __( 'Waiting for OBS or encoder signal... Reconnecting automatically.', 'yetustream' ),
+                'broadcastEnded'       => __( 'Broadcast ended. Thank you for watching with us!', 'yetustream' ),
+                'waitingLiveSignal'    => __( 'The live broadcast will begin shortly. Stay with us!', 'yetustream' ),
+                'waitingEncoderSignal' => __( 'Temporary signal interruption. Restoring live broadcast feed — please wait...', 'yetustream' ),
+                'interruptedBadge'     => __( 'Signal Interrupted', 'yetustream' ),
+                'upcomingBadge'        => __( 'Broadcast Starting Soon', 'yetustream' ),
+                'endedBadge'           => __( 'Broadcast Ended', 'yetustream' ),
+                'reconnecting'         => __( 'Auto-reconnecting live stream...', 'yetustream' ),
+                'reconnectNotice'      => __( 'No need to refresh the page — playback will resume automatically.', 'yetustream' ),
+                'waitingSignalNotice'  => __( 'Waiting for live signal from venue...', 'yetustream' ),
+                'retryNow'             => __( 'Retry Now', 'yetustream' ),
+                'checkingSignal'       => __( 'Checking signal...', 'yetustream' ),
                 'goalToast'            => __( 'GOAL!', 'yetustream' ),
                 'yellowCardToast'      => __( 'YELLOW CARD', 'yetustream' ),
                 'redCardToast'         => __( 'RED CARD', 'yetustream' ),
@@ -956,5 +1164,171 @@ class SSL_Shortcode {
                 ),
             )
         );
+    }
+
+    /**
+     * Renderiza as Escalações das Equipas [yetustream_lineups id="123"]
+     *
+     * @param array|string $atts
+     * @return string
+     */
+    public function render_lineups( $atts ): string {
+        $atts = shortcode_atts( array(
+            'id' => 0,
+        ), $atts, 'yetustream_lineups' );
+
+        $post_id = (int) $atts['id'];
+        if ( ! $post_id ) {
+            $post_id = get_the_ID();
+        }
+
+        if ( ! $post_id || 'sport_event' !== get_post_type( $post_id ) ) {
+            return '';
+        }
+
+        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
+        $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true );
+        $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true );
+        $lineups_home   = get_post_meta( $post_id, '_ssl_lineups_home', true );
+        $lineups_away   = get_post_meta( $post_id, '_ssl_lineups_away', true );
+
+        $home_players = ! empty( $lineups_home ) ? array_filter( array_map( 'trim', explode( "\n", $lineups_home ) ) ) : array();
+        $away_players = ! empty( $lineups_away ) ? array_filter( array_map( 'trim', explode( "\n", $lineups_away ) ) ) : array();
+
+        if ( empty( $home_players ) && empty( $away_players ) ) {
+            return '<div class="ssl-lineups-empty" style="text-align: center; color: #94a3b8; font-size: 13px; padding: 24px; background: rgba(15,23,42,0.6); border-radius: 8px;">' . esc_html__( 'Escalações oficiais ainda não disponíveis para esta partida.', 'yetustream' ) . '</div>';
+        }
+
+        ob_start();
+        ?>
+        <div class="ssl-lineups-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
+            <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
+                <h4 style="margin: 0; font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8;">
+                    📋 <?php esc_html_e( 'Escalações Oficiais & Convocados', 'yetustream' ); ?>
+                </h4>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <!-- Equipa Casa -->
+                <div class="ssl-lineup-col">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #0284c7;">
+                        <?php if ( ! empty( $team_home_logo ) ) : ?>
+                            <img src="<?php echo esc_url( $team_home_logo ); ?>" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+                        <?php endif; ?>
+                        <strong style="font-size: 14px; text-transform: uppercase; color: #fff;"><?php echo esc_html( $team_home ); ?></strong>
+                    </div>
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+                        <?php foreach ( $home_players as $player ) : ?>
+                            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(30, 41, 59, 0.5); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                                <span style="color: #38bdf8; font-weight: 800;">👤</span>
+                                <span><?php echo esc_html( $player ); ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+
+                <!-- Equipa Fora -->
+                <div class="ssl-lineup-col">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #10b981;">
+                        <?php if ( ! empty( $team_away_logo ) ) : ?>
+                            <img src="<?php echo esc_url( $team_away_logo ); ?>" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+                        <?php endif; ?>
+                        <strong style="font-size: 14px; text-transform: uppercase; color: #fff;"><?php echo esc_html( $team_away ); ?></strong>
+                    </div>
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+                        <?php foreach ( $away_players as $player ) : ?>
+                            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(30, 41, 59, 0.5); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                                <span style="color: #10b981; font-weight: 800;">👤</span>
+                                <span><?php echo esc_html( $player ); ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+
+    /**
+     * Renderiza Estatísticas Comparativas da Partida [yetustream_stats id="123"]
+     *
+     * @param array|string $atts
+     * @return string
+     */
+    public function render_stats( $atts ): string {
+        $atts = shortcode_atts( array(
+            'id' => 0,
+        ), $atts, 'yetustream_stats' );
+
+        $post_id = (int) $atts['id'];
+        if ( ! $post_id ) {
+            $post_id = get_the_ID();
+        }
+
+        if ( ! $post_id || 'sport_event' !== get_post_type( $post_id ) ) {
+            return '';
+        }
+
+        $team_home   = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home', 'yetustream' );
+        $team_away   = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away', 'yetustream' );
+        $stats_raw   = get_post_meta( $post_id, '_ssl_match_stats', true ) ?: '{}';
+        $stats       = json_decode( $stats_raw, true ) ?: array();
+
+        $defaults = array(
+            'possession_home'      => 50,
+            'possession_away'      => 50,
+            'shots_home'           => 0,
+            'shots_away'           => 0,
+            'shots_on_target_home' => 0,
+            'shots_on_target_away' => 0,
+            'corners_home'         => 0,
+            'corners_away'         => 0,
+            'fouls_home'           => 0,
+            'fouls_away'           => 0,
+        );
+        $s = wp_parse_args( $stats, $defaults );
+
+        $items = array(
+            array( 'label' => __( 'Posse de Bola', 'yetustream' ), 'home' => $s['possession_home'] . '%', 'away' => $s['possession_away'] . '%', 'bar_home' => $s['possession_home'], 'bar_away' => $s['possession_away'] ),
+            array( 'label' => __( 'Total de Remates', 'yetustream' ), 'home' => $s['shots_home'], 'away' => $s['shots_away'], 'bar_home' => $s['shots_home'], 'bar_away' => $s['shots_away'] ),
+            array( 'label' => __( 'Remates à Baliza', 'yetustream' ), 'home' => $s['shots_on_target_home'], 'away' => $s['shots_on_target_away'], 'bar_home' => $s['shots_on_target_home'], 'bar_away' => $s['shots_on_target_away'] ),
+            array( 'label' => __( 'Pontapés de Canto', 'yetustream' ), 'home' => $s['corners_home'], 'away' => $s['corners_away'], 'bar_home' => $s['corners_home'], 'bar_away' => $s['corners_away'] ),
+            array( 'label' => __( 'Faltas Cometidas', 'yetustream' ), 'home' => $s['fouls_home'], 'away' => $s['fouls_away'], 'bar_home' => $s['fouls_home'], 'bar_away' => $s['fouls_away'] ),
+        );
+
+        ob_start();
+        ?>
+        <div class="ssl-stats-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
+                <span style="font-weight: 800; color: #38bdf8; text-transform: uppercase; font-size: 13px;"><?php echo esc_html( $team_home ); ?></span>
+                <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">📊 <?php esc_html_e( 'Estatísticas do Jogo', 'yetustream' ); ?></strong>
+                <span style="font-weight: 800; color: #10b981; text-transform: uppercase; font-size: 13px;"><?php echo esc_html( $team_away ); ?></span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <?php foreach ( $items as $it ) : ?>
+                    <?php
+                    $tot = floatval( $it['bar_home'] ) + floatval( $it['bar_away'] );
+                    $pct_home = ( $tot > 0 ) ? round( ( floatval( $it['bar_home'] ) / $tot ) * 100 ) : 50;
+                    $pct_away = 100 - $pct_home;
+                    ?>
+                    <div class="ssl-stat-row">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 700;">
+                            <span style="color: #38bdf8;"><?php echo esc_html( $it['home'] ); ?></span>
+                            <span style="color: #94a3b8;"><?php echo esc_html( $it['label'] ); ?></span>
+                            <span style="color: #10b981;"><?php echo esc_html( $it['away'] ); ?></span>
+                        </div>
+                        <div style="height: 8px; background: rgba(30, 41, 59, 0.8); border-radius: 9999px; overflow: hidden; display: flex;">
+                            <div style="width: <?php echo esc_attr( $pct_home ); ?>%; background: #0284c7; transition: width 0.4s ease;"></div>
+                            <div style="width: <?php echo esc_attr( $pct_away ); ?>%; background: #10b981; transition: width 0.4s ease;"></div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
     }
 }

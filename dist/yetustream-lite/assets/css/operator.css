@@ -677,6 +677,39 @@ body.ssl-operator-body {
     white-space: nowrap;
 }
 
+/* Crachá de Audiência ao Vivo na Consola do Operador */
+.ssl-op-viewers-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #34d399;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    transition: all 0.3s ease;
+}
+.ssl-op-viewers-tag .ssl-viewers-dot {
+    width: 7px;
+    height: 7px;
+    background: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+}
+.ssl-op-viewers-tag .ssl-viewers-dot.pulse {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: ssl-dot-pulse 1.8s infinite;
+}
+@keyframes ssl-dot-pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
 /* Nota de Modalidade sem Cronómetro Oficial */
 .ssl-op-no-clock-note {
     background: rgba(2, 132, 199, 0.12);

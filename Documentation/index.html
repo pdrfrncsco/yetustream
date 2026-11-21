@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YetuStream PRO — Documentation &amp; Setup Guide</title>
-    <link rel="stylesheet" href="css/style.css?v=1.8.0">
+    <link rel="stylesheet" href="css/style.css?v=1.9.0">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
 </head>
 <body>
@@ -15,10 +15,10 @@
             <button type="button" class="mobile-toggle-btn" id="mobile-toggle-btn" aria-controls="doc-sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
             <div class="doc-logo-badge" aria-hidden="true">📡</div>
             <div class="doc-logo-text">YetuStream <span>PRO</span></div>
-            <span class="doc-logo-version">v1.8.0</span>
+            <span class="doc-logo-version">v1.9.0</span>
         </div>
         <nav class="doc-header-nav" aria-label="Documentation links">
-            <span class="doc-badge-pill">v1.8.0 Docs</span>
+            <span class="doc-badge-pill">v1.9.0 Docs</span>
             <a href="#quickstart" class="doc-header-link">Quick Start</a>
             <a href="#vps-installer" class="doc-header-link">VPS Installer</a>
             <a href="#troubleshooting" class="doc-header-link">Troubleshooting</a>
@@ -1383,7 +1383,18 @@ authHTTPExclude:
                         </thead>
                         <tbody>
                             <tr>
-                                <td><strong>v1.8.0</strong><br><span style="background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">LATEST</span></td>
+                                <td><strong>v1.9.0</strong><br><span style="background: #10b981; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">LATEST</span></td>
+                                <td>November 2026</td>
+                                <td>
+                                    • <strong>Professional Matches Grid &amp; Fixtures Engine (<code>[yetustream_matches]</code>):</strong> Redesigned with tri-state chronological sorting (LIVE matches pinned first &rarr; upcoming matches sorted chronologically by kickoff time from first to last match of the day &rarr; finished matches sorted reverse-chronologically).<br>
+                                    • <strong>Smart Day Grouping &amp; Headers:</strong> Automatic daily grouping (<code>group_by="day"</code>) featuring contextual headers ("Today", "Tomorrow", "Yesterday", and formatted dates) with seamless multi-instance tab support.<br>
+                                    • <strong>Tab Audience Counters &amp; Badges:</strong> Dynamic live match count badges on filter tabs with pulsing broadcast indicators.<br>
+                                    • <strong>Broadcaster-Grade Wait &amp; Signal Recovery Screen:</strong> Replaced cold operator jargon ("Waiting for OBS...") with empathetic, human-friendly viewer messages, live signal wave animations (<code>ssl-broadcast-waves</code>), official club crests, reassurance hints, and an interactive <code>⚡ Retry Now</code> instant recovery button.<br>
+                                    • <strong>Bilingual Translation Catalogs:</strong> Compiled binary MO catalogs for Portuguese (pt_PT &amp; pt_BR) with 614 translated entries and client-side safe fallbacks.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>v1.8.0</strong></td>
                                 <td>November 2026</td>
                                 <td>
                                     • <strong>Hybrid Real-Time Viewer Engine:</strong> Combines MediaMTX active playback sessions (<code>/v3/hlssessions/list</code>) with lightweight client heartbeats for pinpoint accuracy across LL-HLS, WebRTC, and proxied CDNs.<br>

@@ -264,63 +264,257 @@
 }
 
 /* ==========================================================================
-   Ecrã de Espera (Aguardando OBS / Transmissão)
+   Ecrã de Espera Desportivo Profissional (Aguardando Sinal ou Queda de Transmissão)
    ========================================================================== */
 .ssl-waiting-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, #090d16 0%, #111827 100%);
+    background: radial-gradient(circle at center, #0d1527 0%, #05070a 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 5;
     padding: 20px;
     text-align: center;
+    box-sizing: border-box;
 }
 
-.ssl-waiting-content {
+.ssl-waiting-card {
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 26px 28px;
+    max-width: 500px;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 440px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(255, 255, 255, 0.08);
+    animation: ssl-fade-in 0.3s ease;
+    box-sizing: border-box;
 }
 
-.ssl-radar-pulse {
+@keyframes ssl-fade-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Badge de Estado no Topo do Card */
+.ssl-waiting-badge-wrap {
+    margin-bottom: 14px;
+}
+
+.ssl-waiting-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.ssl-waiting-badge.ssl-badge-live {
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+.ssl-waiting-badge.ssl-badge-scheduled {
+    background: rgba(2, 132, 199, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #38bdf8;
+}
+
+.ssl-waiting-badge.ssl-badge-ended {
+    background: rgba(100, 116, 139, 0.2);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #cbd5e1;
+}
+
+.ssl-waiting-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: currentColor;
+    flex-shrink: 0;
+}
+
+.ssl-waiting-badge.ssl-badge-live .ssl-waiting-dot,
+.ssl-waiting-badge.ssl-badge-scheduled .ssl-waiting-dot {
+    animation: ssl-pulse-animation 1.5s infinite ease-in-out;
+}
+
+/* Ícone de Transmissão com Ondas Suaves */
+.ssl-waiting-icon-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ssl-broadcast-waves {
+    position: relative;
     width: 60px;
     height: 60px;
-    border-radius: 50%;
-    background: rgba(56, 189, 248, 0.15);
-    border: 2px solid var(--ssl-accent, #38bdf8);
-    margin-bottom: 18px;
-    animation: ssl-radar 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-@keyframes ssl-radar {
-    0% { transform: scale(0.6); opacity: 1; }
-    100% { transform: scale(1.4); opacity: 0; }
+.ssl-wave-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--ssl-accent, #38bdf8);
+    animation: ssl-wave-pulse 2.2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity: 0;
+}
+
+.ssl-wave-ring.r2 {
+    animation-delay: 1.1s;
+}
+
+@keyframes ssl-wave-pulse {
+    0% { transform: scale(0.6); opacity: 0.8; }
+    50% { opacity: 0.35; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+
+.ssl-broadcast-center-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #090d16;
+    border: 1.5px solid var(--ssl-accent, rgba(56, 189, 248, 0.6));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ssl-accent, #38bdf8);
+    z-index: 2;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* Identificação do Jogo / Equipas */
+.ssl-waiting-matchup {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    max-width: 100%;
+}
+
+.ssl-waiting-crest {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
 }
 
 .ssl-waiting-title {
-    margin: 0 0 8px 0;
-    font-size: 20px;
+    margin: 0;
+    font-size: 17px;
     font-weight: 700;
     color: #f1f5f9;
+    line-height: 1.35;
 }
 
+/* Mensagem e Dica */
 .ssl-waiting-desc {
-    margin: 0 0 12px 0;
-    font-size: 14px;
-    color: #94a3b8;
+    margin: 0 0 8px 0;
+    font-size: 13.5px;
+    color: #cbd5e1;
     line-height: 1.5;
+    max-width: 440px;
+}
+
+.ssl-waiting-hint {
+    margin: 0 0 16px 0;
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.4;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+/* Ações e Reconexão */
+.ssl-waiting-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
 }
 
 .ssl-reconnect-notice {
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
     color: #38bdf8;
     background: rgba(56, 189, 248, 0.1);
-    padding: 4px 10px;
-    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.ssl-reconnect-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    animation: ssl-pulse-animation 1.5s infinite ease-in-out;
+    flex-shrink: 0;
+}
+
+.ssl-retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.ssl-retry-btn:hover {
+    background: var(--ssl-primary, #0284c7);
+    border-color: var(--ssl-primary, #0284c7);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+}
+
+.ssl-retry-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.ssl-radar-pulse {
+    display: none;
 }
 
 /* ==========================================================================
@@ -1702,6 +1896,49 @@ body.ssl-theatre-locked {
     }
     .ssl-paywall-title {
         font-size: 18px;
+    }
+
+    /* Ecrã de espera responsivo em telemóvel */
+    .ssl-waiting-card {
+        padding: 18px 14px;
+        max-width: 96%;
+        border-radius: 14px;
+    }
+    .ssl-waiting-title {
+        font-size: 14.5px;
+    }
+    .ssl-waiting-desc {
+        font-size: 12px;
+    }
+    .ssl-waiting-crest {
+        width: 22px;
+        height: 22px;
+    }
+    .ssl-waiting-icon-wrap {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 10px;
+    }
+    .ssl-broadcast-waves {
+        width: 46px;
+        height: 46px;
+    }
+    .ssl-broadcast-center-icon {
+        width: 36px;
+        height: 36px;
+    }
+    .ssl-broadcast-center-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+    .ssl-waiting-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .ssl-retry-btn,
+    .ssl-reconnect-notice {
+        width: 100%;
+        justify-content: center;
     }
 }
 

@@ -469,6 +469,10 @@ class SSL_Operator {
                     <span class="ssl-op-sport-tag">
                         <?php echo esc_html( $sport_config['emoji'] . ' ' . $sport_config['name'] ); ?>
                     </span>
+                    <span class="ssl-op-viewers-tag" id="op-viewers-tag" style="display: none;" title="<?php esc_attr_e( 'Live Spectators Watching', 'yetustream' ); ?>">
+                        <span class="ssl-viewers-dot pulse"></span>
+                        👁️ <strong id="op-viewers-count">0</strong>
+                    </span>
                     <h1 class="ssl-op-title"><?php echo esc_html( "$team_home vs $team_away" ); ?></h1>
                 </div>
 
