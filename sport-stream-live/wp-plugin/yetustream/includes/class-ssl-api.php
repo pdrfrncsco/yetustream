@@ -60,6 +60,20 @@ class SSL_API {
             ) );
 
             // 2.1 Rota de compatibilidade retroativa para temas e integrações (/event/{id})
+            // 2.2 Reações em Tempo Real dos Adeptos (POST)
+            register_rest_route( $ns, '/reaction/(?P<id>\d+)', array(
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => array( $this, 'handle_fan_reaction' ),
+                'permission_callback' => '__return_true',
+                'args'                => array(
+                    'id' => array(
+                        'validate_callback' => function( $param ) {
+                            return is_numeric( $param );
+                        },
+                    ),
+                ),
+            ) );
+
             register_rest_route( $ns, '/event/(?P<id>\d+)', array(
                 'methods'             => WP_REST_Server::READABLE, // GET
                 'callback'            => array( $this, 'get_score' ),
@@ -817,6 +831,8 @@ class SSL_API {
                 'started_at'  => $clock_started,
                 'server_time' => time(),
             ),
+            'reactions'    => self::get_reactions_array( $post_id ),
+            'stats'        => json_decode( get_post_meta( $post_id, '_ssl_match_stats', true ) ?: '{}', true ) ?: array(),
             'events'       => array_slice( $events_list, -35 ),
             'latest_event' => $latest_event,
         ), 200 );
@@ -893,6 +909,10 @@ class SSL_API {
             update_post_meta( $post_id, '_ssl_sets_score', $sets_val );
         }
 
+        if ( class_exists( 'SSL_SportsPress' ) ) {
+            SSL_SportsPress::sync_result_to_sportspress( $post_id );
+        }
+
         return $this->get_score( $request );
     }
 
@@ -933,6 +953,9 @@ class SSL_API {
             update_post_meta( $post_id, '_ssl_clock_started_at', 0 );
         } elseif ( 'reset' === $action ) {
             update_post_meta( $post_id, '_ssl_clock_status', 'stopped' );
+                if ( class_exists( 'SSL_SportsPress' ) ) {
+                    SSL_SportsPress::sync_result_to_sportspress( $post_id );
+                }
             update_post_meta( $post_id, '_ssl_clock_minute', 0 );
             update_post_meta( $post_id, '_ssl_clock_seconds', 0 );
             update_post_meta( $post_id, '_ssl_clock_stoppage', 0 );
@@ -1258,5 +1281,68 @@ class SSL_API {
         }
 
         return $total_sessions;
+    }
+
+    /**
+     * Devolve o array normalizado de reações dos adeptos
+     *
+     * @param int $post_id
+     * @return array
+     */
+    public static function get_reactions_array( int $post_id ): array {
+        $raw  = get_post_meta( $post_id, '_ssl_fan_reactions', true );
+        $data = ! empty( $raw ) ? json_decode( $raw, true ) : array();
+        if ( ! is_array( $data ) ) {
+            $data = array();
+        }
+        return array(
+            'goal'  => (int) ( $data['goal'] ?? 0 ),
+            'fire'  => (int) ( $data['fire'] ?? 0 ),
+            'clap'  => (int) ( $data['clap'] ?? 0 ),
+            'shock' => (int) ( $data['shock'] ?? 0 ),
+        );
+    }
+
+    /**
+     * Regista uma reação em tempo real de um adepto (com proteção anti-spam por IP)
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response
+     */
+    public function handle_fan_reaction( WP_REST_Request $request ): WP_REST_Response {
+        $post_id = (int) $request['id'];
+        $post    = get_post( $post_id );
+
+        if ( ! $post || 'sport_event' !== $post->post_type ) {
+            return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
+        }
+
+        $params = $request->get_json_params() ?: $request->get_params();
+        $type   = isset( $params['type'] ) ? sanitize_key( $params['type'] ) : '';
+
+        if ( ! in_array( $type, array( 'goal', 'fire', 'clap', 'shock' ), true ) ) {
+            return new WP_REST_Response( array( 'error' => 'invalid_reaction_type' ), 400 );
+        }
+
+        // Rate limit leve: máx 30 reações por minuto por IP/evento
+        $client_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0.0.0.0';
+        $rl_key    = 'ys_react_' . $post_id . '_' . md5( $client_ip );
+        $rl_count  = (int) get_transient( $rl_key );
+        if ( $rl_count >= 30 ) {
+            return new WP_REST_Response( array(
+                'error'     => 'rate_limited',
+                'reactions' => self::get_reactions_array( $post_id ),
+            ), 429 );
+        }
+        set_transient( $rl_key, $rl_count + 1, MINUTE_IN_SECONDS );
+
+        $reactions          = self::get_reactions_array( $post_id );
+        $reactions[ $type ] = $reactions[ $type ] + 1;
+        update_post_meta( $post_id, '_ssl_fan_reactions', wp_json_encode( $reactions ) );
+
+        return new WP_REST_Response( array(
+            'success'   => true,
+            'reactions' => $reactions,
+        ), 200 );
     }
 }

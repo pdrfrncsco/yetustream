@@ -1052,6 +1052,13 @@
                         return res.json();
                     })
                     .then(function(data) {
+                        // 0. Notificar Tema e Widgets externos (elimina duplo polling)
+                        try {
+                            document.dispatchEvent(new CustomEvent('yetustream:score_update', {
+                                detail: { eventId: String(eventId), data: data }
+                            }));
+                        } catch (err) {}
+
                         // 1. Atualizar Placar
                         if (scoreHomeEl && typeof data.score_home !== 'undefined') {
                             animateScoreChange(scoreHomeEl, data.score_home);
