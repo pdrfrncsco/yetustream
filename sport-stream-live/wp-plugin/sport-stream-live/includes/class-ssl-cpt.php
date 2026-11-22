@@ -223,10 +223,12 @@ class SSL_CPT {
     public function render_match_details_metabox( WP_Post $post ): void {
         wp_nonce_field( 'ssl_save_event_meta', 'ssl_event_nonce' );
 
-        $team_home    = get_post_meta( $post->ID, '_ssl_team_home', true ) ?: '';
-        $team_away    = get_post_meta( $post->ID, '_ssl_team_away', true ) ?: '';
-        $team_home_logo = get_post_meta( $post->ID, '_ssl_team_home_logo', true ) ?: '';
-        $team_away_logo = get_post_meta( $post->ID, '_ssl_team_away_logo', true ) ?: '';
+        $team_home       = get_post_meta( $post->ID, '_ssl_team_home', true ) ?: '';
+        $team_away       = get_post_meta( $post->ID, '_ssl_team_away', true ) ?: '';
+        $team_home_short = get_post_meta( $post->ID, '_ssl_team_home_short', true ) ?: '';
+        $team_away_short = get_post_meta( $post->ID, '_ssl_team_away_short', true ) ?: '';
+        $team_home_logo  = get_post_meta( $post->ID, '_ssl_team_home_logo', true ) ?: '';
+        $team_away_logo  = get_post_meta( $post->ID, '_ssl_team_away_logo', true ) ?: '';
         $score_home   = (int) get_post_meta( $post->ID, '_ssl_score_home', true );
         $score_away   = (int) get_post_meta( $post->ID, '_ssl_score_away', true );
         $match_period = get_post_meta( $post->ID, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
@@ -339,6 +341,10 @@ class SSL_CPT {
                         </div>
                     </div>
                     <input type="text" id="ssl_team_home" name="_ssl_team_home" value="<?php echo esc_attr( $team_home ); ?>" placeholder="Ex: Manchester City" class="widefat ssl-team-input" style="font-weight: 700; font-size: 15px;" />
+                    <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+                        <label for="ssl_team_home_short" style="font-size: 11px; color: #64748b; font-weight: 600; white-space: nowrap;"><?php esc_html_e( 'Short name / Sigla:', 'yetustream' ); ?></label>
+                        <input type="text" id="ssl_team_home_short" name="_ssl_team_home_short" value="<?php echo esc_attr( $team_home_short ); ?>" placeholder="Ex: MCI" maxlength="6" style="width: 80px; font-size: 11px; text-transform: uppercase; font-weight: 700; padding: 2px 6px; text-align: center;" />
+                    </div>
                     <div class="ssl-score-counter">
                         <button type="button" class="button ssl-score-btn" data-target="ssl_score_home" data-change="-1">-</button>
                         <input type="number" id="ssl_score_home" name="_ssl_score_home" value="<?php echo esc_attr( $score_home ); ?>" min="0" class="ssl-score-input" />
@@ -359,6 +365,10 @@ class SSL_CPT {
                         </div>
                     </div>
                     <input type="text" id="ssl_team_away" name="_ssl_team_away" value="<?php echo esc_attr( $team_away ); ?>" placeholder="Ex: Real Madrid" class="widefat ssl-team-input" style="font-weight: 700; font-size: 15px;" />
+                    <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+                        <label for="ssl_team_away_short" style="font-size: 11px; color: #64748b; font-weight: 600; white-space: nowrap;"><?php esc_html_e( 'Short name / Sigla:', 'yetustream' ); ?></label>
+                        <input type="text" id="ssl_team_away_short" name="_ssl_team_away_short" value="<?php echo esc_attr( $team_away_short ); ?>" placeholder="Ex: RMA" maxlength="6" style="width: 80px; font-size: 11px; text-transform: uppercase; font-weight: 700; padding: 2px 6px; text-align: center;" />
+                    </div>
                     <div class="ssl-score-counter">
                         <button type="button" class="button ssl-score-btn" data-target="ssl_score_away" data-change="-1">-</button>
                         <input type="number" id="ssl_score_away" name="_ssl_score_away" value="<?php echo esc_attr( $score_away ); ?>" min="0" class="ssl-score-input" />
@@ -1054,6 +1064,13 @@ class SSL_CPT {
 
         update_post_meta( $post_id, '_ssl_team_home', $team_home );
         update_post_meta( $post_id, '_ssl_team_away', $team_away );
+
+        if ( isset( $_POST['_ssl_team_home_short'] ) ) {
+            update_post_meta( $post_id, '_ssl_team_home_short', sanitize_text_field( wp_unslash( $_POST['_ssl_team_home_short'] ) ) );
+        }
+        if ( isset( $_POST['_ssl_team_away_short'] ) ) {
+            update_post_meta( $post_id, '_ssl_team_away_short', sanitize_text_field( wp_unslash( $_POST['_ssl_team_away_short'] ) ) );
+        }
 
         if ( isset( $_POST['_ssl_team_home_logo'] ) ) {
             update_post_meta( $post_id, '_ssl_team_home_logo', esc_url_raw( wp_unslash( $_POST['_ssl_team_home_logo'] ) ) );

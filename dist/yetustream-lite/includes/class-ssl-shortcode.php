@@ -86,10 +86,14 @@ class SSL_Shortcode {
         // Enfileirar scripts e folhas de estilo
         $this->enqueue_player_assets();
 
-        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
-        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
-        $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
-        $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
+        $team_home       = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away       = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
+        $team_home_short = get_post_meta( $post_id, '_ssl_team_home_short', true ) ?: '';
+        $team_away_short = get_post_meta( $post_id, '_ssl_team_away_short', true ) ?: '';
+        $team_home_short = function_exists( 'ssl_get_team_abbr' ) ? ssl_get_team_abbr( $team_home, $team_home_short ) : ( $team_home_short ?: strtoupper( mb_substr( preg_replace( '/[^A-Za-z0-9]/', '', $team_home ), 0, 3 ) ) );
+        $team_away_short = function_exists( 'ssl_get_team_abbr' ) ? ssl_get_team_abbr( $team_away, $team_away_short ) : ( $team_away_short ?: strtoupper( mb_substr( preg_replace( '/[^A-Za-z0-9]/', '', $team_away ), 0, 3 ) ) );
+        $team_home_logo  = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
+        $team_away_logo  = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
         $score_home     = (int) get_post_meta( $post_id, '_ssl_score_home', true );
         $score_away     = (int) get_post_meta( $post_id, '_ssl_score_away', true );
         $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
@@ -463,32 +467,40 @@ class SSL_Shortcode {
                             </div>
                         </div>
 
-                        <!-- Confronto / Nome das Equipas com Emblemas -->
+                        <!-- Confronto das Equipas (Apenas Emblemas ou Sigla/Short Name se não existir emblema) -->
                         <div class="ssl-waiting-matchup">
-                            <?php if ( ! empty( $team_home_logo ) ) : ?>
-                                <img class="ssl-waiting-crest" src="<?php echo esc_url( $team_home_logo ); ?>" alt="<?php echo esc_attr( $team_home ); ?>" />
-                            <?php endif; ?>
-                            <h4 class="ssl-waiting-title"><?php echo esc_html( "$team_home vs $team_away" ); ?></h4>
-                            <?php if ( ! empty( $team_away_logo ) ) : ?>
-                                <img class="ssl-waiting-crest" src="<?php echo esc_url( $team_away_logo ); ?>" alt="<?php echo esc_attr( $team_away ); ?>" />
-                            <?php endif; ?>
+                            <div class="ssl-waiting-team is-home">
+                                <?php if ( ! empty( $team_home_logo ) ) : ?>
+                                    <img class="ssl-waiting-crest" src="<?php echo esc_url( $team_home_logo ); ?>" alt="<?php echo esc_attr( $team_home ); ?>" />
+                                <?php else : ?>
+                                    <span class="ssl-waiting-shortname"><?php echo esc_html( $team_home_short ); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <span class="ssl-waiting-vs">VS</span>
+                            <div class="ssl-waiting-team is-away">
+                                <?php if ( ! empty( $team_away_logo ) ) : ?>
+                                    <img class="ssl-waiting-crest" src="<?php echo esc_url( $team_away_logo ); ?>" alt="<?php echo esc_attr( $team_away ); ?>" />
+                                <?php else : ?>
+                                    <span class="ssl-waiting-shortname"><?php echo esc_html( $team_away_short ); ?></span>
+                                <?php endif; ?>
+                            </div>
                         </div>
 
-                        <!-- Mensagem Amigável Principal -->
+                        <!-- Mensagem Amigável Principal Simplificada -->
                         <p class="ssl-waiting-desc" id="ssl-waiting-msg-<?php echo esc_attr( $post_id ); ?>">
                             <?php
                             if ( 'ended' === $event_status ) {
-                                esc_html_e( 'Broadcast ended. Thank you for watching with us!', 'yetustream' );
+                                esc_html_e( 'Broadcast ended.', 'yetustream' );
                             } elseif ( 'live' === $event_status ) {
-                                esc_html_e( 'Temporary signal interruption. Restoring live broadcast feed — please wait...', 'yetustream' );
+                                esc_html_e( 'Restoring live broadcast signal...', 'yetustream' );
                             } else {
-                                esc_html_e( 'The live broadcast will begin shortly. Stay with us!', 'yetustream' );
+                                esc_html_e( 'Broadcast starting soon...', 'yetustream' );
                             }
                             ?>
                         </p>
 
-                        <!-- Dica Tranquilizadora -->
-                        <p class="ssl-waiting-hint" id="ssl-waiting-hint-<?php echo esc_attr( $post_id ); ?>" style="<?php echo 'ended' === $event_status ? 'display: none;' : ''; ?>">
+                        <!-- Dica Tranquilizadora (Oculta para interface limpa e minimalista) -->
+                        <p class="ssl-waiting-hint" id="ssl-waiting-hint-<?php echo esc_attr( $post_id ); ?>" style="display: none;">
                             💡 <?php esc_html_e( 'No need to refresh the page — playback will resume automatically.', 'yetustream' ); ?>
                         </p>
 
@@ -958,8 +970,8 @@ class SSL_Shortcode {
                         $extra     = $ev['extra_info'] ?? '';
 
                         $ev_info   = $sport_cfg['event_types'][ $ev_type ] ?? null;
-                        $icon      = $ev_info['emoji'] ?? '⚡';
-                        $label     = $ev_info['label'] ?? ucfirst( str_replace( '_', ' ', $ev_type ) );
+                        $icon      = ( 'vod_ready' === $ev_type ) ? '🎬' : ( $ev_info['emoji'] ?? '⚡' );
+                        $label     = ( 'vod_ready' === $ev_type ) ? __( 'Full HD Replay Available', 'yetustream' ) : ( $ev_info['label'] ?? ucfirst( str_replace( '_', ' ', $ev_type ) ) );
                         ?>
                         <div class="ssl-timeline-item <?php echo $is_home ? 'ssl-side-home' : 'ssl-side-away'; ?>" data-event-id="<?php echo esc_attr( $ev['id'] ?? '' ); ?>">
                             <span class="ssl-timeline-minute"><?php echo esc_html( $min . "'" ); ?></span>
@@ -1121,15 +1133,15 @@ class SSL_Shortcode {
                 'unmute'               => __( 'Unmute', 'yetustream' ),
                 'home'                 => __( 'Home', 'yetustream' ),
                 'away'                 => __( 'Away', 'yetustream' ),
-                'broadcastEnded'       => __( 'Broadcast ended. Thank you for watching with us!', 'yetustream' ),
-                'waitingLiveSignal'    => __( 'The live broadcast will begin shortly. Stay with us!', 'yetustream' ),
-                'waitingEncoderSignal' => __( 'Temporary signal interruption. Restoring live broadcast feed — please wait...', 'yetustream' ),
+                'broadcastEnded'       => __( 'Broadcast ended.', 'yetustream' ),
+                'waitingLiveSignal'    => __( 'Broadcast starting soon...', 'yetustream' ),
+                'waitingEncoderSignal' => __( 'Restoring live broadcast signal...', 'yetustream' ),
                 'interruptedBadge'     => __( 'Signal Interrupted', 'yetustream' ),
                 'upcomingBadge'        => __( 'Broadcast Starting Soon', 'yetustream' ),
                 'endedBadge'           => __( 'Broadcast Ended', 'yetustream' ),
                 'reconnecting'         => __( 'Auto-reconnecting live stream...', 'yetustream' ),
-                'reconnectNotice'      => __( 'No need to refresh the page — playback will resume automatically.', 'yetustream' ),
-                'waitingSignalNotice'  => __( 'Waiting for live signal from venue...', 'yetustream' ),
+                'reconnectNotice'      => '',
+                'waitingSignalNotice'  => __( 'Waiting for live signal...', 'yetustream' ),
                 'retryNow'             => __( 'Retry Now', 'yetustream' ),
                 'checkingSignal'       => __( 'Checking signal...', 'yetustream' ),
                 'goalToast'            => __( 'GOAL!', 'yetustream' ),
@@ -1161,6 +1173,7 @@ class SSL_Shortcode {
                     'attack_error'     => __( 'Attack Error / Out', 'yetustream' ),
                     'set_won'          => __( 'Set Won', 'yetustream' ),
                     'challenge'        => __( 'Video Challenge', 'yetustream' ),
+                    'vod_ready'        => __( 'Full HD Replay Available', 'yetustream' ),
                 ),
             )
         );

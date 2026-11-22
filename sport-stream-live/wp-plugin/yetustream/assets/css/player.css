@@ -404,51 +404,79 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
-/* Identificação do Jogo / Equipas */
+/* Identificação do Jogo / Equipas (Apenas Logos ou Siglas) */
 .ssl-waiting-matchup {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: 16px;
+    margin: 8px 0 14px;
     max-width: 100%;
 }
 
+.ssl-waiting-team {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .ssl-waiting-crest {
-    width: 26px;
-    height: 26px;
+    width: 52px;
+    height: 52px;
     object-fit: contain;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.ssl-waiting-shortname {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    height: 52px;
+    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #f1f5f9;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.ssl-waiting-vs {
+    font-size: 14px;
+    font-weight: 900;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.95;
+    padding: 2px 6px;
 }
 
 .ssl-waiting-title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-    color: #f1f5f9;
-    line-height: 1.35;
+    display: none !important;
 }
 
-/* Mensagem e Dica */
+/* Mensagem Simplificada e Dica Oculta */
 .ssl-waiting-desc {
-    margin: 0 0 8px 0;
+    margin: 0 0 14px 0;
     font-size: 13.5px;
     color: #cbd5e1;
-    line-height: 1.5;
+    line-height: 1.45;
     max-width: 440px;
+    font-weight: 500;
 }
 
 .ssl-waiting-hint {
-    margin: 0 0 16px 0;
-    font-size: 11.5px;
-    color: #94a3b8;
-    line-height: 1.4;
-    background: rgba(255, 255, 255, 0.04);
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-block;
+    display: none !important;
 }
 
 /* Ações e Reconexão */
@@ -1904,15 +1932,31 @@ body.ssl-theatre-locked {
         max-width: 96%;
         border-radius: 14px;
     }
+    .ssl-waiting-matchup {
+        gap: 12px;
+        margin: 6px 0 10px;
+    }
     .ssl-waiting-title {
-        font-size: 14.5px;
+        display: none !important;
     }
     .ssl-waiting-desc {
         font-size: 12px;
     }
     .ssl-waiting-crest {
-        width: 22px;
-        height: 22px;
+        width: 38px;
+        height: 38px;
+        padding: 3px;
+    }
+    .ssl-waiting-shortname {
+        min-width: 38px;
+        height: 38px;
+        font-size: 14px;
+        padding: 0 8px;
+        border-radius: 8px;
+    }
+    .ssl-waiting-vs {
+        font-size: 12px;
+        letter-spacing: 1px;
     }
     .ssl-waiting-icon-wrap {
         width: 52px;

@@ -670,10 +670,14 @@ class SSL_API {
             return new WP_REST_Response( array( 'error' => __( 'Event not found', 'yetustream' ) ), 404 );
         }
 
-        $team_home      = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
-        $team_away      = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
-        $team_home_logo = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
-        $team_away_logo = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
+        $team_home       = get_post_meta( $post_id, '_ssl_team_home', true ) ?: __( 'Home Team', 'yetustream' );
+        $team_away       = get_post_meta( $post_id, '_ssl_team_away', true ) ?: __( 'Away Team', 'yetustream' );
+        $team_home_short = get_post_meta( $post_id, '_ssl_team_home_short', true ) ?: '';
+        $team_away_short = get_post_meta( $post_id, '_ssl_team_away_short', true ) ?: '';
+        $team_home_short = function_exists( 'ssl_get_team_abbr' ) ? ssl_get_team_abbr( $team_home, $team_home_short ) : ( $team_home_short ?: strtoupper( mb_substr( preg_replace( '/[^A-Za-z0-9]/', '', $team_home ), 0, 3 ) ) );
+        $team_away_short = function_exists( 'ssl_get_team_abbr' ) ? ssl_get_team_abbr( $team_away, $team_away_short ) : ( $team_away_short ?: strtoupper( mb_substr( preg_replace( '/[^A-Za-z0-9]/', '', $team_away ), 0, 3 ) ) );
+        $team_home_logo  = get_post_meta( $post_id, '_ssl_team_home_logo', true ) ?: '';
+        $team_away_logo  = get_post_meta( $post_id, '_ssl_team_away_logo', true ) ?: '';
         $score_home     = (int) get_post_meta( $post_id, '_ssl_score_home', true );
         $score_away     = (int) get_post_meta( $post_id, '_ssl_score_away', true );
         $match_period   = get_post_meta( $post_id, '_ssl_match_period', true ) ?: __( '1st Half', 'yetustream' );
@@ -804,10 +808,12 @@ class SSL_API {
 
         return new WP_REST_Response( array(
             'id'             => $post_id,
-            'team_home'      => $team_home,
-            'team_away'      => $team_away,
-            'team_home_logo' => $team_home_logo,
-            'team_away_logo' => $team_away_logo,
+            'team_home'       => $team_home,
+            'team_away'       => $team_away,
+            'team_home_short' => $team_home_short,
+            'team_away_short' => $team_away_short,
+            'team_home_logo'  => $team_home_logo,
+            'team_away_logo'  => $team_away_logo,
             'score_home'     => $score_home,
             'score_away'     => $score_away,
             'match_period'   => $match_period,

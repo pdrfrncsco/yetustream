@@ -411,13 +411,13 @@
             // Detectar modo pretendido
             if (typeOrMessage === 'interrupted' || typeOrMessage === 'error') {
                 mode = 'interrupted';
-                msg = customMessage || getI18n('waitingEncoderSignal', 'Temporary signal interruption. Restoring live broadcast feed — please wait...');
+                msg = customMessage || getI18n('waitingEncoderSignal', 'Restoring live broadcast signal...');
             } else if (typeOrMessage === 'ended') {
                 mode = 'ended';
-                msg = customMessage || getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching with us!');
+                msg = customMessage || getI18n('broadcastEnded', 'Broadcast ended.');
             } else if (typeOrMessage === 'scheduled') {
                 mode = 'scheduled';
-                msg = customMessage || getI18n('waitingLiveSignal', 'The live broadcast will begin shortly. Stay with us!');
+                msg = customMessage || getI18n('waitingLiveSignal', 'Broadcast starting soon...');
             } else if (typeof typeOrMessage === 'string' && typeOrMessage) {
                 // String direta passada (compatibilidade retroativa)
                 const lower = typeOrMessage.toLowerCase();
@@ -426,9 +426,9 @@
                     msg = typeOrMessage;
                 } else if (currentStatus === 'live' || lower.includes('encoder') || lower.includes('obs') || lower.includes('interrup') || lower.includes('reconnect')) {
                     mode = 'interrupted';
-                    // Se a mensagem contiver "OBS" ou "codificador" vindo de tradução técnica antiga, converte para mensagem amigável
-                    if (lower.includes('obs') || lower.includes('codificador')) {
-                        msg = getI18n('waitingEncoderSignal', 'Temporary signal interruption. Restoring live broadcast feed — please wait...');
+                    // Se a mensagem contiver termos técnicos antigos, converte para mensagem amigável e limpa
+                    if (lower.includes('obs') || lower.includes('codificador') || lower.includes('temporary') || lower.includes('interrup') || lower.includes('reconnect')) {
+                        msg = getI18n('waitingEncoderSignal', 'Restoring live broadcast signal...');
                     } else {
                         msg = typeOrMessage;
                     }
@@ -440,13 +440,13 @@
                 // Chamada sem argumentos
                 if (currentStatus === 'ended') {
                     mode = 'ended';
-                    msg = getI18n('broadcastEnded', 'Broadcast ended. Thank you for watching with us!');
+                    msg = getI18n('broadcastEnded', 'Broadcast ended.');
                 } else if (currentStatus === 'live') {
                     mode = 'interrupted';
-                    msg = getI18n('waitingEncoderSignal', 'Temporary signal interruption. Restoring live broadcast feed — please wait...');
+                    msg = getI18n('waitingEncoderSignal', 'Restoring live broadcast signal...');
                 } else {
                     mode = 'scheduled';
-                    msg = getI18n('waitingLiveSignal', 'The live broadcast will begin shortly. Stay with us!');
+                    msg = getI18n('waitingLiveSignal', 'Broadcast starting soon...');
                 }
             }
 
@@ -470,9 +470,9 @@
                 waitingMsgEl.textContent = msg;
             }
 
-            // Atualizar Dica e Ações
+            // Dica mantida sempre oculta para visual minimalista e limpo
             if (waitingHintEl) {
-                waitingHintEl.style.display = (mode === 'ended') ? 'none' : '';
+                waitingHintEl.style.display = 'none';
             }
             if (waitingActionsEl) {
                 waitingActionsEl.style.display = (mode === 'ended') ? 'none' : 'flex';
@@ -481,7 +481,7 @@
                 if (mode === 'interrupted') {
                     reconnectTextEl.textContent = getI18n('reconnecting', 'Auto-reconnecting live stream...');
                 } else {
-                    reconnectTextEl.textContent = getI18n('waitingSignalNotice', 'Waiting for live signal from venue...');
+                    reconnectTextEl.textContent = getI18n('waitingSignalNotice', 'Waiting for live signal...');
                 }
             }
 

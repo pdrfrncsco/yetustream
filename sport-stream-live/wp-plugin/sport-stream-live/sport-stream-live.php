@@ -237,5 +237,50 @@ if ( ! function_exists( 'ssl_sportstream_live' ) ) {
     }
 }
 
+/**
+ * Devolve a sigla/abreviação desportiva de uma equipa (ex: MCI, RMA, NVG)
+ *
+ * @param string $team_name Nome da equipa
+ * @param string $explicit_short Sigla opcional já definida
+ * @return string Sigla em maiúsculas
+ */
+if ( ! function_exists( 'ssl_get_team_abbr' ) ) {
+    function ssl_get_team_abbr( $team_name, $explicit_short = '' ): string {
+        if ( ! empty( $explicit_short ) ) {
+            return strtoupper( trim( (string) $explicit_short ) );
+        }
+
+        $clean = function_exists( 'remove_accents' ) ? remove_accents( (string) $team_name ) : (string) $team_name;
+        $clean = preg_replace( '/[^A-Za-z0-9\s]/', '', $clean );
+        $words = array_values( array_filter( explode( ' ', $clean ) ) );
+
+        if ( empty( $words ) ) {
+            return 'TM';
+        }
+
+        if ( 1 === count( $words ) ) {
+            return strtoupper( mb_substr( $words[0], 0, 3 ) );
+        }
+
+        $stop_words = array( 'de', 'do', 'da', 'dos', 'das', 'of', 'the', 'e', 'and', 'd' );
+        $sig_words  = array();
+        foreach ( $words as $w ) {
+            if ( ! in_array( strtolower( $w ), $stop_words, true ) ) {
+                $sig_words[] = $w;
+            }
+        }
+
+        if ( count( $sig_words ) >= 3 ) {
+            return strtoupper( mb_substr( $sig_words[0], 0, 1 ) . mb_substr( $sig_words[1], 0, 1 ) . mb_substr( $sig_words[2], 0, 1 ) );
+        } elseif ( count( $sig_words ) === 2 ) {
+            return strtoupper( mb_substr( $sig_words[0], 0, 1 ) . mb_substr( $sig_words[1], 0, 2 ) );
+        } elseif ( count( $sig_words ) === 1 ) {
+            return strtoupper( mb_substr( $sig_words[0], 0, 3 ) );
+        }
+
+        return strtoupper( mb_substr( $clean, 0, 3 ) );
+    }
+}
+
 // Inicializa o plugin
 yetustream();
