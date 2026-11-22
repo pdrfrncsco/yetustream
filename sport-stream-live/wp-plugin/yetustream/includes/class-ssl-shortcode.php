@@ -958,8 +958,8 @@ class SSL_Shortcode {
                         $extra     = $ev['extra_info'] ?? '';
 
                         $ev_info   = $sport_cfg['event_types'][ $ev_type ] ?? null;
-                        $icon      = $ev_info['emoji'] ?? '⚡';
-                        $label     = $ev_info['label'] ?? ucfirst( str_replace( '_', ' ', $ev_type ) );
+                        $icon      = ( 'vod_ready' === $ev_type ) ? '🎬' : ( $ev_info['emoji'] ?? '⚡' );
+                        $label     = ( 'vod_ready' === $ev_type ) ? __( 'Full HD Replay Available', 'yetustream' ) : ( $ev_info['label'] ?? ucfirst( str_replace( '_', ' ', $ev_type ) ) );
                         ?>
                         <div class="ssl-timeline-item <?php echo $is_home ? 'ssl-side-home' : 'ssl-side-away'; ?>" data-event-id="<?php echo esc_attr( $ev['id'] ?? '' ); ?>">
                             <span class="ssl-timeline-minute"><?php echo esc_html( $min . "'" ); ?></span>
@@ -1161,6 +1161,7 @@ class SSL_Shortcode {
                     'attack_error'     => __( 'Attack Error / Out', 'yetustream' ),
                     'set_won'          => __( 'Set Won', 'yetustream' ),
                     'challenge'        => __( 'Video Challenge', 'yetustream' ),
+                    'vod_ready'        => __( 'Full HD Replay Available', 'yetustream' ),
                 ),
             )
         );

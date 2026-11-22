@@ -766,9 +766,9 @@
 }
 
 .ssl-matches-grid.ssl-cols-1 { grid-template-columns: 1fr; }
-.ssl-matches-grid.ssl-cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.ssl-matches-grid.ssl-cols-3 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-.ssl-matches-grid.ssl-cols-4 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.ssl-matches-grid.ssl-cols-2 { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.ssl-matches-grid.ssl-cols-3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ssl-matches-grid.ssl-cols-4 { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 
 .ssl-match-card {
     background: #ffffff;

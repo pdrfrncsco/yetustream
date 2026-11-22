@@ -1216,7 +1216,8 @@
         ace: { emoji: '🎯', label: 'Service Ace' },
         attack_error: { emoji: '❌', label: 'Attack Error / Out' },
         set_won: { emoji: '🏆', label: 'Set Won' },
-        challenge: { emoji: '📺', label: 'Video Challenge' }
+        challenge: { emoji: '📺', label: 'Video Challenge' },
+        vod_ready: { emoji: '🎬', label: 'Replay HD Disponível' }
     };
 
     /**
