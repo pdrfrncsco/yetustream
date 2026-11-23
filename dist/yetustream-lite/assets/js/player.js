@@ -488,6 +488,9 @@
             if (liveEdgeBtn) {
                 liveEdgeBtn.style.display = 'none';
             }
+            if (videoContainer) {
+                videoContainer.classList.add('has-waiting-overlay');
+            }
             syncVideoPausedClass();
             syncUnmuteButton();
         }
@@ -495,6 +498,9 @@
         function hideWaitingOverlay() {
             if (waitingOverlay) {
                 waitingOverlay.style.display = 'none';
+            }
+            if (videoContainer) {
+                videoContainer.classList.remove('has-waiting-overlay');
             }
             syncVideoPausedClass();
             syncUnmuteButton();
@@ -914,14 +920,43 @@
             });
         }
 
-        // 9.1. Duplo-Clique na Área do Vídeo Alterna Modo Cinema com Placar Preso ao DOM
+        // 9.1. Duplo-Toque (Mobile) e Duplo-Clique (Desktop) Alternam Modo Cinema
         if (videoContainer) {
+            let lastTapTime = 0;
+            let lastTapX = 0;
+            let lastTapY = 0;
+
+            videoContainer.addEventListener('touchend', function(e) {
+                if (e.target && e.target.closest('button, a, .ssl-floating-controls, .ssl-hud-left, .ssl-sponsor-banner, .ssl-waiting-card, .ssl-paywall-card')) {
+                    return;
+                }
+                const touch = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+                const now = Date.now();
+                if (touch && (now - lastTapTime) < 320) {
+                    const dx = Math.abs(touch.clientX - lastTapX);
+                    const dy = Math.abs(touch.clientY - lastTapY);
+                    if (dx < 35 && dy < 35) {
+                        const rect = videoContainer.getBoundingClientRect();
+                        if (rect.bottom - touch.clientY > 52) {
+                            toggleTheatreMode();
+                            lastTapTime = 0;
+                            return;
+                        }
+                    }
+                }
+                if (touch) {
+                    lastTapTime = now;
+                    lastTapX = touch.clientX;
+                    lastTapY = touch.clientY;
+                }
+            }, { passive: true });
+
             videoContainer.addEventListener('dblclick', function(e) {
-                if (e.target && e.target.closest('button, a, .ssl-floating-controls, .ssl-hud-left, .ssl-sponsor-banner')) {
+                if (e.target && e.target.closest('button, a, .ssl-floating-controls, .ssl-hud-left, .ssl-sponsor-banner, .ssl-waiting-card, .ssl-paywall-card')) {
                     return;
                 }
                 const rect = videoContainer.getBoundingClientRect();
-                if (rect.bottom - e.clientY <= 48) {
+                if (rect.bottom - e.clientY <= 52) {
                     return;
                 }
                 e.preventDefault();

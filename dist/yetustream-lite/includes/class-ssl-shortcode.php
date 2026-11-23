@@ -1222,7 +1222,7 @@ class SSL_Shortcode {
                 </h4>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <div class="ssl-lineups-grid">
                 <!-- Equipa Casa -->
                 <div class="ssl-lineup-col">
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #0284c7;">
@@ -1314,10 +1314,10 @@ class SSL_Shortcode {
         ob_start();
         ?>
         <div class="ssl-stats-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
-                <span style="font-weight: 800; color: #38bdf8; text-transform: uppercase; font-size: 13px;"><?php echo esc_html( $team_home ); ?></span>
-                <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">📊 <?php esc_html_e( 'Estatísticas do Jogo', 'yetustream' ); ?></strong>
-                <span style="font-weight: 800; color: #10b981; text-transform: uppercase; font-size: 13px;"><?php echo esc_html( $team_away ); ?></span>
+            <div class="ssl-stats-header">
+                <span class="ssl-stats-team-name ssl-stats-home" style="color: #38bdf8;"><?php echo esc_html( $team_home ); ?></span>
+                <strong style="text-transform: uppercase; letter-spacing: 1px;">📊 <?php esc_html_e( 'Estatísticas do Jogo', 'yetustream' ); ?></strong>
+                <span class="ssl-stats-team-name ssl-stats-away" style="color: #10b981; text-align: right;"><?php echo esc_html( $team_away ); ?></span>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 16px;">

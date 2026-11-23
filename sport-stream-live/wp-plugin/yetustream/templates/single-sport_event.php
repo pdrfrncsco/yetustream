@@ -50,7 +50,7 @@ $status_labels = array(
                         <img src="<?php echo esc_url( $team_home_logo ); ?>" alt="<?php echo esc_attr( $team_home ); ?>" style="width: 38px; height: 38px; object-fit: contain;" />
                     <?php endif; ?>
 
-                    <h1 class="ssl-event-title" style="font-size: 2.2rem; margin: 0; font-weight: 800;">
+                    <h1 class="ssl-event-title" style="font-size: clamp(1.4rem, 1rem + 2.5vw, 2.2rem); margin: 0; font-weight: 800; text-wrap: balance;">
                         <?php the_title(); ?>
                     </h1>
 
