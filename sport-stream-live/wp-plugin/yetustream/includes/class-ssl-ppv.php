@@ -316,15 +316,15 @@ class SSL_PPV {
         $event_url = get_permalink( $linked_event_id );
         $title     = get_the_title( $linked_event_id );
         ?>
-        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 24px; border-radius: 12px; margin: 30px 0; border: 1px solid #38bdf8; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
-            <div style="font-size: 36px; margin-bottom: 8px;">🎟️ ⚽</div>
-            <h2 style="color: #38bdf8; margin: 0 0 8px 0; font-size: 22px;">
+        <div class="ssl-ppv-order-confirmed">
+            <div class="ssl-ppv-order-icon">🎟️ ⚽</div>
+            <h2 class="ssl-ppv-order-title">
                 <?php esc_html_e( 'Your Ticket Is Active!', 'yetustream' ); ?>
             </h2>
-            <p style="color: #cbd5e1; font-size: 15px; margin-bottom: 20px;">
+            <p class="ssl-ppv-order-desc">
                 <?php echo esc_html( sprintf( __( 'Your purchase for "%s" is confirmed.', 'yetustream' ), $title ) ); ?>
             </p>
-            <a href="<?php echo esc_url( $event_url ); ?>" class="button button-primary" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none; padding: 14px 28px; font-size: 16px; font-weight: 800; border-radius: 8px; text-decoration: none; display: inline-block; box-shadow: 0 4px 14px rgba(2,132,199,0.4);">
+            <a href="<?php echo esc_url( $event_url ); ?>" class="button button-primary ssl-ppv-order-btn">
                 🎥 <?php esc_html_e( 'Watch Live Broadcast', 'yetustream' ); ?>
             </a>
         </div>
@@ -389,7 +389,7 @@ class SSL_PPV {
                                 <?php
                             } else {
                                 ?>
-                                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                                <div class="ssl-paywall-actions">
                                     <a href="<?php echo esc_url( wp_login_url( get_permalink( $event_id ) ) ); ?>" class="ssl-btn ssl-btn-secondary">
                                         <?php esc_html_e( 'Log In', 'yetustream' ); ?>
                                     </a>
@@ -413,11 +413,11 @@ class SSL_PPV {
                             if ( $pass_prod ) {
                                 $pass_buy_url = wc_get_checkout_url() . '?add-to-cart=' . $season_pass_id;
                                 ?>
-                                <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,0.15); text-align: center;">
-                                    <span style="font-size: 12px; color: #94a3b8; display: block; margin-bottom: 8px;">
+                                <div class="ssl-paywall-season-divider">
+                                    <span class="ssl-paywall-season-label">
                                         <?php esc_html_e( 'Or save with the Season Pass (All Matches):', 'yetustream' ); ?>
                                     </span>
-                                    <a href="<?php echo esc_url( $pass_buy_url ); ?>" class="ssl-btn ssl-btn-secondary" style="font-size: 12px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <a href="<?php echo esc_url( $pass_buy_url ); ?>" class="ssl-btn ssl-btn-secondary ssl-paywall-season-btn">
                                         🏆 <?php echo esc_html( $pass_prod->get_name() ); ?> (<strong><?php echo wp_strip_all_tags( $pass_prod->get_price_html() ); ?></strong>)
                                     </a>
                                 </div>

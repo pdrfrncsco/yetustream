@@ -521,6 +521,25 @@
         // ----------------------------------------------------------------------
         // 3. Gestão de Sets (Voleibol)
         // ----------------------------------------------------------------------
+        let lastModalTrigger = null;
+
+        function openOpModal(modalEl, triggerEl) {
+            if (!modalEl) return;
+            lastModalTrigger = triggerEl || document.activeElement;
+            modalEl.style.display = 'flex';
+            const firstFocusable = modalEl.querySelector('input, select, button, [tabindex]:not([tabindex="-1"])');
+            if (firstFocusable) firstFocusable.focus();
+        }
+
+        function closeOpModal(modalEl) {
+            if (!modalEl) return;
+            modalEl.style.display = 'none';
+            if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+                lastModalTrigger.focus();
+            }
+            lastModalTrigger = null;
+        }
+
         if (finishSetBtn && setModal) {
             finishSetBtn.addEventListener('click', function() {
                 vibrate(40);
@@ -531,13 +550,13 @@
                 if (modalSetWinner) {
                     modalSetWinner.value = (curH >= curA) ? 'home' : 'away';
                 }
-                setModal.style.display = 'flex';
+                openOpModal(setModal, this);
             });
         }
 
         if (setModalCloseBtn && setModal) {
             setModalCloseBtn.addEventListener('click', function() {
-                setModal.style.display = 'none';
+                closeOpModal(setModal);
             });
         }
 
@@ -556,7 +575,7 @@
                 };
 
                 apiRequest('/operator/set/' + eventId, payload).then(function(res) {
-                    if (setModal) setModal.style.display = 'none';
+                    if (setModal) closeOpModal(setModal);
                     playSound('period');
 
                     // Atualizar placar de sets
@@ -605,15 +624,27 @@
             openModalBtn.addEventListener('click', function() {
                 vibrate(30);
                 if (modalMinute) modalMinute.value = currentMin;
-                if (modal) modal.style.display = 'flex';
+                openOpModal(modal, this);
             });
         }
 
         if (closeModalBtn) {
             closeModalBtn.addEventListener('click', function() {
-                if (modal) modal.style.display = 'none';
+                closeOpModal(modal);
             });
         }
+
+        [modal, setModal].forEach(function(m) {
+            if (!m) return;
+            const bd = m.querySelector('.ssl-op-modal-backdrop');
+            if (bd) bd.addEventListener('click', function() { closeOpModal(m); });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape') return;
+            if (modal && modal.style.display === 'flex') closeOpModal(modal);
+            if (setModal && setModal.style.display === 'flex') closeOpModal(setModal);
+        });
 
         if (saveModalBtn) {
             saveModalBtn.addEventListener('click', function() {
@@ -635,7 +666,7 @@
                 };
 
                 apiRequest('/operator/event/' + eventId, payload).then(function(res) {
-                    if (modal) modal.style.display = 'none';
+                    if (modal) closeOpModal(modal);
                     playSound('score');
                     showToast(getI18n('eventRecordedToast', '✅ Event saved.'));
 

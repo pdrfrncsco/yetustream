@@ -3,7 +3,7 @@
  * Plugin Name:       YetuStream
  * Plugin URI:        https://yetustream.bolayetu.com
  * Description:       Live sports streaming for WordPress. Connects to a MediaMTX server on your VPS for Low-Latency HLS and WebRTC while handling matches, live scoreboards, match clocks, mobile scoring, and WooCommerce Pay-Per-View.
- * Version:           1.9.0
+ * Version:           1.9.1
  * Author:            YetuStream Team
  * Author URI:        https://yetustream.bolayetu.com
  * License:           GPL v2 or later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Definição de constantes principais
-define( 'YETUSTREAM_VERSION', '1.9.0' );
+define( 'YETUSTREAM_VERSION', '1.9.1' );
 define( 'YETUSTREAM_FILE', __FILE__ );
 define( 'YETUSTREAM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YETUSTREAM_URL', plugin_dir_url( __FILE__ ) );
@@ -90,6 +90,7 @@ final class YetuStream_Live {
      * Carrega as classes e dependências modulares
      */
     private function load_dependencies(): void {
+        require_once YETUSTREAM_DIR . 'includes/class-ssl-stream-resolver.php';
         require_once YETUSTREAM_DIR . 'includes/class-ssl-settings.php';
         require_once YETUSTREAM_DIR . 'includes/class-ssl-ppv.php';
         require_once YETUSTREAM_DIR . 'includes/class-ssl-cpt.php';
@@ -479,6 +480,12 @@ final class YetuStream_Live {
         }
         if ( ! get_option( 'ssl_webhook_secret' ) ) {
             update_option( 'ssl_webhook_secret', wp_generate_password( 32, false ) );
+        }
+        if ( ! get_option( 'ssl_stream_mode' ) ) {
+            update_option( 'ssl_stream_mode', 'mediamtx' );
+        }
+        if ( false === get_option( 'ssl_fallback_timeout' ) ) {
+            update_option( 'ssl_fallback_timeout', 4 );
         }
     }
 

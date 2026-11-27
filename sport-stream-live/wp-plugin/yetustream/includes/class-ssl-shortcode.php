@@ -178,45 +178,21 @@ class SSL_Shortcode {
             $sponsor_duration   = 0;
         }
 
-        $hls_base_url = get_option( 'ssl_hls_url', 'https://live.bolayetu.com/hls' );
-
-        // Proteção contra Mixed Content: se o site corre em HTTPS, garante que o stream também é HTTPS
-        if ( is_ssl() && 0 === strpos( $hls_base_url, 'http://' ) ) {
-            $hls_base_url = 'https://' . substr( $hls_base_url, 7 );
-        }
-
-        // Se o utilizador configurou a porta interna :8888 nas definições, substitui pelo caminho do proxy /hls
-        if ( false !== strpos( $hls_base_url, ':8888' ) ) {
-            $hls_base_url = str_replace( ':8888', '/hls', $hls_base_url );
-        }
-
-        // Garante que o caminho base possui o prefixo /hls obrigatório para o proxy reverso Nginx
-        if ( false === strpos( $hls_base_url, '/hls' ) ) {
-            $hls_base_url = rtrim( $hls_base_url, '/' ) . '/hls';
-        }
-
-        $stream_url = rtrim( $hls_base_url, '/' ) . '/' . $channel_slug . '/index.m3u8';
-        $score_url  = rest_url( 'yetustream/v1/score/' . $post_id );
-
-        // Se for Pay-Per-View ou restrito a utilizadores autenticados, injeta o token criptográfico assinado para reprodução autorizada
-        $access_type = get_post_meta( $post_id, '_ssl_access_type', true );
-        if ( in_array( $access_type, array( 'ppv_woocommerce', 'logged_in' ), true ) ) {
-            $token_data  = SSL_PPV::generate_playback_token( $post_id, get_current_user_id() );
-            $stream_url .= '?' . $token_data['query_string'];
-        }
-
-        // Bypassa o redirect 302 do MediaMTX v1.18+ (cookieCheck=1), garantindo resposta instantânea 200 OK
-        $stream_url = add_query_arg( 'cookieCheck', '1', $stream_url );
-
-        // Suporte VoD: se a partida estiver terminada e houver gravação sob demanda configurada, substitui o stream ao vivo
-        $vod_url = get_post_meta( $post_id, '_ssl_vod_replay_url', true );
-        if ( ! empty( $vod_url ) && 'ended' === $event_status ) {
-            $stream_url = $vod_url;
-        }
+        $resolved            = SSL_Stream_Resolver::resolve_event_streams( $post_id, true );
+        $stream_url          = $resolved['primary']['playback_url'] ?? '';
+        $stream_type         = $resolved['primary']['type'] ?? 'mediamtx';
+        $stream_provider     = $resolved['primary']['provider'] ?? 'mediamtx';
+        $fallback_url        = $resolved['fallback']['playback_url'] ?? '';
+        $fallback_type       = $resolved['fallback']['type'] ?? 'empty';
+        $fallback_timeout_ms = (int) ( $resolved['fallback_timeout_ms'] ?? 4000 );
+        $play_when_scheduled = ! empty( $resolved['play_when_scheduled'] );
+        $vod_url             = (string) ( $resolved['vod'] ?? '' );
+        $score_url           = rest_url( 'yetustream/v1/score/' . $post_id );
 
         $is_live          = ( 'live' === $event_status );
         $has_vod          = ( 'ended' === $event_status && ! empty( $vod_url ) );
         $has_prelive_spot = ( 'scheduled' === $event_status && ! empty( $prelive_video_url ) );
+        $can_preview_now  = ( 'scheduled' === $event_status && $play_when_scheduled && ! empty( $stream_url ) );
 
         $wrapper_classes = array(
             'ssl-player-wrapper',
@@ -231,6 +207,12 @@ class SSL_Shortcode {
         <div class="<?php echo esc_attr( implode( ' ', $wrapper_classes ) ); ?>" id="ssl-player-box-<?php echo esc_attr( $post_id ); ?>"
              data-event-id="<?php echo esc_attr( $post_id ); ?>"
              data-stream-url="<?php echo esc_url( $stream_url ); ?>"
+             data-stream-type="<?php echo esc_attr( $stream_type ); ?>"
+             data-stream-provider="<?php echo esc_attr( $stream_provider ); ?>"
+             data-fallback-url="<?php echo esc_url( $fallback_url ); ?>"
+             data-fallback-type="<?php echo esc_attr( $fallback_type ); ?>"
+             data-fallback-timeout="<?php echo esc_attr( $fallback_timeout_ms ); ?>"
+             data-play-when-scheduled="<?php echo esc_attr( $play_when_scheduled ? '1' : '0' ); ?>"
              data-score-url="<?php echo esc_url( $score_url ); ?>"
              data-vod-url="<?php echo esc_url( $vod_url ); ?>"
              data-event-status="<?php echo esc_attr( $event_status ); ?>"
@@ -429,7 +411,7 @@ class SSL_Shortcode {
                 </div>
 
                 <!-- Ecrã de Espera Desportivo Profissional (Aguardando Sinal ou Queda de Transmissão) -->
-                <div class="ssl-waiting-overlay" id="ssl-waiting-<?php echo esc_attr( $post_id ); ?>" style="<?php echo ( $is_live || $has_prelive_spot || $has_vod ) ? 'display: none;' : 'display: flex;'; ?>">
+                <div class="ssl-waiting-overlay" id="ssl-waiting-<?php echo esc_attr( $post_id ); ?>" style="<?php echo ( $is_live || $has_prelive_spot || $has_vod || $can_preview_now ) ? 'display: none;' : 'display: flex;'; ?>">
                     <div class="ssl-waiting-card">
                         
                         <!-- Badge de Estado Amigável -->
@@ -525,6 +507,9 @@ class SSL_Shortcode {
                 <div class="ssl-buffering-spinner" id="ssl-buffering-<?php echo esc_attr( $post_id ); ?>" aria-hidden="true">
                     <span class="ssl-spinner-ring"></span>
                 </div>
+
+                <!-- Contentor para Embeds Externos (YouTube Live, Vimeo, Cloudflare Iframe) -->
+                <div class="ssl-embed-container" id="ssl-embed-<?php echo esc_attr( $post_id ); ?>" style="display: none;"></div>
 
                 <!-- Elemento de Vídeo HTML5 -->
                 <video id="ssl-video-<?php echo esc_attr( $post_id ); ?>"
@@ -675,24 +660,24 @@ class SSL_Shortcode {
         ?>
         <div class="ssl-matches-container" id="<?php echo esc_attr( $instance_id ); ?>">
             <?php if ( $show_tabs ) : ?>
-                <div class="ssl-tabs-nav">
-                    <button type="button" class="ssl-tab-btn active" data-filter="all" data-instance="<?php echo esc_attr( $instance_id ); ?>">
+                <div class="ssl-tabs-nav" role="group" aria-label="<?php esc_attr_e( 'Filter matches by status', 'yetustream' ); ?>">
+                    <button type="button" class="ssl-tab-btn active" aria-pressed="true" data-filter="all" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         <?php esc_html_e( 'All Matches', 'yetustream' ); ?>
                         <span class="ssl-tab-count"><?php echo esc_html( count( $posts ) ); ?></span>
                     </button>
-                    <button type="button" class="ssl-tab-btn" data-filter="live" data-instance="<?php echo esc_attr( $instance_id ); ?>">
+                    <button type="button" class="ssl-tab-btn" aria-pressed="false" data-filter="live" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         <span class="ssl-tab-dot red"></span> <?php esc_html_e( 'Live', 'yetustream' ); ?>
                         <?php if ( $counts['live'] > 0 ) : ?>
                             <span class="ssl-tab-count ssl-tab-count-live"><?php echo esc_html( $counts['live'] ); ?></span>
                         <?php endif; ?>
                     </button>
-                    <button type="button" class="ssl-tab-btn" data-filter="scheduled" data-instance="<?php echo esc_attr( $instance_id ); ?>">
+                    <button type="button" class="ssl-tab-btn" aria-pressed="false" data-filter="scheduled" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         📅 <?php esc_html_e( 'Upcoming', 'yetustream' ); ?>
                         <?php if ( $counts['scheduled'] > 0 ) : ?>
                             <span class="ssl-tab-count"><?php echo esc_html( $counts['scheduled'] ); ?></span>
                         <?php endif; ?>
                     </button>
-                    <button type="button" class="ssl-tab-btn" data-filter="ended" data-instance="<?php echo esc_attr( $instance_id ); ?>">
+                    <button type="button" class="ssl-tab-btn" aria-pressed="false" data-filter="ended" data-instance="<?php echo esc_attr( $instance_id ); ?>">
                         🏁 <?php esc_html_e( 'Results', 'yetustream' ); ?>
                         <?php if ( $counts['ended'] > 0 ) : ?>
                             <span class="ssl-tab-count"><?php echo esc_html( $counts['ended'] ); ?></span>
@@ -870,8 +855,15 @@ class SSL_Shortcode {
 
             tabBtns.forEach(function(btn) {
                 btn.addEventListener('click', function() {
-                    tabBtns.forEach(function(b) { b.classList.remove('active'); });
+                    tabBtns.forEach(function(b) {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
                     this.classList.add('active');
+                    this.setAttribute('aria-pressed', 'true');
+                    if (typeof this.scrollIntoView === 'function') {
+                        this.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
 
                     var filter   = this.getAttribute('data-filter');
                     var cards    = container.querySelectorAll('.ssl-match-card');
@@ -1215,9 +1207,9 @@ class SSL_Shortcode {
 
         ob_start();
         ?>
-        <div class="ssl-lineups-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
-            <div style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
-                <h4 style="margin: 0; font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8;">
+        <div class="ssl-lineups-wrapper">
+            <div class="ssl-lineups-heading">
+                <h4 class="ssl-lineups-title">
                     📋 <?php esc_html_e( 'Escalações Oficiais & Convocados', 'yetustream' ); ?>
                 </h4>
             </div>
@@ -1225,16 +1217,16 @@ class SSL_Shortcode {
             <div class="ssl-lineups-grid">
                 <!-- Equipa Casa -->
                 <div class="ssl-lineup-col">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #0284c7;">
+                    <div class="ssl-lineup-team-header ssl-lineup-team-home">
                         <?php if ( ! empty( $team_home_logo ) ) : ?>
-                            <img src="<?php echo esc_url( $team_home_logo ); ?>" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+                            <img src="<?php echo esc_url( $team_home_logo ); ?>" alt="" class="ssl-lineup-team-logo">
                         <?php endif; ?>
-                        <strong style="font-size: 14px; text-transform: uppercase; color: #fff;"><?php echo esc_html( $team_home ); ?></strong>
+                        <strong class="ssl-lineup-team-name"><?php echo esc_html( $team_home ); ?></strong>
                     </div>
-                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+                    <ul class="ssl-lineup-list">
                         <?php foreach ( $home_players as $player ) : ?>
-                            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(30, 41, 59, 0.5); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
-                                <span style="color: #38bdf8; font-weight: 800;">👤</span>
+                            <li class="ssl-lineup-player">
+                                <span class="ssl-lineup-icon-home">👤</span>
                                 <span><?php echo esc_html( $player ); ?></span>
                             </li>
                         <?php endforeach; ?>
@@ -1243,16 +1235,16 @@ class SSL_Shortcode {
 
                 <!-- Equipa Fora -->
                 <div class="ssl-lineup-col">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #10b981;">
+                    <div class="ssl-lineup-team-header ssl-lineup-team-away">
                         <?php if ( ! empty( $team_away_logo ) ) : ?>
-                            <img src="<?php echo esc_url( $team_away_logo ); ?>" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+                            <img src="<?php echo esc_url( $team_away_logo ); ?>" alt="" class="ssl-lineup-team-logo">
                         <?php endif; ?>
-                        <strong style="font-size: 14px; text-transform: uppercase; color: #fff;"><?php echo esc_html( $team_away ); ?></strong>
+                        <strong class="ssl-lineup-team-name"><?php echo esc_html( $team_away ); ?></strong>
                     </div>
-                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+                    <ul class="ssl-lineup-list">
                         <?php foreach ( $away_players as $player ) : ?>
-                            <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(30, 41, 59, 0.5); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
-                                <span style="color: #10b981; font-weight: 800;">👤</span>
+                            <li class="ssl-lineup-player">
+                                <span class="ssl-lineup-icon-away">👤</span>
                                 <span><?php echo esc_html( $player ); ?></span>
                             </li>
                         <?php endforeach; ?>
@@ -1313,14 +1305,14 @@ class SSL_Shortcode {
 
         ob_start();
         ?>
-        <div class="ssl-stats-wrapper" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; color: #f8fafc; margin-top: 20px;">
+        <div class="ssl-stats-wrapper">
             <div class="ssl-stats-header">
-                <span class="ssl-stats-team-name ssl-stats-home" style="color: #38bdf8;"><?php echo esc_html( $team_home ); ?></span>
-                <strong style="text-transform: uppercase; letter-spacing: 1px;">📊 <?php esc_html_e( 'Estatísticas do Jogo', 'yetustream' ); ?></strong>
-                <span class="ssl-stats-team-name ssl-stats-away" style="color: #10b981; text-align: right;"><?php echo esc_html( $team_away ); ?></span>
+                <span class="ssl-stats-team-name ssl-stats-home"><?php echo esc_html( $team_home ); ?></span>
+                <strong class="ssl-stats-heading">📊 <?php esc_html_e( 'Estatísticas do Jogo', 'yetustream' ); ?></strong>
+                <span class="ssl-stats-team-name ssl-stats-away"><?php echo esc_html( $team_away ); ?></span>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="ssl-stats-list">
                 <?php foreach ( $items as $it ) : ?>
                     <?php
                     $tot = floatval( $it['bar_home'] ) + floatval( $it['bar_away'] );
@@ -1328,14 +1320,14 @@ class SSL_Shortcode {
                     $pct_away = 100 - $pct_home;
                     ?>
                     <div class="ssl-stat-row">
-                        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 700;">
-                            <span style="color: #38bdf8;"><?php echo esc_html( $it['home'] ); ?></span>
-                            <span style="color: #94a3b8;"><?php echo esc_html( $it['label'] ); ?></span>
-                            <span style="color: #10b981;"><?php echo esc_html( $it['away'] ); ?></span>
+                        <div class="ssl-stat-meta">
+                            <span class="ssl-stat-val-home"><?php echo esc_html( $it['home'] ); ?></span>
+                            <span class="ssl-stat-label"><?php echo esc_html( $it['label'] ); ?></span>
+                            <span class="ssl-stat-val-away"><?php echo esc_html( $it['away'] ); ?></span>
                         </div>
-                        <div style="height: 8px; background: rgba(30, 41, 59, 0.8); border-radius: 9999px; overflow: hidden; display: flex;">
-                            <div style="width: <?php echo esc_attr( $pct_home ); ?>%; background: #0284c7; transition: width 0.4s ease;"></div>
-                            <div style="width: <?php echo esc_attr( $pct_away ); ?>%; background: #10b981; transition: width 0.4s ease;"></div>
+                        <div class="ssl-stat-bar-track">
+                            <div class="ssl-stat-bar-home" style="width: <?php echo esc_attr( $pct_home ); ?>%;"></div>
+                            <div class="ssl-stat-bar-away" style="width: <?php echo esc_attr( $pct_away ); ?>%;"></div>
                         </div>
                     </div>
                 <?php endforeach; ?>

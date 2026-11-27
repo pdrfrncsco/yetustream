@@ -105,7 +105,10 @@
         $(document).on('click', '.ssl-copy-btn', function(e) {
             e.preventDefault();
             const $btn = $(this);
-            const textToCopy = $btn.data('clipboard');
+            let textToCopy = $btn.data('clipboard');
+            if (!textToCopy && $btn.data('copy-target')) {
+                textToCopy = $('#' + $btn.data('copy-target')).val();
+            }
 
             if (!textToCopy) return;
 
@@ -253,6 +256,131 @@
                 }
             });
         });
+
+        // 8. Fontes Externas (HLS / Mux / Cloudflare / YouTube / Vimeo) & Fallback Imediato
+        function detectExternalStreamProvider(rawInput, hint) {
+            const val = (rawInput || '').trim();
+            if (!val) {
+                return { type: 'empty', label: 'AUTO-DETECT', warning: '' };
+            }
+            if (/^rtmps?:\/\//i.test(val)) {
+                return {
+                    type: 'invalid',
+                    label: '⚠️ RTMP (INGEST ONLY)',
+                    warning: 'Browsers cannot play rtmp:// URLs directly. Paste an .m3u8, YouTube Live, or Vimeo link here, and put rtmp:// in External RTMP Ingest below.'
+                };
+            }
+            if (hint === 'youtube' || /(youtube\.com|youtu\.be|youtube-nocookie\.com)/i.test(val)) {
+                return { type: 'youtube', label: '🟥 YOUTUBE LIVE', warning: '' };
+            }
+            if (hint === 'vimeo' || /vimeo\.com/i.test(val)) {
+                return { type: 'vimeo', label: '🟦 VIMEO LIVE', warning: '' };
+            }
+            if (/stream\.mux\.com/i.test(val) || (hint === 'mux' && /^[A-Za-z0-9]{10,64}$/.test(val))) {
+                return { type: 'hls', label: '🟣 MUX HLS', warning: '' };
+            }
+            if (/(cloudflarestream\.com|videodelivery\.net)/i.test(val)) {
+                return { type: 'hls', label: '🟠 CLOUDFLARE STREAM', warning: '' };
+            }
+            if (hint === 'mp4' || /\.(mp4|webm|ogg)(\?|#|$)/i.test(val)) {
+                return { type: 'mp4', label: '🎞️ MP4 / DIRECT VIDEO', warning: '' };
+            }
+            if (/^https?:\/\//i.test(val)) {
+                return { type: 'hls', label: '🟢 HLS (.M3U8)', warning: '' };
+            }
+            return {
+                type: 'invalid',
+                label: '❓ INVALID',
+                warning: 'Enter a valid https:// playback URL (.m3u8, YouTube, Vimeo) or a Mux Playback ID.'
+            };
+        }
+
+        function refreshStreamSourcePanels() {
+            const $source = $('#ssl_stream_source');
+            if (!$source.length) return;
+            const globalMode = $('.ssl-broadcaster-box-wrapper').data('global-mode') || 'mediamtx';
+            const selected = $source.val();
+            const effective = (selected === 'global') ? globalMode : selected;
+            const isExt = (effective === 'external');
+
+            $('#ssl-external-stream-panel').toggle(isExt);
+            $('#ssl-mediamtx-obs-panel').toggle(!isExt);
+        }
+
+        function refreshExternalUrlBadges() {
+            const $extInput = $('#ssl_external_stream_url');
+            const $fbInput = $('#ssl_fallback_stream_url');
+            const hint = $('#ssl_external_provider').val() || 'auto';
+
+            if ($extInput.length) {
+                const res = detectExternalStreamProvider($extInput.val(), hint);
+                $('#ssl-ext-provider-badge').text(res.label);
+                const $fb = $('#ssl-ext-url-feedback');
+                if (res.warning) {
+                    $fb.html('<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 12px;border-radius:6px;font-weight:600;">⚠️ ' + $('<div>').text(res.warning).html() + '</div>').show();
+                } else {
+                    $fb.hide().empty();
+                }
+
+                const accessType = $('#ssl_access_type').val();
+                const isEmbed = (res.type === 'youtube' || res.type === 'vimeo');
+                $('#ssl-ppv-embed-warning').toggle(accessType === 'ppv_woocommerce' && isEmbed);
+            }
+
+            if ($fbInput.length) {
+                const fbRes = detectExternalStreamProvider($fbInput.val(), 'auto');
+                $('#ssl-fallback-provider-badge').text(fbRes.type === 'empty' ? 'INSTANT FAILOVER' : fbRes.label);
+            }
+        }
+
+        $('#ssl_stream_source').on('change', refreshStreamSourcePanels);
+        $('#ssl_external_stream_url, #ssl_fallback_stream_url').on('input', refreshExternalUrlBadges);
+        $('#ssl_external_provider, #ssl_access_type').on('change', refreshExternalUrlBadges);
+
+        $('#ssl-load-demo-hls-btn').on('click', function(e) {
+            e.preventDefault();
+            const demoUrl = $(this).data('demo-url');
+            if (demoUrl) {
+                $('#ssl_stream_source').val('external').trigger('change');
+                $('#ssl_external_provider').val('auto');
+                $('#ssl_external_stream_url').val(demoUrl).trigger('input');
+            }
+        });
+
+        $('.ssl-rtmp-preset-btn').on('click', function(e) {
+            e.preventDefault();
+            const rtmpUrl = $(this).data('rtmp');
+            if (rtmpUrl) {
+                $('#ssl_external_rtmp_url').val(rtmpUrl);
+            }
+        });
+
+        $('#ssl-quick-go-live-btn').on('click', function(e) {
+            e.preventDefault();
+            const $btn = $(this);
+            $('#ssl_event_status').val('live');
+            if (typeof sslAdminData !== 'undefined' && sslAdminData.restUrl) {
+                $btn.prop('disabled', true).text('⏳ ...');
+                $.ajax({
+                    url: sslAdminData.restUrl,
+                    method: 'POST',
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader('X-WP-Nonce', sslAdminData.nonce);
+                    },
+                    contentType: 'application/json',
+                    data: JSON.stringify({ event_status: 'live' }),
+                    success: function() {
+                        $btn.removeClass('button-primary').addClass('button-secondary').text('🔴 Currently LIVE');
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false);
+                    }
+                });
+            }
+        });
+
+        refreshStreamSourcePanels();
+        refreshExternalUrlBadges();
 
     });
 })(jQuery);

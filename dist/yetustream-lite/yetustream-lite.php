@@ -20,7 +20,7 @@ if ( ! defined( 'YETUSTREAM_IS_LITE' ) ) {
     define( 'YETUSTREAM_IS_LITE', true );
 }
 
-define( 'YETUSTREAM_VERSION', '1.9.0' );
+define( 'YETUSTREAM_VERSION', '1.9.1' );
 define( 'YETUSTREAM_FILE', __FILE__ );
 define( 'YETUSTREAM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YETUSTREAM_URL', plugin_dir_url( __FILE__ ) );
@@ -94,6 +94,7 @@ final class YetuStream_Live {
      * Carrega as classes e dependências modulares
      */
     private function load_dependencies(): void {
+        require_once YETUSTREAM_DIR . 'includes/class-ssl-stream-resolver.php';
         require_once YETUSTREAM_DIR . 'includes/class-ssl-settings.php';
         require_once YETUSTREAM_DIR . 'includes/class-ssl-ppv.php';
         require_once YETUSTREAM_DIR . 'includes/class-ssl-cpt.php';
@@ -483,6 +484,12 @@ final class YetuStream_Live {
         }
         if ( ! get_option( 'ssl_webhook_secret' ) ) {
             update_option( 'ssl_webhook_secret', wp_generate_password( 32, false ) );
+        }
+        if ( ! get_option( 'ssl_stream_mode' ) ) {
+            update_option( 'ssl_stream_mode', 'mediamtx' );
+        }
+        if ( false === get_option( 'ssl_fallback_timeout' ) ) {
+            update_option( 'ssl_fallback_timeout', 4 );
         }
     }
 

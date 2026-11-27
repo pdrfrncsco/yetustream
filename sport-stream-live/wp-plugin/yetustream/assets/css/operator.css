@@ -290,6 +290,7 @@ body.ssl-operator-body {
     padding: 16px 14px;
     text-align: center;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    min-width: 0;
 }
 
 .ssl-op-team-title {
@@ -1163,7 +1164,7 @@ body.ssl-operator-body {
         flex-shrink: 0 !important;
     }
 
-    /* Modais Estilo Bottom Sheet (À prova de teclado virtual) */
+    /* Modais Estilo Bottom Sheet (À prova de teclado virtual com dvh e anti-zoom iOS) */
     .ssl-op-modal {
         align-items: flex-end !important;
         padding: 0 !important;
@@ -1172,11 +1173,18 @@ body.ssl-operator-body {
     .ssl-op-modal-content {
         border-radius: 20px 20px 0 0 !important;
         max-height: 85vh !important;
+        max-height: 85dvh !important;
         overflow-y: auto !important;
         padding: 22px 18px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
         width: 100% !important;
         max-width: 100% !important;
         animation: ssl-bottom-sheet-slide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .ssl-modal-select,
+    .ssl-modal-input {
+        font-size: max(16px, 1rem);
+        min-height: 44px;
     }
 
     @keyframes ssl-bottom-sheet-slide {
@@ -1188,13 +1196,21 @@ body.ssl-operator-body {
         }
     }
 
-    /* Botões Táteis com Alvo Mínimo de 48px */
+    /* Botões Táteis com Alvo Mínimo WCAG 2.5.5 (>= 44px) */
     .ssl-btn-goal {
         min-height: 48px;
     }
 
     .ssl-btn-sub-score {
-        min-height: 40px;
+        min-height: 44px;
+    }
+
+    .ssl-ev-delete-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .ssl-btn-period {
@@ -1203,5 +1219,47 @@ body.ssl-operator-body {
         align-items: center;
         justify-content: center;
         text-align: center;
+    }
+}
+
+@media (max-width: 440px) {
+    /* Em ecrãs estreitos (ex: 320px-414px), empilha os botões múltiplos (+1/+2/+3 do Basquete) */
+    .ssl-op-score-btns-grid:has(> :nth-child(2)) {
+        flex-direction: column;
+    }
+
+    .ssl-sets-scoreboard {
+        gap: 8px;
+        padding: 10px 8px;
+    }
+
+    .ssl-sets-count {
+        font-size: 30px;
+    }
+
+    .ssl-sets-team-name {
+        font-size: 11.5px;
+    }
+
+    .ssl-current-set-badge {
+        font-size: 10.5px;
+        padding: 3px 8px;
+    }
+}
+
+/* Foco de Teclado & Movimento Reduzido */
+.ssl-operator-body :is(button, a, input, select):focus-visible,
+.ssl-op-container :is(button, a, input, select):focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ssl-op-conn-dot.disconnected,
+    .ssl-op-viewers-tag .ssl-viewers-dot.pulse,
+    .ssl-op-toast,
+    .ssl-op-modal-content {
+        animation: none !important;
+        transition: none !important;
     }
 }

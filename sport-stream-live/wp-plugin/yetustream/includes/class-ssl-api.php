@@ -764,7 +764,6 @@ class SSL_API {
         // Último evento para disparo de notificações / celebrações no player
         $latest_event = ! empty( $events_list ) ? end( $events_list ) : null;
 
-        $hls_url     = get_option( 'ssl_hls_url', 'http://localhost:8888' );
         $access_type = get_post_meta( $post_id, '_ssl_access_type', true );
 
         // Validação Segura de Paywall: Só expõe a URL da stream se o utilizador puder assistir ao evento
@@ -796,35 +795,41 @@ class SSL_API {
         $lineups_home = get_post_meta( $post_id, '_ssl_lineups_home', true ) ?: '';
         $lineups_away = get_post_meta( $post_id, '_ssl_lineups_away', true ) ?: '';
 
-        // Suporte VoD / Replay: se o jogo terminou e há gravação, substitui stream_url e expõe vod_url
-        $vod_url = (string) get_post_meta( $post_id, '_ssl_vod_replay_url', true );
-        $has_vod = ! empty( $vod_url );
+        // Resolução unificada de streams (MediaMTX VPS, Externo HLS/Mux/Cloudflare/YouTube/Vimeo, Fallback Imediato & VoD)
+        $resolved = SSL_Stream_Resolver::resolve_event_streams( $post_id, $can_watch );
+        $vod_url  = $can_watch ? (string) $resolved['vod'] : '';
+        $has_vod  = ! empty( $vod_url );
 
-        if ( 'ended' === $event_status && $has_vod ) {
-            $stream_url = $can_watch ? $vod_url : '';
-        } else {
-            $stream_url = $can_watch ? ( rtrim( $hls_url, '/' ) . '/' . $channel_slug . '/index.m3u8' ) : '';
-        }
+        $stream_url    = $resolved['primary']['playback_url'] ?? '';
+        $stream_type   = $resolved['primary']['type'] ?? 'mediamtx';
+        $fallback_url  = $resolved['fallback']['playback_url'] ?? '';
+        $fallback_type = $resolved['fallback']['type'] ?? 'empty';
 
         return new WP_REST_Response( array(
-            'id'             => $post_id,
-            'team_home'       => $team_home,
-            'team_away'       => $team_away,
-            'team_home_short' => $team_home_short,
-            'team_away_short' => $team_away_short,
-            'team_home_logo'  => $team_home_logo,
-            'team_away_logo'  => $team_away_logo,
-            'score_home'     => $score_home,
-            'score_away'     => $score_away,
-            'match_period'   => $match_period,
-            'event_status'   => $event_status,
-            'sport_type'     => $sport_type,
-            'sets_score'     => $sets_score,
-            'viewers_count'  => $viewers_count,
-            'stream_url'     => $stream_url,
-            'vod_url'        => $vod_url,
-            'has_vod'        => $has_vod,
-            'stats'          => $stats_data,
+            'id'                  => $post_id,
+            'team_home'           => $team_home,
+            'team_away'           => $team_away,
+            'team_home_short'     => $team_home_short,
+            'team_away_short'     => $team_away_short,
+            'team_home_logo'      => $team_home_logo,
+            'team_away_logo'      => $team_away_logo,
+            'score_home'          => $score_home,
+            'score_away'          => $score_away,
+            'match_period'        => $match_period,
+            'event_status'        => $event_status,
+            'sport_type'          => $sport_type,
+            'sets_score'          => $sets_score,
+            'viewers_count'       => $viewers_count,
+            'stream_url'          => $stream_url,
+            'stream_type'         => $stream_type,
+            'stream_provider'     => $resolved['primary']['provider'] ?? 'none',
+            'fallback_url'        => $fallback_url,
+            'fallback_type'       => $fallback_type,
+            'fallback_timeout_ms' => (int) ( $resolved['fallback_timeout_ms'] ?? 4000 ),
+            'play_when_scheduled' => (bool) ( $resolved['play_when_scheduled'] ?? false ),
+            'vod_url'             => $vod_url,
+            'has_vod'             => $has_vod,
+            'stats'               => $stats_data,
             'lineups'        => array(
                 'home' => $lineups_home,
                 'away' => $lineups_away,

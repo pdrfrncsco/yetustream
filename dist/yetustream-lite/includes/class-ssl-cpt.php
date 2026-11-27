@@ -515,11 +515,186 @@ class SSL_CPT {
         $shortcode_code = '[yetustream_player id="' . $post->ID . '"]';
         $operator_url   = SSL_Operator::get_public_operator_url( $post->ID );
         $admin_op_url   = admin_url( 'edit.php?post_type=sport_event&page=ssl-operator&event_id=' . $post->ID );
+
+        // Configurações de Fonte Externa & Fallback Imediato
+        $global_mode         = get_option( 'ssl_stream_mode', 'mediamtx' );
+        $stream_source       = get_post_meta( $post->ID, '_ssl_stream_source', true ) ?: 'global';
+        $external_provider   = get_post_meta( $post->ID, '_ssl_external_provider', true ) ?: 'auto';
+        $external_url        = get_post_meta( $post->ID, '_ssl_external_stream_url', true ) ?: '';
+        $fallback_url        = get_post_meta( $post->ID, '_ssl_fallback_stream_url', true ) ?: '';
+        $external_rtmp_url   = get_post_meta( $post->ID, '_ssl_external_rtmp_url', true ) ?: '';
+        $external_rtmp_key   = get_post_meta( $post->ID, '_ssl_external_rtmp_key', true ) ?: '';
+        $play_when_scheduled = get_post_meta( $post->ID, '_ssl_play_when_scheduled', true );
+        $event_status        = get_post_meta( $post->ID, '_ssl_event_status', true ) ?: 'scheduled';
+        $access_type         = get_post_meta( $post->ID, '_ssl_access_type', true ) ?: 'public';
+        $effective_mode      = ( 'global' === $stream_source ) ? $global_mode : $stream_source;
+        $is_external_active  = ( 'external' === $effective_mode );
+        $parsed_ext          = ! empty( $external_url ) ? SSL_Stream_Resolver::parse_source( $external_url, $external_provider ) : array();
+        $rtmp_presets        = SSL_Stream_Resolver::get_rtmp_presets();
         ?>
-        <div class="ssl-broadcaster-box-wrapper">
+        <div class="ssl-broadcaster-box-wrapper" data-global-mode="<?php echo esc_attr( $global_mode ); ?>">
             <input type="hidden" name="_ssl_channel_slug" id="ssl_channel_slug" value="<?php echo esc_attr( $channel_slug ); ?>" />
             <input type="hidden" name="_ssl_stream_key" id="ssl_stream_key" value="<?php echo esc_attr( $stream_key ); ?>" />
 
+            <!-- SELETOR DE FONTE DE STREAM (MEDIAMTX VPS vs STREAM EXTERNO) -->
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 18px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                    <div>
+                        <strong style="font-size: 14.5px; color: #0f172a;">🔀 <?php esc_html_e( 'Stream Source & Quick Test Mode', 'yetustream' ); ?></strong>
+                        <p style="margin: 3px 0 0; font-size: 12px; color: #64748b;">
+                            <?php esc_html_e( 'Use your own MediaMTX VPS or paste an external URL (HLS .m3u8, Mux, Cloudflare Stream, YouTube Live, Vimeo) to test in 5 minutes without a VPS.', 'yetustream' ); ?>
+                        </p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <button type="button" id="ssl-quick-go-live-btn" class="button <?php echo ( 'live' === $event_status ) ? 'button-secondary' : 'button-primary'; ?>" style="font-weight: 700;">
+                            <?php echo ( 'live' === $event_status ) ? '🔴 ' . esc_html__( 'Currently LIVE', 'yetustream' ) : '🔴 ' . esc_html__( 'Mark LIVE Now', 'yetustream' ); ?>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;">
+                    <div>
+                        <label for="ssl_stream_source" style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">
+                            <?php esc_html_e( 'Primary Video Source:', 'yetustream' ); ?>
+                        </label>
+                        <select id="ssl_stream_source" name="_ssl_stream_source" class="widefat">
+                            <option value="global" <?php selected( $stream_source, 'global' ); ?>>
+                                <?php
+                                echo esc_html(
+                                    sprintf(
+                                        __( '⚙️ Global Default (%s)', 'yetustream' ),
+                                        ( 'external' === $global_mode ) ? __( 'External Stream / No VPS', 'yetustream' ) : __( 'MediaMTX VPS', 'yetustream' )
+                                    )
+                                );
+                                ?>
+                            </option>
+                            <option value="external" <?php selected( $stream_source, 'external' ); ?>>
+                                🌐 <?php esc_html_e( 'External Stream URL (YouTube Live, Mux, Cloudflare, Vimeo, HLS .m3u8)', 'yetustream' ); ?>
+                            </option>
+                            <option value="mediamtx" <?php selected( $stream_source, 'mediamtx' ); ?>>
+                                🖥️ <?php esc_html_e( 'Own MediaMTX VPS (RTMP / WebRTC / LL-HLS)', 'yetustream' ); ?>
+                            </option>
+                        </select>
+                    </div>
+                    <div style="padding-top: 18px;">
+                        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #1e293b; font-weight: 600;">
+                            <input type="checkbox" name="_ssl_play_when_scheduled" value="1" <?php checked( $play_when_scheduled, '1' ); ?> />
+                            <span><?php esc_html_e( 'Auto-play even when Scheduled (Preview)', 'yetustream' ); ?></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAINEL DE STREAM EXTERNO (NO-VPS / YOUTUBE / MUX / CLOUDFLARE / VIMEO / HLS) -->
+            <div id="ssl-external-stream-panel" style="<?php echo $is_external_active ? '' : 'display: none;'; ?> background: #ffffff; border: 2px solid #0284c7; border-radius: 8px; padding: 18px; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 20px;">🌐</span>
+                        <strong style="font-size: 15px; color: #0f172a;"><?php esc_html_e( 'External Stream Source (No VPS Required)', 'yetustream' ); ?></strong>
+                        <span id="ssl-ext-provider-badge" style="background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px;">
+                            <?php echo ! empty( $parsed_ext['provider'] ) && 'none' !== $parsed_ext['provider'] ? esc_html( strtoupper( $parsed_ext['provider'] ) ) : esc_html__( 'AUTO-DETECT', 'yetustream' ); ?>
+                        </span>
+                    </div>
+                    <button type="button" id="ssl-load-demo-hls-btn" class="button button-secondary" data-demo-url="<?php echo esc_attr( SSL_Stream_Resolver::DEMO_HLS_URL ); ?>" style="font-size: 12px; font-weight: 700;">
+                        🧪 <?php esc_html_e( 'Load Sample HLS Test Stream', 'yetustream' ); ?>
+                    </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div>
+                        <label for="ssl_external_provider" style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">
+                            <?php esc_html_e( 'Provider / Format:', 'yetustream' ); ?>
+                        </label>
+                        <select id="ssl_external_provider" name="_ssl_external_provider" class="widefat">
+                            <option value="auto" <?php selected( $external_provider, 'auto' ); ?>><?php esc_html_e( '✨ Auto-Detect URL', 'yetustream' ); ?></option>
+                            <option value="hls" <?php selected( $external_provider, 'hls' ); ?>><?php esc_html_e( '📡 HLS Direct (.m3u8)', 'yetustream' ); ?></option>
+                            <option value="mux" <?php selected( $external_provider, 'mux' ); ?>><?php esc_html_e( '🟣 Mux (URL or Playback ID)', 'yetustream' ); ?></option>
+                            <option value="cloudflare" <?php selected( $external_provider, 'cloudflare' ); ?>><?php esc_html_e( '🟠 Cloudflare Stream', 'yetustream' ); ?></option>
+                            <option value="youtube" <?php selected( $external_provider, 'youtube' ); ?>><?php esc_html_e( '🟥 YouTube Live', 'yetustream' ); ?></option>
+                            <option value="vimeo" <?php selected( $external_provider, 'vimeo' ); ?>><?php esc_html_e( '🟦 Vimeo Live / Video', 'yetustream' ); ?></option>
+                            <option value="mp4" <?php selected( $external_provider, 'mp4' ); ?>><?php esc_html_e( '🎞️ MP4 / WebM Direct', 'yetustream' ); ?></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ssl_external_stream_url" style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">
+                            <?php esc_html_e( 'Playback URL or Mux Playback ID:', 'yetustream' ); ?>
+                        </label>
+                        <input type="text" id="ssl_external_stream_url" name="_ssl_external_stream_url" value="<?php echo esc_attr( $external_url ); ?>" placeholder="https://stream.mux.com/PLAYBACK_ID.m3u8 | https://youtube.com/live/... | https://vimeo.com/..." class="widefat code" />
+                    </div>
+                </div>
+
+                <div id="ssl-ext-url-feedback" style="font-size: 12px; margin-bottom: 10px; <?php echo empty( $parsed_ext['warnings'] ) ? 'display: none;' : ''; ?>">
+                    <?php if ( ! empty( $parsed_ext['warnings'] ) ) : ?>
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 8px 12px; border-radius: 6px; font-weight: 600;">
+                            ⚠️ <?php echo esc_html( implode( ' ', $parsed_ext['warnings'] ) ); ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div id="ssl-ppv-embed-warning" style="<?php echo ( 'ppv_woocommerce' === $access_type && in_array( $parsed_ext['type'] ?? '', array( 'youtube', 'vimeo' ), true ) ) ? '' : 'display: none;'; ?> background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
+                    ⚠️ <strong><?php esc_html_e( 'Pay-Per-View Note:', 'yetustream' ); ?></strong>
+                    <?php esc_html_e( 'WordPress blocks the player for unpaid users, but YouTube/Vimeo embeds do not verify per-user HMAC tokens on their servers. For strict anti-piracy PPV, prefer MediaMTX VPS, Mux Signed Playback, or Vimeo domain-level privacy.', 'yetustream' ); ?>
+                </div>
+
+                <p class="description" style="margin: 0 0 12px; font-size: 12px; color: #64748b;">
+                    <?php esc_html_e( 'Supported: Mux (.m3u8 or Playback ID), Cloudflare Stream (customer-*.cloudflarestream.com/.../manifest/video.m3u8), YouTube Live links, Vimeo links, or any CORS-enabled .m3u8 / .mp4. Tip: check "Auto-play even when Scheduled" or click "Mark LIVE Now" to test immediately.', 'yetustream' ); ?>
+                </p>
+
+                <!-- Credenciais RTMP Externas para o Operador OBS (Opcional) -->
+                <details style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px;" <?php echo ( ! empty( $external_rtmp_url ) || ! empty( $external_rtmp_key ) ) ? 'open' : ''; ?>>
+                    <summary style="cursor: pointer; font-weight: 700; font-size: 12.5px; color: #1e293b;">
+                        📡 <?php esc_html_e( 'External RTMP Ingest Credentials for OBS / vMix Operator (Optional)', 'yetustream' ); ?>
+                    </summary>
+                    <div style="margin-top: 10px;">
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <span style="font-size: 11.5px; color: #64748b; align-self: center;"><?php esc_html_e( 'Presets:', 'yetustream' ); ?></span>
+                            <?php foreach ( $rtmp_presets as $p_key => $preset ) : ?>
+                                <button type="button" class="button button-small ssl-rtmp-preset-btn" data-rtmp="<?php echo esc_attr( $preset['rtmp'] ); ?>">
+                                    <?php echo esc_html( $preset['label'] ); ?>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label for="ssl_external_rtmp_url" style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">
+                                    <?php esc_html_e( 'External RTMP Server URL:', 'yetustream' ); ?>
+                                </label>
+                                <div class="ssl-copy-input-group">
+                                    <input type="text" id="ssl_external_rtmp_url" name="_ssl_external_rtmp_url" value="<?php echo esc_attr( $external_rtmp_url ); ?>" placeholder="rtmp://a.rtmp.youtube.com/live2" class="widefat code" />
+                                    <button type="button" class="button ssl-copy-btn" data-copy-target="ssl_external_rtmp_url">📋</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="ssl_external_rtmp_key" style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">
+                                    <?php esc_html_e( 'External Stream Key:', 'yetustream' ); ?>
+                                </label>
+                                <div class="ssl-copy-input-group">
+                                    <input type="text" id="ssl_external_rtmp_key" name="_ssl_external_rtmp_key" value="<?php echo esc_attr( $external_rtmp_key ); ?>" placeholder="xxxx-xxxx-xxxx-xxxx" class="widefat code" />
+                                    <button type="button" class="button ssl-copy-btn" data-copy-target="ssl_external_rtmp_key">📋</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- FALLBACK IMEDIATO (SEMPRE DISPONÍVEL COMO BACKUP DE EMERGÊNCIA) -->
+            <div style="background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                    <label for="ssl_fallback_stream_url" style="font-size: 13.5px; color: #854d0e;">
+                        <strong>🛡️ <?php esc_html_e( 'Immediate Fallback Stream URL (Anti-Drop Backup):', 'yetustream' ); ?></strong>
+                    </label>
+                    <span id="ssl-fallback-provider-badge" style="background: #fef08a; color: #854d0e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px;">
+                        <?php esc_html_e( 'INSTANT FAILOVER', 'yetustream' ); ?>
+                    </span>
+                </div>
+                <input type="text" id="ssl_fallback_stream_url" name="_ssl_fallback_stream_url" value="<?php echo esc_attr( $fallback_url ); ?>" placeholder="https://youtube.com/live/... ou https://stream.mux.com/...m3u8" class="widefat code" />
+                <p class="description" style="margin: 5px 0 0; font-size: 12px; color: #713f12;">
+                    <?php esc_html_e( 'If the primary stream (VPS MediaMTX or primary HLS) is offline, returns 404, or times out, the player switches immediately to this URL without reloading the page. Leave blank to use Global Fallback.', 'yetustream' ); ?>
+                </p>
+            </div>
+
+            <div id="ssl-mediamtx-obs-panel" style="<?php echo $is_external_active ? 'display: none;' : ''; ?>">
             <!-- BANNER DE STATUS DO CANAL -->
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -583,6 +758,7 @@ class SSL_CPT {
                     <?php echo wp_kses_post( __( '1. In OBS Studio, open <strong>Settings &gt; Stream</strong>.<br>2. Under <strong>Service</strong>, select <strong>Custom...</strong><br>3. Paste the <strong>Server</strong> and <strong>Stream Key</strong> from above.<br>4. Click <strong>Start Streaming</strong> in OBS. YetuStream will detect the feed and switch the match status to 🔴 <strong>LIVE</strong>.', 'yetustream' ) ); ?>
                 </div>
             </div>
+            </div><!-- /#ssl-mediamtx-obs-panel -->
 
             <!-- PASSO 3: SHORTCODE PARA EXIBIR O PLAYER NO SITE -->
             <div style="background: #fff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 20px;">
@@ -1202,6 +1378,51 @@ class SSL_CPT {
         }
         if ( isset( $_POST['_ssl_sponsor_duration'] ) ) {
             update_post_meta( $post_id, '_ssl_sponsor_duration', absint( $_POST['_ssl_sponsor_duration'] ) );
+        }
+
+        // Configurações de Fonte Externa & Fallback Imediato (Disponível em Lite & PRO)
+        if ( isset( $_POST['_ssl_stream_source'] ) ) {
+            $source_mode = sanitize_key( wp_unslash( $_POST['_ssl_stream_source'] ) );
+            if ( ! in_array( $source_mode, array( 'global', 'mediamtx', 'external' ), true ) ) {
+                $source_mode = 'global';
+            }
+            update_post_meta( $post_id, '_ssl_stream_source', $source_mode );
+        }
+        if ( isset( $_POST['_ssl_external_provider'] ) ) {
+            $ext_prov = sanitize_key( wp_unslash( $_POST['_ssl_external_provider'] ) );
+            if ( ! in_array( $ext_prov, array( 'auto', 'hls', 'mux', 'cloudflare', 'youtube', 'vimeo', 'mp4' ), true ) ) {
+                $ext_prov = 'auto';
+            }
+            update_post_meta( $post_id, '_ssl_external_provider', $ext_prov );
+        }
+        if ( isset( $_POST['_ssl_external_stream_url'] ) ) {
+            $raw_ext = trim( sanitize_text_field( wp_unslash( $_POST['_ssl_external_stream_url'] ) ) );
+            if ( '' === $raw_ext ) {
+                update_post_meta( $post_id, '_ssl_external_stream_url', '' );
+            } elseif ( preg_match( '/^[A-Za-z0-9_-]{6,64}$/', $raw_ext ) ) {
+                update_post_meta( $post_id, '_ssl_external_stream_url', $raw_ext );
+            } else {
+                update_post_meta( $post_id, '_ssl_external_stream_url', esc_url_raw( $raw_ext, array( 'http', 'https', 'rtmp', 'rtmps' ) ) );
+            }
+        }
+        if ( isset( $_POST['_ssl_fallback_stream_url'] ) ) {
+            $raw_fb = trim( sanitize_text_field( wp_unslash( $_POST['_ssl_fallback_stream_url'] ) ) );
+            if ( '' === $raw_fb ) {
+                update_post_meta( $post_id, '_ssl_fallback_stream_url', '' );
+            } elseif ( preg_match( '/^[A-Za-z0-9_-]{6,64}$/', $raw_fb ) ) {
+                update_post_meta( $post_id, '_ssl_fallback_stream_url', $raw_fb );
+            } else {
+                update_post_meta( $post_id, '_ssl_fallback_stream_url', esc_url_raw( $raw_fb, array( 'http', 'https' ) ) );
+            }
+        }
+        if ( isset( $_POST['_ssl_external_rtmp_url'] ) ) {
+            update_post_meta( $post_id, '_ssl_external_rtmp_url', esc_url_raw( wp_unslash( $_POST['_ssl_external_rtmp_url'] ), array( 'http', 'https', 'rtmp', 'rtmps' ) ) );
+        }
+        if ( isset( $_POST['_ssl_external_rtmp_key'] ) ) {
+            update_post_meta( $post_id, '_ssl_external_rtmp_key', sanitize_text_field( wp_unslash( $_POST['_ssl_external_rtmp_key'] ) ) );
+        }
+        if ( isset( $_POST['_ssl_stream_source'] ) ) {
+            update_post_meta( $post_id, '_ssl_play_when_scheduled', ! empty( $_POST['_ssl_play_when_scheduled'] ) ? '1' : '0' );
         }
 
         // Garantir slug e stream key únicos caso ainda não existam

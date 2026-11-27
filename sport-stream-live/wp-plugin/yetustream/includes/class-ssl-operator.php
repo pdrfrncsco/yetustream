@@ -427,7 +427,7 @@ class SSL_Operator {
             <html lang="<?php echo esc_attr( get_locale() ); ?>">
             <head>
                 <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
                 <meta name="theme-color" content="#090d16">
                 <title><?php printf( esc_html__( 'Operator [%1$s]: %2$s vs %3$s — YetuStream', 'yetustream' ), esc_html( $sport_config['name'] ), esc_html( $team_home ), esc_html( $team_away ) ); ?></title>
                 <link rel="stylesheet" href="<?php echo esc_url( YETUSTREAM_URL . 'assets/css/operator.css?v=' . YETUSTREAM_VERSION ); ?>">
@@ -678,7 +678,7 @@ class SSL_Operator {
                                         <small>(<?php echo esc_html( $ev_item['extra_info'] ); ?>)</small>
                                     <?php endif; ?>
                                 </span>
-                                <button type="button" class="ssl-ev-delete-btn" data-id="<?php echo esc_attr( $ev_item['id'] ?? '' ); ?>" title="<?php esc_attr_e( 'Remove event', 'yetustream' ); ?>">✕</button>
+                                <button type="button" class="ssl-ev-delete-btn" data-id="<?php echo esc_attr( $ev_item['id'] ?? '' ); ?>" title="<?php esc_attr_e( 'Remove event', 'yetustream' ); ?>" aria-label="<?php esc_attr_e( 'Remove event', 'yetustream' ); ?>">✕</button>
                             </div>
                         <?php endforeach; ?>
                     <?php else : ?>
@@ -688,10 +688,10 @@ class SSL_Operator {
             </section>
 
             <!-- MODAL RÁPIDA: ADICIONAR EVENTO DE PARTIDA DINÂMICA -->
-            <div class="ssl-op-modal" id="op-event-modal" style="display: none;">
+            <div class="ssl-op-modal" id="op-event-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="op-event-modal-title">
                 <div class="ssl-op-modal-backdrop"></div>
                 <div class="ssl-op-modal-content">
-                    <h3 class="ssl-modal-title"><?php esc_html_e( 'Record Event', 'yetustream' ); ?></h3>
+                    <h3 class="ssl-modal-title" id="op-event-modal-title"><?php esc_html_e( 'Record Event', 'yetustream' ); ?></h3>
 
                     <div class="ssl-modal-field">
                         <label><?php esc_html_e( 'Event Type:', 'yetustream' ); ?></label>
@@ -740,10 +740,10 @@ class SSL_Operator {
 
             <!-- MODAL RÁPIDA: CONCLUIR SET (VOLEIBOL) -->
             <?php if ( ! empty( $sport_config['has_sets'] ) ) : ?>
-                <div class="ssl-op-modal" id="op-set-modal" style="display: none;">
+                <div class="ssl-op-modal" id="op-set-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="op-set-modal-title">
                     <div class="ssl-op-modal-backdrop"></div>
                     <div class="ssl-op-modal-content">
-                        <h3 class="ssl-modal-title">🏆 <?php esc_html_e( 'Finish Current Set', 'yetustream' ); ?></h3>
+                        <h3 class="ssl-modal-title" id="op-set-modal-title">🏆 <?php esc_html_e( 'Finish Current Set', 'yetustream' ); ?></h3>
                         <p style="color: #cbd5e1; font-size: 13.5px; margin: 0 0 16px 0;">
                             <?php esc_html_e( 'Confirm the set score to archive points and advance the set counter:', 'yetustream' ); ?>
                         </p>

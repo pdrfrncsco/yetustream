@@ -65,24 +65,46 @@ class SSL_Wizard {
         $step = isset( $_POST['wizard_step'] ) ? (int) $_POST['wizard_step'] : 1;
 
         if ( 1 === $step ) {
-            // Passo 1: Servidor VPS
-            $hls_url = isset( $_POST['ssl_hls_url'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_hls_url'] ) ) : '';
-            $rtmp_url = isset( $_POST['ssl_rtmp_url'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_rtmp_url'] ) ) : '';
-            $webhook_secret = isset( $_POST['ssl_webhook_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_webhook_secret'] ) ) : '';
+            // Passo 1: Modo de Stream (Sem VPS vs VPS MediaMTX)
+            $stream_mode = isset( $_POST['ssl_stream_mode'] ) ? sanitize_key( wp_unslash( $_POST['ssl_stream_mode'] ) ) : 'mediamtx';
+            if ( ! in_array( $stream_mode, array( 'mediamtx', 'external' ), true ) ) {
+                $stream_mode = 'mediamtx';
+            }
+            update_option( 'ssl_stream_mode', $stream_mode );
 
-            if ( ! empty( $hls_url ) ) {
-                if ( false === strpos( $hls_url, '/hls' ) ) {
-                    $hls_url = rtrim( $hls_url, '/' ) . '/hls';
+            $global_fb = isset( $_POST['ssl_global_fallback_url'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['ssl_global_fallback_url'] ) ) ) : '';
+            update_option( 'ssl_global_fallback_url', $global_fb ? esc_url_raw( $global_fb, array( 'http', 'https' ) ) : '' );
+
+            if ( 'external' === $stream_mode ) {
+                $ext_url = isset( $_POST['ssl_global_external_url'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['ssl_global_external_url'] ) ) ) : '';
+                if ( empty( $ext_url ) ) {
+                    $ext_url = SSL_Stream_Resolver::DEMO_HLS_URL;
+                } elseif ( ! preg_match( '/^[A-Za-z0-9_-]{6,64}$/', $ext_url ) ) {
+                    $ext_url = esc_url_raw( $ext_url, array( 'http', 'https' ) );
                 }
-                update_option( 'ssl_hls_url', $hls_url );
-            }
+                update_option( 'ssl_global_external_url', $ext_url );
+                if ( false === get_option( 'ssl_fallback_timeout' ) ) {
+                    update_option( 'ssl_fallback_timeout', 4 );
+                }
+            } else {
+                $hls_url        = isset( $_POST['ssl_hls_url'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_hls_url'] ) ) : '';
+                $rtmp_url       = isset( $_POST['ssl_rtmp_url'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_rtmp_url'] ) ) : '';
+                $webhook_secret = isset( $_POST['ssl_webhook_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['ssl_webhook_secret'] ) ) : '';
 
-            if ( ! empty( $rtmp_url ) ) {
-                update_option( 'ssl_rtmp_url', $rtmp_url );
-            }
+                if ( ! empty( $hls_url ) ) {
+                    if ( false === strpos( $hls_url, '/hls' ) && false === stripos( $hls_url, '.m3u8' ) ) {
+                        $hls_url = rtrim( $hls_url, '/' ) . '/hls';
+                    }
+                    update_option( 'ssl_hls_url', $hls_url );
+                }
 
-            if ( ! empty( $webhook_secret ) ) {
-                update_option( 'ssl_webhook_secret', $webhook_secret );
+                if ( ! empty( $rtmp_url ) ) {
+                    update_option( 'ssl_rtmp_url', $rtmp_url );
+                }
+
+                if ( ! empty( $webhook_secret ) ) {
+                    update_option( 'ssl_webhook_secret', $webhook_secret );
+                }
             }
 
             wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=2' ) );
@@ -123,15 +145,27 @@ class SSL_Wizard {
                     $slug       = 'match_' . $post_id . '_' . substr( md5( wp_generate_password( 12, false ) ), 0, 6 );
                     $stream_key = 'live_' . wp_generate_password( 24, false );
 
+                    $stream_mode = get_option( 'ssl_stream_mode', 'mediamtx' );
+                    $ext_url     = get_option( 'ssl_global_external_url', SSL_Stream_Resolver::DEMO_HLS_URL );
+                    $fb_url      = get_option( 'ssl_global_fallback_url', '' );
+
                     update_post_meta( $post_id, '_ssl_team_home', $team_home );
                     update_post_meta( $post_id, '_ssl_team_away', $team_away );
                     update_post_meta( $post_id, '_ssl_score_home', 0 );
                     update_post_meta( $post_id, '_ssl_score_away', 0 );
                     update_post_meta( $post_id, '_ssl_match_period', __( '1st Half', 'yetustream' ) );
-                    update_post_meta( $post_id, '_ssl_event_status', 'scheduled' );
+                    update_post_meta( $post_id, '_ssl_event_status', ( 'external' === $stream_mode ) ? 'live' : 'scheduled' );
                     update_post_meta( $post_id, '_ssl_sport_type', $sport );
                     update_post_meta( $post_id, '_ssl_channel_slug', $slug );
                     update_post_meta( $post_id, '_ssl_stream_key', $stream_key );
+                    update_post_meta( $post_id, '_ssl_stream_source', ( 'external' === $stream_mode ) ? 'external' : 'global' );
+                    if ( 'external' === $stream_mode ) {
+                        update_post_meta( $post_id, '_ssl_external_stream_url', $ext_url ?: SSL_Stream_Resolver::DEMO_HLS_URL );
+                        update_post_meta( $post_id, '_ssl_play_when_scheduled', '1' );
+                    }
+                    if ( ! empty( $fb_url ) ) {
+                        update_post_meta( $post_id, '_ssl_fallback_stream_url', $fb_url );
+                    }
 
                     wp_safe_redirect( admin_url( 'edit.php?post_type=sport_event&page=yetustream-wizard&step=done&demo_id=' . $post_id ) );
                     exit;
@@ -204,9 +238,12 @@ class SSL_Wizard {
         $nonce        = wp_create_nonce( 'yetustream_wizard_action' );
         $ajax_nonce   = wp_create_nonce( 'yetustream_wizard_nonce' );
 
-        $hls_url        = get_option( 'ssl_hls_url', 'https://live.bolayetu.com/hls' );
-        $rtmp_url       = get_option( 'ssl_rtmp_url', 'rtmp://stream.bolayetu.com:1935' );
-        $webhook_secret = get_option( 'ssl_webhook_secret', '' );
+        $hls_url         = get_option( 'ssl_hls_url', 'https://live.bolayetu.com/hls' );
+        $rtmp_url        = get_option( 'ssl_rtmp_url', 'rtmp://stream.bolayetu.com:1935' );
+        $stream_mode     = get_option( 'ssl_stream_mode', 'mediamtx' );
+        $global_ext_url  = get_option( 'ssl_global_external_url', '' );
+        $global_fb_url   = get_option( 'ssl_global_fallback_url', '' );
+        $webhook_secret  = get_option( 'ssl_webhook_secret', '' );
         if ( empty( $webhook_secret ) ) {
             $webhook_secret = wp_generate_password( 32, false );
         }
@@ -502,6 +539,39 @@ class SSL_Wizard {
                 color: #991b1b;
                 border: 1px solid #fecaca;
             }
+            .yetustream-mode-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+                margin-bottom: 24px;
+            }
+            @media (max-width: 640px) {
+                .yetustream-mode-grid { grid-template-columns: 1fr; }
+            }
+            .yetustream-mode-card {
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 18px;
+                cursor: pointer;
+                background: #f8fafc;
+                transition: all 0.2s ease;
+                text-align: left;
+            }
+            .yetustream-mode-card:hover { border-color: #94a3b8; }
+            .yetustream-mode-card.is-selected {
+                border-color: #0284c7;
+                background: #f0f9ff;
+                box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+            }
+            .yetustream-mode-badge {
+                display: inline-block;
+                font-size: 10.5px;
+                font-weight: 800;
+                padding: 2px 8px;
+                border-radius: 12px;
+                text-transform: uppercase;
+                margin-bottom: 8px;
+            }
         </style>
 
         <div class="yetustream-wizard-wrapper">
@@ -533,52 +603,94 @@ class SSL_Wizard {
             <!-- Conteúdo dos Passos -->
             <div class="yetustream-wizard-card">
                 <?php if ( '1' === $current_step ) : ?>
-                    <!-- PASSO 1: CONEXÃO COM O SERVIDOR DE VÍDEO (VPS) -->
-                    <h2 class="yetustream-card-title"><?php esc_html_e( 'Step 1: Connect Video Server (Media Plane)', 'yetustream' ); ?></h2>
-                    <p class="yetustream-card-desc"><?php esc_html_e( 'YetuStream keeps video off your web host: MediaMTX in Docker handles streaming on your VPS, while WordPress manages matches, scoreboards, and the player.', 'yetustream' ); ?></p>
+                    <!-- PASSO 1: ESCOLHA DE ARQUITETURA (5 MIN SEM VPS vs VPS MEDIAMTX) -->
+                    <h2 class="yetustream-card-title"><?php esc_html_e( 'Step 1: Choose How You Want to Stream', 'yetustream' ); ?></h2>
+                    <p class="yetustream-card-desc"><?php esc_html_e( 'Test YetuStream in 5 minutes with any external stream (YouTube Live, Mux, Cloudflare, Vimeo, or HLS .m3u8), or connect your dedicated MediaMTX VPS for low-latency WebRTC & RTMP.', 'yetustream' ); ?></p>
 
-                    <div class="yetustream-code-banner">
-                        <div>
-                            <span style="color:#94a3b8;"><?php esc_html_e( 'One-command VPS installation:', 'yetustream' ); ?></span><br>
-                            <code>curl -fsSL https://yetustream.bolayetu.com/install.sh | bash</code>
-                        </div>
-                        <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('curl -fsSL https://yetustream.bolayetu.com/install.sh | bash'); this.textContent='<?php echo esc_js( __( 'Copied!', 'yetustream' ) ); ?>'; setTimeout(()=>this.textContent='<?php echo esc_js( __( 'Copy', 'yetustream' ) ); ?>', 2000);"><?php esc_html_e( 'Copy', 'yetustream' ); ?></button>
-                    </div>
-
-                    <form method="post" action="">
+                    <form method="post" action="" id="yetustream-wizard-step1-form">
                         <input type="hidden" name="yetustream_wizard_nonce" value="<?php echo esc_attr( $nonce ); ?>" />
                         <input type="hidden" name="wizard_step" value="1" />
+                        <input type="hidden" id="wizard-stream-mode-input" name="ssl_stream_mode" value="<?php echo esc_attr( $stream_mode ); ?>" />
 
-                        <div class="yetustream-form-row">
-                            <label for="ssl_hls_url"><?php esc_html_e( 'VPS HLS / LL-HLS Output URL (with /hls)', 'yetustream' ); ?></label>
-                            <input type="url" id="ssl_hls_url" name="ssl_hls_url" class="yetustream-input" value="<?php echo esc_attr( $hls_url ); ?>" required placeholder="https://live.yourdomain.com/hls" />
-                            <div class="description"><?php esc_html_e( 'Public HTTPS URL where Nginx delivers live streams to viewers.', 'yetustream' ); ?></div>
-                        </div>
-
-                        <div class="yetustream-form-row">
-                            <label for="ssl_rtmp_url"><?php esc_html_e( 'RTMP Ingest URL (OBS Studio / Encoders)', 'yetustream' ); ?></label>
-                            <input type="text" id="ssl_rtmp_url" name="ssl_rtmp_url" class="yetustream-input" value="<?php echo esc_attr( $rtmp_url ); ?>" required placeholder="rtmp://stream.yourdomain.com:1935" />
-                            <div class="description"><?php esc_html_e( 'Port 1935 ingest address (use DNS Only / Grey Cloud on Cloudflare).', 'yetustream' ); ?></div>
-                        </div>
-
-                        <div class="yetustream-form-row">
-                            <label for="ssl_webhook_secret"><?php esc_html_e( 'Webhook Secret Key (Internal Usage)', 'yetustream' ); ?></label>
-                            <div style="display:flex; gap:10px;">
-                                <input type="text" id="ssl_webhook_secret" name="ssl_webhook_secret" class="yetustream-input" value="<?php echo esc_attr( $webhook_secret ); ?>" required />
-                                <button type="button" class="yetustream-btn-secondary" onclick="document.getElementById('ssl_webhook_secret').value=Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b=>b.toString(16).padStart(2,'0')).join('');"><?php esc_html_e( 'Generate', 'yetustream' ); ?></button>
-                            </div>
-                        </div>
-
-                        <!-- Teste AJAX VPS -->
-                        <div class="yetustream-vps-test-box">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <div>
-                                    <strong style="color: #0f172a;"><?php esc_html_e( 'Connection Check', 'yetustream' ); ?></strong>
-                                    <div style="font-size: 13px; color: #64748b;"><?php esc_html_e( 'Test whether your VPS responds before continuing.', 'yetustream' ); ?></div>
+                        <div class="yetustream-mode-grid">
+                            <div class="yetustream-mode-card <?php echo ( 'external' === $stream_mode ) ? 'is-selected' : ''; ?>" data-mode="external">
+                                <span class="yetustream-mode-badge" style="background: #dcfce7; color: #166534;">⚡ <?php esc_html_e( '5-Min Quick Start • No VPS', 'yetustream' ); ?></span>
+                                <div style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">🌐 <?php esc_html_e( 'External Stream URL', 'yetustream' ); ?></div>
+                                <div style="font-size: 12.5px; color: #475569; line-height: 1.45;">
+                                    <?php esc_html_e( 'Paste YouTube Live, Vimeo, Mux, Cloudflare Stream, or any .m3u8 HLS feed. Ideal for instant testing without a VPS.', 'yetustream' ); ?>
                                 </div>
-                                <button type="button" id="btn-test-vps" class="yetustream-btn-secondary" style="border-color:#0284c7; color:#0284c7;">⚡ <?php esc_html_e( 'Test VPS Connection', 'yetustream' ); ?></button>
                             </div>
-                            <div id="vps-test-feedback" class="yetustream-test-result"></div>
+                            <div class="yetustream-mode-card <?php echo ( 'external' !== $stream_mode ) ? 'is-selected' : ''; ?>" data-mode="mediamtx">
+                                <span class="yetustream-mode-badge" style="background: #e0f2fe; color: #0369a1;">🖥️ <?php esc_html_e( 'Full Media Plane', 'yetustream' ); ?></span>
+                                <div style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">📡 <?php esc_html_e( 'Own MediaMTX VPS', 'yetustream' ); ?></div>
+                                <div style="font-size: 12.5px; color: #475569; line-height: 1.45;">
+                                    <?php esc_html_e( 'Self-hosted Docker MediaMTX server for OBS RTMP ingest, Low-Latency HLS, WebRTC, and automatic VoD recording.', 'yetustream' ); ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODO EXPRESSO (SEM VPS) -->
+                        <div id="wizard-external-fields" style="<?php echo ( 'external' === $stream_mode ) ? '' : 'display: none;'; ?>">
+                            <div class="yetustream-form-row">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px;">
+                                    <label for="ssl_global_external_url" style="margin-bottom: 0;"><?php esc_html_e( 'External Stream URL or Mux Playback ID', 'yetustream' ); ?></label>
+                                    <button type="button" id="btn-wizard-load-demo" class="yetustream-btn-copy" style="background: #0284c7; border-color: #0284c7;" data-demo-url="<?php echo esc_attr( SSL_Stream_Resolver::DEMO_HLS_URL ); ?>">
+                                        🧪 <?php esc_html_e( 'Load Sample HLS Test Stream', 'yetustream' ); ?>
+                                    </button>
+                                </div>
+                                <input type="text" id="ssl_global_external_url" name="ssl_global_external_url" class="yetustream-input" value="<?php echo esc_attr( $global_ext_url ); ?>" placeholder="https://stream.mux.com/PLAYBACK_ID.m3u8 | https://youtube.com/live/..." />
+                                <div class="description"><?php esc_html_e( 'Leave blank or click "Load Sample HLS Test Stream" to test immediately with a public Mux HLS feed.', 'yetustream' ); ?></div>
+                            </div>
+                        </div>
+
+                        <!-- MODO DEDICATED VPS (MEDIAMTX) -->
+                        <div id="wizard-vps-fields" style="<?php echo ( 'external' !== $stream_mode ) ? '' : 'display: none;'; ?>">
+                            <div class="yetustream-code-banner">
+                                <div>
+                                    <span style="color:#94a3b8;"><?php esc_html_e( 'One-command VPS installation:', 'yetustream' ); ?></span><br>
+                                    <code>curl -fsSL https://yetustream.bolayetu.com/install.sh | bash</code>
+                                </div>
+                                <button type="button" class="yetustream-btn-copy" onclick="navigator.clipboard.writeText('curl -fsSL https://yetustream.bolayetu.com/install.sh | bash'); this.textContent='<?php echo esc_js( __( 'Copied!', 'yetustream' ) ); ?>'; setTimeout(()=>this.textContent='<?php echo esc_js( __( 'Copy', 'yetustream' ) ); ?>', 2000);"><?php esc_html_e( 'Copy', 'yetustream' ); ?></button>
+                            </div>
+
+                            <div class="yetustream-form-row">
+                                <label for="ssl_hls_url"><?php esc_html_e( 'VPS HLS / LL-HLS Output URL (with /hls)', 'yetustream' ); ?></label>
+                                <input type="url" id="ssl_hls_url" name="ssl_hls_url" class="yetustream-input" value="<?php echo esc_attr( $hls_url ); ?>" <?php echo ( 'external' !== $stream_mode ) ? 'required' : ''; ?> placeholder="https://live.yourdomain.com/hls" />
+                                <div class="description"><?php esc_html_e( 'Public HTTPS URL where Nginx delivers live streams to viewers.', 'yetustream' ); ?></div>
+                            </div>
+
+                            <div class="yetustream-form-row">
+                                <label for="ssl_rtmp_url"><?php esc_html_e( 'RTMP Ingest URL (OBS Studio / Encoders)', 'yetustream' ); ?></label>
+                                <input type="text" id="ssl_rtmp_url" name="ssl_rtmp_url" class="yetustream-input" value="<?php echo esc_attr( $rtmp_url ); ?>" <?php echo ( 'external' !== $stream_mode ) ? 'required' : ''; ?> placeholder="rtmp://stream.yourdomain.com:1935" />
+                                <div class="description"><?php esc_html_e( 'Port 1935 ingest address (use DNS Only / Grey Cloud on Cloudflare).', 'yetustream' ); ?></div>
+                            </div>
+
+                            <div class="yetustream-form-row">
+                                <label for="ssl_webhook_secret"><?php esc_html_e( 'Webhook Secret Key (Internal Usage)', 'yetustream' ); ?></label>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="text" id="ssl_webhook_secret" name="ssl_webhook_secret" class="yetustream-input" value="<?php echo esc_attr( $webhook_secret ); ?>" <?php echo ( 'external' !== $stream_mode ) ? 'required' : ''; ?> />
+                                    <button type="button" class="yetustream-btn-secondary" onclick="document.getElementById('ssl_webhook_secret').value=Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b=>b.toString(16).padStart(2,'0')).join('');"><?php esc_html_e( 'Generate', 'yetustream' ); ?></button>
+                                </div>
+                            </div>
+
+                            <!-- Teste AJAX VPS -->
+                            <div class="yetustream-vps-test-box">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <div>
+                                        <strong style="color: #0f172a;"><?php esc_html_e( 'Connection Check', 'yetustream' ); ?></strong>
+                                        <div style="font-size: 13px; color: #64748b;"><?php esc_html_e( 'Test whether your VPS responds before continuing.', 'yetustream' ); ?></div>
+                                    </div>
+                                    <button type="button" id="btn-test-vps" class="yetustream-btn-secondary" style="border-color:#0284c7; color:#0284c7;">⚡ <?php esc_html_e( 'Test VPS Connection', 'yetustream' ); ?></button>
+                                </div>
+                                <div id="vps-test-feedback" class="yetustream-test-result"></div>
+                            </div>
+                        </div>
+
+                        <!-- Fallback Imediato Global (Opcional em ambos os modos) -->
+                        <div class="yetustream-form-row" style="background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 14px;">
+                            <label for="ssl_global_fallback_url" style="color: #854d0e;">🛡️ <?php esc_html_e( 'Immediate Fallback Stream URL (Optional Anti-Drop Backup)', 'yetustream' ); ?></label>
+                            <input type="text" id="ssl_global_fallback_url" name="ssl_global_fallback_url" class="yetustream-input" value="<?php echo esc_attr( $global_fb_url ); ?>" placeholder="https://youtube.com/live/... ou https://stream.mux.com/...m3u8" />
+                            <div class="description" style="color: #713f12;"><?php esc_html_e( 'If your primary VPS or external stream fails/times out, the player immediately switches to this backup URL.', 'yetustream' ); ?></div>
                         </div>
 
                         <div class="yetustream-actions-bar">
@@ -687,7 +799,16 @@ class SSL_Wizard {
                         $demo_key  = get_post_meta( $demo_id, '_ssl_stream_key', true );
                         $demo_slug = get_post_meta( $demo_id, '_ssl_channel_slug', true );
                         $demo_url  = get_permalink( $demo_id );
+                        $demo_ext  = get_post_meta( $demo_id, '_ssl_external_stream_url', true );
+                        $is_ext_mode = ( 'external' === $stream_mode || ! empty( $demo_ext ) );
                     ?>
+                        <?php if ( $is_ext_mode ) : ?>
+                            <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+                                <h3 style="color: #4ade80; margin: 0 0 10px 0; font-size: 16px;">⚡ <?php esc_html_e( 'Express Mode Active — No VPS Required!', 'yetustream' ); ?></h3>
+                                <p style="color: #cbd5e1; font-size: 13px; margin: 0 0 12px 0;"><?php esc_html_e( 'Your demo match is already LIVE and pointing to your external stream:', 'yetustream' ); ?></p>
+                                <input type="text" readonly value="<?php echo esc_attr( $demo_ext ?: SSL_Stream_Resolver::DEMO_HLS_URL ); ?>" class="yetustream-input" style="background:#1e293b; color:#38bdf8; font-family:monospace;" />
+                            </div>
+                        <?php else : ?>
                         <div style="background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 24px; margin-bottom: 24px;">
                             <h3 style="color: #38bdf8; margin: 0 0 16px 0; font-size: 16px;">📹 <?php esc_html_e( 'Credentials to paste into OBS Studio / vMix:', 'yetustream' ); ?></h3>
 
@@ -707,6 +828,7 @@ class SSL_Wizard {
                                 </div>
                             </div>
                         </div>
+                        <?php endif; ?>
 
                         <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom: 20px;">
                             <a href="<?php echo esc_url( $demo_url ); ?>" target="_blank" class="yetustream-btn-primary">▶ <?php esc_html_e( 'Watch Live Match in Browser', 'yetustream' ); ?></a>
@@ -723,6 +845,44 @@ class SSL_Wizard {
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
+                // Alternância entre Modo Sem VPS e VPS Própria no Passo 1
+                const modeCards = document.querySelectorAll('.yetustream-mode-card');
+                const modeInput = document.getElementById('wizard-stream-mode-input');
+                const extFields = document.getElementById('wizard-external-fields');
+                const vpsFields = document.getElementById('wizard-vps-fields');
+                const vpsRequiredIds = ['ssl_hls_url', 'ssl_rtmp_url', 'ssl_webhook_secret'];
+
+                function applyWizardMode(mode) {
+                    if (!modeInput) return;
+                    modeInput.value = mode;
+                    modeCards.forEach(c => c.classList.toggle('is-selected', c.getAttribute('data-mode') === mode));
+                    const isExt = (mode === 'external');
+                    if (extFields) extFields.style.display = isExt ? '' : 'none';
+                    if (vpsFields) vpsFields.style.display = isExt ? 'none' : '';
+                    vpsRequiredIds.forEach(function(id) {
+                        const el = document.getElementById(id);
+                        if (el) el.required = !isExt;
+                    });
+                }
+
+                if (modeCards.length && modeInput) {
+                    modeCards.forEach(function(card) {
+                        card.addEventListener('click', function() {
+                            applyWizardMode(this.getAttribute('data-mode'));
+                        });
+                    });
+                    applyWizardMode(modeInput.value || 'mediamtx');
+                }
+
+                const demoHlsBtn = document.getElementById('btn-wizard-load-demo');
+                const extUrlInput = document.getElementById('ssl_global_external_url');
+                if (demoHlsBtn && extUrlInput) {
+                    demoHlsBtn.addEventListener('click', function() {
+                        extUrlInput.value = this.getAttribute('data-demo-url') || '';
+                        extUrlInput.focus();
+                    });
+                }
+
                 // Seleção de Desportos
                 const sportChoices = document.querySelectorAll('.yetustream-sport-choice');
                 const selectedSportInput = document.getElementById('selected-sport');

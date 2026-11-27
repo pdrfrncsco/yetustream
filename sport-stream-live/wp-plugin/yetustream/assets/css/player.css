@@ -558,7 +558,15 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
+    box-sizing: border-box;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 768px) {
+    .ssl-paywall-container {
+        aspect-ratio: auto;
+        min-height: 320px;
+    }
 }
 
 .ssl-paywall-card {
@@ -570,7 +578,84 @@
     border-radius: 16px;
     max-width: 440px;
     width: 100%;
+    box-sizing: border-box;
     text-align: center;
+}
+
+.ssl-paywall-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.ssl-paywall-season-divider {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    text-align: center;
+}
+
+.ssl-paywall-season-label {
+    font-size: 12px;
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.ssl-paywall-season-btn {
+    font-size: 13px;
+    padding: 10px 16px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+}
+
+.ssl-ppv-order-confirmed {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    padding: 24px 18px;
+    border-radius: 12px;
+    margin: 24px 0;
+    border: 1px solid #38bdf8;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.ssl-ppv-order-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.ssl-ppv-order-title {
+    color: #38bdf8;
+    margin: 0 0 8px 0;
+    font-size: clamp(1.15rem, 1rem + 1vw, 1.4rem);
+}
+
+.ssl-ppv-order-desc {
+    color: #cbd5e1;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.ssl-ppv-order-btn {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    border: none;
+    padding: 12px 24px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+    color: #ffffff !important;
 }
 
 .ssl-paywall-lock-icon {
@@ -847,7 +932,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 170px;
+    min-width: 0;
+    flex: 1;
 }
 
 .ssl-badge-live {
@@ -895,7 +981,8 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    width: 38%;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .ssl-card-crest {
@@ -921,16 +1008,23 @@
     font-size: 13px;
     font-weight: 700;
     line-height: 1.25;
-    max-width: 110px;
+    width: 100%;
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
+    overflow-wrap: break-word;
 }
 
 .ssl-card-score-box {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 24%;
+    flex-shrink: 0;
+    min-width: 68px;
+    padding: 0 4px;
 }
 
 .ssl-card-score-digits {
@@ -938,6 +1032,7 @@
     font-weight: 900;
     color: #0284c7;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 .ssl-card-period {
@@ -1122,6 +1217,48 @@
     align-items: center;
     gap: 8px;
     font-size: 14px;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.ssl-board-team strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    line-height: 1.25;
+}
+
+.ssl-board-team:last-child {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.ssl-standalone-scoreboard .ssl-score-box {
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .ssl-standalone-scoreboard {
+        padding: 12px 12px;
+    }
+    .ssl-board-main {
+        gap: 6px;
+    }
+    .ssl-board-team {
+        font-size: 12px;
+        gap: 5px;
+    }
+    .ssl-board-team .ssl-team-crest {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+    .ssl-standalone-scoreboard .ssl-score-box {
+        padding: 3px 8px;
+        font-size: 14px;
+    }
 }
 
 
@@ -1631,9 +1768,9 @@
 .ssl-player-wrapper.is-theatre-mode {
     position: fixed !important;
     inset: 0 !important;
-    width: 100vw !important;
+    width: 100% !important;
     height: 100dvh !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     max-height: 100dvh !important;
     margin: 0 !important;
     padding-top: env(safe-area-inset-top, 0px) !important;
@@ -1782,7 +1919,8 @@ body.ssl-theatre-locked {
         touch-action: manipulation;
     }
     .ssl-scoreboard-toggle-btn,
-    .ssl-theatre-btn {
+    .ssl-theatre-btn,
+    .ssl-pip-btn {
         width: 44px;
         height: 44px;
         touch-action: manipulation;
@@ -1914,7 +2052,7 @@ body.ssl-theatre-locked {
         max-width: 64px;
     }
 
-    /* Barra inferior protegida contra a barra de gestos do sistema */
+    /* Barra inferior protegida contra a barra de gestos do sistema (preserva alvos 44px WCAG 2.5.5) */
     .ssl-player-bottom-hud {
         bottom: max(56px, calc(50px + env(safe-area-inset-bottom, 0px)));
         left: max(10px, env(safe-area-inset-left, 10px));
@@ -1922,27 +2060,41 @@ body.ssl-theatre-locked {
         gap: 8px;
     }
     .ssl-unmute-btn {
-        padding: 8px 13px;
-        font-size: 11.5px;
+        padding: 8px 14px;
+        font-size: 12px;
         gap: 5px;
-        min-height: 38px;
+        min-height: 44px;
     }
     .ssl-unmute-icon svg {
         width: 14px;
         height: 14px;
     }
     .ssl-live-edge-btn {
-        padding: 6px 10px;
-        font-size: 10px;
-        min-height: 34px;
+        padding: 8px 12px;
+        font-size: 10.5px;
+        min-height: 44px;
     }
     .ssl-floating-controls {
         gap: 6px;
     }
     .ssl-scoreboard-toggle-btn,
     .ssl-theatre-btn {
-        width: 38px;
-        height: 38px;
+        width: 44px;
+        height: 44px;
+    }
+    .ssl-paywall-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    .ssl-paywall-actions .ssl-btn,
+    .ssl-paywall-card > .ssl-btn,
+    .ssl-paywall-season-btn {
+        width: 100%;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
     }
     .ssl-scoreboard-toggle-btn svg,
     .ssl-theatre-btn svg {
@@ -2223,4 +2375,401 @@ body.ssl-theatre-locked {
         background: #f8fafc;
         box-shadow: none;
     }
+}
+
+/* ==========================================================================
+   YetuStream v1.9.1 — Escalações, Estatísticas & Fallback Template Responsivo
+   ========================================================================== */
+.ssl-lineups-wrapper,
+.ssl-stats-wrapper {
+    background: var(--pb-bg-surface, rgba(15, 23, 42, 0.88));
+    border: 1px solid var(--pb-border-subtle, rgba(255, 255, 255, 0.1));
+    border-radius: 12px;
+    padding: clamp(14px, 3vw, 22px);
+    color: var(--pb-text-main, #f8fafc);
+    margin-top: 20px;
+}
+
+.ssl-lineups-heading {
+    text-align: center;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--pb-border-subtle, rgba(255, 255, 255, 0.1));
+    padding-bottom: 12px;
+}
+
+.ssl-lineups-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--pb-color-primary-hover, #38bdf8);
+}
+
+.ssl-lineup-team-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+}
+
+.ssl-lineup-team-home {
+    border-bottom: 2px solid #0284c7;
+}
+
+.ssl-lineup-team-away {
+    border-bottom: 2px solid #10b981;
+}
+
+.ssl-lineup-team-logo {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.ssl-lineup-team-name {
+    font-size: 14px;
+    text-transform: uppercase;
+    color: var(--pb-text-main, #ffffff);
+}
+
+.ssl-lineup-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ssl-lineup-player {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    background: rgba(30, 41, 59, 0.5);
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--pb-border-subtle, rgba(255, 255, 255, 0.05));
+    color: var(--pb-text-main, #f8fafc);
+}
+
+.ssl-lineup-icon-home {
+    color: #38bdf8;
+    font-weight: 800;
+}
+
+.ssl-lineup-icon-away {
+    color: #10b981;
+    font-weight: 800;
+}
+
+.ssl-stats-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--pb-border-subtle, rgba(255, 255, 255, 0.1));
+    padding-bottom: 12px;
+}
+
+.ssl-stats-home {
+    color: #38bdf8;
+}
+
+.ssl-stats-away {
+    color: #10b981;
+    text-align: right;
+}
+
+.ssl-stats-heading {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 14px;
+    text-align: center;
+}
+
+.ssl-stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ssl-stat-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.ssl-stat-val-home {
+    color: #38bdf8;
+    min-width: 34px;
+}
+
+.ssl-stat-label {
+    color: var(--pb-text-muted, #94a3b8);
+    text-align: center;
+    flex: 1;
+}
+
+.ssl-stat-val-away {
+    color: #10b981;
+    min-width: 34px;
+    text-align: right;
+}
+
+.ssl-stat-bar-track {
+    height: 8px;
+    background: rgba(30, 41, 59, 0.8);
+    border-radius: 9999px;
+    overflow: hidden;
+    display: flex;
+}
+
+.ssl-stat-bar-home {
+    background: #0284c7;
+    transition: width 0.4s ease;
+}
+
+.ssl-stat-bar-away {
+    background: #10b981;
+    transition: width 0.4s ease;
+}
+
+@media (max-width: 480px) {
+    .ssl-stats-header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .ssl-stats-heading {
+        order: -1;
+        width: 100%;
+        margin-bottom: 6px;
+    }
+
+    .ssl-stat-meta {
+        font-size: 12px;
+        gap: 6px;
+    }
+}
+
+body.pb-theme-light .ssl-lineup-player {
+    background: rgba(15, 23, 42, 0.04);
+}
+
+body.pb-theme-light .ssl-stat-bar-track {
+    background: rgba(15, 23, 42, 0.12);
+}
+
+body.pb-theme-light .ssl-stats-home,
+body.pb-theme-light .ssl-stat-val-home {
+    color: #0284c7;
+}
+
+body.pb-theme-light .ssl-stats-away,
+body.pb-theme-light .ssl-stat-val-away {
+    color: #059669;
+}
+
+/* Fallback Template single-sport_event.php do Plugin */
+.ssl-event-main-container {
+    max-width: 1100px;
+    margin: clamp(16px, 3vw, 40px) auto;
+    padding: 0 clamp(12px, 3vw, 20px);
+    box-sizing: border-box;
+}
+
+.ssl-event-header {
+    margin-bottom: 24px;
+}
+
+.ssl-event-competition {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--ssl-primary, #0284c7);
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+
+.ssl-event-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.ssl-event-title-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.ssl-event-title {
+    font-size: clamp(1.35rem, 1rem + 2.2vw, 2.2rem);
+    margin: 0;
+    font-weight: 800;
+    text-wrap: balance;
+}
+
+.ssl-event-submeta {
+    color: #64748b;
+    font-size: 14px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.ssl-social-share-bar {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #f8fafc;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.ssl-share-bar-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.ssl-share-bar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+@media (min-width: 641px) {
+    .ssl-share-bar-actions {
+        width: auto;
+    }
+}
+
+.ssl-fallback-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    flex: 1 1 auto;
+}
+
+.ssl-fallback-share-btn.is-whatsapp { background: #25d366; }
+.ssl-fallback-share-btn.is-telegram { background: #229ed9; }
+.ssl-fallback-share-btn.is-x { background: #0f172a; }
+.ssl-fallback-share-btn.is-facebook { background: #1877f2; }
+.ssl-fallback-share-btn.is-copy { background: #475569; }
+
+.ssl-event-timeline-area {
+    margin-top: 20px;
+}
+
+.ssl-event-meta-card {
+    margin-top: 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: clamp(16px, 3vw, 22px);
+}
+
+.ssl-event-meta-title {
+    margin: 0;
+    font-size: 16px;
+    color: #0f172a;
+}
+
+.ssl-meta-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.ssl-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ssl-meta-team-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.ssl-stat-item .ssl-stat-label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    text-align: left;
+}
+
+.ssl-stat-item .ssl-stat-value {
+    font-size: 15px;
+    color: #0f172a;
+}
+
+.ssl-event-body-content {
+    margin-top: 28px;
+    line-height: 1.7;
+    font-size: 16px;
+}
+
+/* ==========================================================================
+   Contentor de Embeds Externos (YouTube Live, Vimeo, Cloudflare Iframe)
+   ========================================================================== */
+.ssl-embed-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-color: #000;
+}
+
+.ssl-embed-container .ssl-embed-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+/* Em modo embed, o HUD inferior garante espaço livre para a barra nativa do YouTube/Vimeo */
+.ssl-player-wrapper.is-embed-active .ssl-player-bottom-hud {
+    bottom: 60px;
+    pointer-events: none;
+}
+
+.ssl-player-wrapper.is-embed-active .ssl-player-bottom-hud button {
+    pointer-events: auto;
+}
+
+.ssl-player-wrapper.is-embed-active .ssl-video-container::after {
+    display: none;
 }

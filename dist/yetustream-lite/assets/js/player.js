@@ -47,35 +47,53 @@
     function initYetuStreamPlayer(wrapper) {
         const eventId = wrapper.getAttribute('data-event-id');
         let streamUrl = wrapper.getAttribute('data-stream-url') || '';
+        let streamType = wrapper.getAttribute('data-stream-type') || 'mediamtx';
+        let fallbackUrl = wrapper.getAttribute('data-fallback-url') || '';
+        let fallbackType = wrapper.getAttribute('data-fallback-type') || 'hls';
+        let fallbackTimeoutMs = parseInt(wrapper.getAttribute('data-fallback-timeout'), 10) || 4000;
+        let playWhenScheduled = (wrapper.getAttribute('data-play-when-scheduled') === '1');
         let vodUrl = wrapper.getAttribute('data-vod-url') || '';
         const scoreUrl = wrapper.getAttribute('data-score-url') || '';
         let currentStatus = wrapper.getAttribute('data-event-status') || 'scheduled';
 
         const isVodStream = (currentStatus === 'ended' && !!vodUrl);
 
-        // Sanitização defensiva da URL de reprodução (streams MediaMTX ao vivo)
+        function sanitizeMediaUrl(rawUrl, sourceType) {
+            let url = rawUrl || '';
+            if (!url) return '';
+            if (window.location.protocol === 'https:' && url.startsWith('http://')) {
+                url = url.replace('http://', 'https://');
+            }
+            // Apenas streams MediaMTX recebem normalização /hls e cookieCheck=1
+            if (sourceType === 'mediamtx') {
+                if (url.includes(':8888')) {
+                    url = url.replace(':8888', '/hls');
+                }
+                if (!url.includes('/hls/') && !/\.(mp4|webm|ogg)(\?|#|$)/i.test(url)) {
+                    try {
+                        const parsedUrl = new URL(url, window.location.href);
+                        if (!parsedUrl.pathname.startsWith('/hls/')) {
+                            parsedUrl.pathname = '/hls' + parsedUrl.pathname;
+                            url = parsedUrl.toString();
+                        }
+                    } catch (e) {}
+                }
+                if (!url.includes('cookieCheck=')) {
+                    url += (url.includes('?') ? '&' : '?') + 'cookieCheck=1';
+                }
+            }
+            return url;
+        }
+
         if (streamUrl && !isVodStream) {
-            if (window.location.protocol === 'https:' && streamUrl.startsWith('http://')) {
-                streamUrl = streamUrl.replace('http://', 'https://');
-            }
-            if (streamUrl.includes(':8888')) {
-                streamUrl = streamUrl.replace(':8888', '/hls');
-            }
-            if (!streamUrl.includes('/hls/') && !/\.(mp4|webm|ogg)(\?|#|$)/i.test(streamUrl)) {
-                try {
-                    const parsedUrl = new URL(streamUrl, window.location.href);
-                    if (!parsedUrl.pathname.startsWith('/hls/')) {
-                        parsedUrl.pathname = '/hls' + parsedUrl.pathname;
-                        streamUrl = parsedUrl.toString();
-                    }
-                } catch (e) {}
-            }
-            if (!streamUrl.includes('cookieCheck=')) {
-                streamUrl += (streamUrl.includes('?') ? '&' : '?') + 'cookieCheck=1';
-            }
+            streamUrl = sanitizeMediaUrl(streamUrl, streamType);
+        }
+        if (fallbackUrl) {
+            fallbackUrl = sanitizeMediaUrl(fallbackUrl, fallbackType);
         }
 
         const video = document.getElementById('ssl-video-' + eventId);
+        const embedContainer = document.getElementById('ssl-embed-' + eventId);
         const waitingOverlay = document.getElementById('ssl-waiting-' + eventId);
         const badge = document.getElementById('ssl-badge-' + eventId);
         const scoreHomeEl = document.getElementById('ssl-score-home-' + eventId);
@@ -131,6 +149,10 @@
         let userRequestedAudio = false;
         let hlsInstance = null;
         let activePlaybackUrl = streamUrl;
+        let activeStreamType = streamType;
+        let activeTier = 'primary'; // 'primary' | 'fallback'
+        let hasUsedFallback = false;
+        let primaryWatchdogTimer = null;
         let isRecovering = false;
         let retryTimer = null;
         let safariListenersAttached = false;
@@ -368,6 +390,10 @@
         /**
          * Verifica se existe media realmente ativa visível ao utilizador
          */
+        function isEmbedType(type) {
+            return type === 'youtube' || type === 'vimeo' || type === 'iframe';
+        }
+
         function hasActiveMediaSource() {
             if (waitingOverlay && waitingOverlay.style.display !== 'none') {
                 return false;
@@ -378,6 +404,9 @@
             if (isPreliveMode && preliveUrl) {
                 return true;
             }
+            if (isEmbedType(activeStreamType) && embedContainer && embedContainer.style.display !== 'none') {
+                return true;
+            }
             return !!(hlsInstance || video.currentSrc || video.getAttribute('src'));
         }
 
@@ -386,6 +415,11 @@
          */
         function syncUnmuteButton() {
             if (!unmuteBtn) return;
+
+            if (isEmbedType(activeStreamType) && !isPreliveMode) {
+                unmuteBtn.style.display = 'none';
+                return;
+            }
 
             const textEl = unmuteBtn.querySelector('.ssl-unmute-text');
             if (textEl) {
@@ -609,25 +643,120 @@
             });
         }
 
+        function clearPrimaryWatchdog() {
+            if (primaryWatchdogTimer) {
+                clearTimeout(primaryWatchdogTimer);
+                primaryWatchdogTimer = null;
+            }
+        }
+
+        function clearEmbed() {
+            if (embedContainer) {
+                embedContainer.innerHTML = '';
+                embedContainer.style.display = 'none';
+            }
+            video.style.display = 'block';
+            wrapper.classList.remove('is-embed-active');
+            if (videoContainer) {
+                videoContainer.classList.remove('is-embed-active');
+            }
+            if (pipBtn && document.pictureInPictureEnabled) {
+                pipBtn.style.display = '';
+            }
+        }
+
+        function renderEmbed(embedUrl, type) {
+            clearPrimaryWatchdog();
+            clearTimeout(retryTimer);
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            video.style.display = 'none';
+
+            if (!embedContainer || !embedUrl) {
+                return;
+            }
+
+            const iframe = document.createElement('iframe');
+            iframe.src = embedUrl;
+            iframe.className = 'ssl-embed-iframe';
+            iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share');
+            iframe.setAttribute('allowfullscreen', '');
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            iframe.setAttribute('title', 'YetuStream Live Player');
+
+            embedContainer.innerHTML = '';
+            embedContainer.appendChild(iframe);
+            embedContainer.style.display = 'block';
+
+            wrapper.classList.add('is-embed-active');
+            if (videoContainer) {
+                videoContainer.classList.add('is-embed-active');
+            }
+            if (pipBtn) pipBtn.style.display = 'none';
+            if (liveEdgeBtn) liveEdgeBtn.style.display = 'none';
+            if (unmuteBtn) unmuteBtn.style.display = 'none';
+
+            hideBuffering();
+            hideWaitingOverlay();
+        }
+
+        function triggerImmediateFallback(reason) {
+            if (hasUsedFallback || !fallbackUrl || isPreliveMode || currentStatus === 'ended') {
+                return false;
+            }
+            hasUsedFallback = true;
+            activeTier = 'fallback';
+            clearPrimaryWatchdog();
+            clearTimeout(retryTimer);
+            wrapper.classList.add('is-using-fallback');
+            console.warn('[YetuStream] Switching immediately to fallback stream (' + (reason || 'error') + '):', fallbackUrl);
+            setupHls(fallbackUrl, fallbackType, true);
+            return true;
+        }
+
         /**
-         * Inicialização do fluxo HLS ao vivo ou replay VoD
+         * Inicialização do fluxo HLS, MP4 ou Embed externo (YouTube/Vimeo) com Fallback Imediato
          */
-        function setupHls(targetUrl) {
+        function setupHls(targetUrl, targetType, isFallbackCall) {
             const playbackUrl = targetUrl || streamUrl;
+            const resolvedType = targetType || (targetUrl === fallbackUrl ? fallbackType : streamType) || 'hls';
+
+            clearPrimaryWatchdog();
+            clearTimeout(retryTimer);
+
             if (!playbackUrl) {
+                if (!isFallbackCall && fallbackUrl && !hasUsedFallback && (currentStatus === 'live' || playWhenScheduled)) {
+                    triggerImmediateFallback('empty-primary');
+                    return;
+                }
                 syncUnmuteButton();
                 return;
             }
 
             activePlaybackUrl = playbackUrl;
+            activeStreamType = resolvedType;
+            if (!isFallbackCall && targetUrl !== fallbackUrl) {
+                activeTier = 'primary';
+            }
+
             isPreliveMode = false;
             syncPlayerStateClasses();
-            clearTimeout(retryTimer);
 
             if (liveEdgeBtn) {
                 liveEdgeBtn.style.display = 'none';
             }
 
+            if (isEmbedType(resolvedType)) {
+                renderEmbed(playbackUrl, resolvedType);
+                return;
+            }
+
+            clearEmbed();
             video.removeAttribute('loop');
             video.setAttribute('playsinline', '');
             video.setAttribute('webkit-playsinline', '');
@@ -637,8 +766,25 @@
                 hlsInstance = null;
             }
 
-            const isDirectVideoFile = /\.(mp4|webm|ogg)(\?|#|$)/i.test(playbackUrl);
+            const shouldArmFallbackWatchdog = (
+                activeTier === 'primary' &&
+                !!fallbackUrl &&
+                !hasUsedFallback &&
+                currentStatus !== 'ended' &&
+                (currentStatus === 'live' || playWhenScheduled)
+            );
+
+            if (shouldArmFallbackWatchdog) {
+                primaryWatchdogTimer = setTimeout(function() {
+                    if (!hasStartedPlaying && activeTier === 'primary' && !isPreliveMode) {
+                        triggerImmediateFallback('primary-timeout-' + fallbackTimeoutMs + 'ms');
+                    }
+                }, fallbackTimeoutMs);
+            }
+
+            const isDirectVideoFile = (resolvedType === 'mp4') || /\.(mp4|webm|ogg)(\?|#|$)/i.test(playbackUrl);
             if (isDirectVideoFile) {
+                clearPrimaryWatchdog();
                 if (waitingOverlay) waitingOverlay.style.display = 'none';
                 stopClockTick();
                 video.src = playbackUrl;
@@ -657,9 +803,9 @@
                     maxBufferSize: 60 * 1000 * 1000,
                     liveSyncDurationCount: 4,         // 8 segundos de margem segura (absorve variações de rede)
                     liveMaxLatencyDurationCount: 8,   // tolerância suave de latência sem saltos bruscos
-                    manifestLoadingTimeOut: 15000,
-                    manifestLoadingMaxRetry: 8,
-                    manifestLoadingRetryDelay: 2000,
+                    manifestLoadingTimeOut: 10000,
+                    manifestLoadingMaxRetry: shouldArmFallbackWatchdog ? 1 : 8,
+                    manifestLoadingRetryDelay: 1500,
                     levelLoadingTimeOut: 15000,
                     fragLoadingTimeOut: 20000,
                     fragLoadingMaxRetry: 6,
@@ -675,12 +821,14 @@
 
                 hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, function() {
                     consecutiveNetworkErrors = 0;
+                    clearPrimaryWatchdog();
                     hideWaitingOverlay();
                     playVideoSafely();
                 });
 
                 hlsInstance.on(window.Hls.Events.FRAG_BUFFERED, function() {
                     consecutiveNetworkErrors = 0;
+                    clearPrimaryWatchdog();
                     hideWaitingOverlay();
                 });
 
@@ -690,6 +838,19 @@
                             case window.Hls.ErrorTypes.NETWORK_ERROR:
                                 consecutiveNetworkErrors++;
                                 console.warn('[YetuStream] Erro de rede HLS #' + consecutiveNetworkErrors, data);
+
+                                // Failover imediato quando a fonte primária falha (404 / CORS / Offline)
+                                if (shouldArmFallbackWatchdog && !hasUsedFallback && (
+                                    data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
+                                    data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT ||
+                                    data.details === window.Hls.ErrorDetails.MANIFEST_PARSING_ERROR ||
+                                    consecutiveNetworkErrors >= 2
+                                )) {
+                                    if (triggerImmediateFallback(data.details || 'network-error')) {
+                                        return;
+                                    }
+                                }
+
                                 if (currentStatus !== 'ended') {
                                     showWaitingOverlay('interrupted');
                                 }
@@ -716,6 +877,9 @@
                                 break;
                             default:
                                 console.error('[YetuStream] Erro fatal HLS irrecuperável:', data);
+                                if (shouldArmFallbackWatchdog && !hasUsedFallback && triggerImmediateFallback('fatal-error')) {
+                                    return;
+                                }
                                 if (currentStatus !== 'ended') {
                                     showWaitingOverlay('interrupted');
                                 }
@@ -726,7 +890,7 @@
                                 clearTimeout(retryTimer);
                                 retryTimer = setTimeout(function() {
                                     if (!isPreliveMode) {
-                                        setupHls(activePlaybackUrl);
+                                        setupHls(activePlaybackUrl, activeStreamType, activeTier === 'fallback');
                                     }
                                 }, 3000);
                                 break;
@@ -739,11 +903,17 @@
                     safariListenersAttached = true;
                     video.addEventListener('loadedmetadata', function() {
                         if (isPreliveMode) return;
+                        clearPrimaryWatchdog();
                         hideWaitingOverlay();
                         playVideoSafely();
                     });
                     video.addEventListener('error', function() {
                         if (isPreliveMode) return;
+                        if (activeTier === 'primary' && fallbackUrl && !hasUsedFallback && (currentStatus === 'live' || playWhenScheduled)) {
+                            if (triggerImmediateFallback('safari-error')) {
+                                return;
+                            }
+                        }
                         if (currentStatus !== 'ended') {
                             showWaitingOverlay('interrupted');
                         }
@@ -767,6 +937,8 @@
         function startPreliveSpot() {
             if (!preliveUrl || currentStatus === 'live' || currentStatus === 'ended') return;
 
+            clearPrimaryWatchdog();
+            clearEmbed();
             if (hlsInstance) {
                 hlsInstance.destroy();
                 hlsInstance = null;
@@ -795,9 +967,11 @@
         if (currentStatus === 'scheduled' && preliveUrl) {
             startPreliveSpot();
         } else if (currentStatus === 'ended' && vodUrl) {
-            setupHls(vodUrl);
+            setupHls(vodUrl, 'hls', false);
+        } else if (currentStatus === 'live' || (currentStatus === 'scheduled' && (playWhenScheduled || streamType === 'mediamtx'))) {
+            setupHls(streamUrl, streamType, false);
         } else if (currentStatus !== 'ended') {
-            setupHls(streamUrl);
+            showWaitingOverlay('scheduled');
         } else {
             syncUnmuteButton();
         }
@@ -833,7 +1007,7 @@
                     const badgeText = badge.querySelector('.ssl-live-text');
                     if (badgeText) badgeText.textContent = getI18n('live', 'LIVE');
                 }
-                setupHls(detail.url || streamUrl);
+                setupHls(detail.url || streamUrl, detail.type || streamType, false);
             }
         });
 
@@ -975,7 +1149,10 @@
                 if (reconnectTextEl) {
                     reconnectTextEl.textContent = getI18n('checkingSignal', 'Checking signal...');
                 }
-                setupHls(activePlaybackUrl);
+                hasUsedFallback = false;
+                activeTier = 'primary';
+                wrapper.classList.remove('is-using-fallback');
+                setupHls(streamUrl, streamType, false);
                 setTimeout(function() {
                     retryBtn.disabled = false;
                     retryBtn.innerHTML = originalHtml;
@@ -1154,6 +1331,31 @@
                             }
                         }
 
+                        // 5.5 Sincronizar URLs dinâmicas (caso admin mude fonte externa ou fallback durante o jogo)
+                        if (typeof data.stream_type !== 'undefined') {
+                            streamType = data.stream_type || 'mediamtx';
+                        }
+                        if (typeof data.fallback_url !== 'undefined') {
+                            fallbackType = data.fallback_type || 'hls';
+                            fallbackUrl = data.fallback_url ? sanitizeMediaUrl(data.fallback_url, fallbackType) : '';
+                        }
+                        if (typeof data.fallback_timeout_ms !== 'undefined') {
+                            fallbackTimeoutMs = parseInt(data.fallback_timeout_ms, 10) || fallbackTimeoutMs;
+                        }
+                        if (typeof data.play_when_scheduled !== 'undefined') {
+                            playWhenScheduled = !!data.play_when_scheduled;
+                        }
+                        if (data.stream_url && data.event_status !== 'ended') {
+                            const nextUrl = sanitizeMediaUrl(data.stream_url, streamType);
+                            if (nextUrl && nextUrl !== streamUrl) {
+                                streamUrl = nextUrl;
+                                if (activeTier === 'primary' && !isPreliveMode && (data.event_status === 'live' || playWhenScheduled)) {
+                                    hasUsedFallback = false;
+                                    setupHls(streamUrl, streamType, false);
+                                }
+                            }
+                        }
+
                         // 6. Atualizar Estado do Jogo (Live / Scheduled / Ended)
                         if (data.event_status && data.event_status !== currentStatus) {
                             const oldStatus = currentStatus;
@@ -1177,9 +1379,9 @@
                             if (currentStatus === 'live') {
                                 if (isPreliveMode) {
                                     video.pause();
-                                    setupHls(streamUrl);
+                                    setupHls(streamUrl, streamType, false);
                                 } else if (oldStatus === 'scheduled') {
-                                    setupHls(streamUrl);
+                                    setupHls(streamUrl, streamType, false);
                                 } else {
                                     syncPlayerStateClasses();
                                 }
@@ -1189,6 +1391,8 @@
                                     wrapper.setAttribute('data-vod-url', vodUrl);
                                 }
                                 stopClockTick();
+                                clearPrimaryWatchdog();
+                                clearEmbed();
                                 if (viewersBadge) viewersBadge.style.display = 'none';
                                 if (liveEdgeBtn) liveEdgeBtn.style.display = 'none';
                                 isPreliveMode = false;
@@ -1196,7 +1400,7 @@
 
                                 if (vodUrl) {
                                     if (waitingOverlay) waitingOverlay.style.display = 'none';
-                                    setupHls(vodUrl);
+                                    setupHls(vodUrl, 'hls', false);
                                 } else {
                                     if (hlsInstance) {
                                         hlsInstance.destroy();
@@ -1210,6 +1414,8 @@
                             } else if (currentStatus === 'scheduled') {
                                 if (preliveUrl) {
                                     startPreliveSpot();
+                                } else if (playWhenScheduled && streamUrl) {
+                                    setupHls(streamUrl, streamType, false);
                                 } else {
                                     syncPlayerStateClasses();
                                     showWaitingOverlay('scheduled');

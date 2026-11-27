@@ -60,6 +60,10 @@ class SSL_Settings {
     public function sanitize_hls_url( $url ): string {
         $url = $this->sanitize_stream_url( $url );
         if ( ! empty( $url ) ) {
+            // Não altera URLs diretas .m3u8 ou quando em modo externo
+            if ( false !== stripos( $url, '.m3u8' ) ) {
+                return $url;
+            }
             // Substitui porta interna antiga
             if ( false !== strpos( $url, ':8888' ) ) {
                 $url = str_replace( ':8888', '/hls', $url );
@@ -70,6 +74,23 @@ class SSL_Settings {
             }
         }
         return $url;
+    }
+
+    /**
+     * Sanitiza URL externa ou Playback ID (Mux/Cloudflare)
+     *
+     * @param mixed $val
+     * @return string
+     */
+    public function sanitize_external_input( $val ): string {
+        $raw = trim( sanitize_text_field( (string) $val ) );
+        if ( '' === $raw ) {
+            return '';
+        }
+        if ( preg_match( '/^[A-Za-z0-9_-]{6,64}$/', $raw ) ) {
+            return $raw;
+        }
+        return esc_url_raw( $raw, array( 'http', 'https' ) );
     }
 
     /**
@@ -100,6 +121,34 @@ class SSL_Settings {
      * Regista as opções no WordPress
      */
     public function register_settings(): void {
+        register_setting( 'ssl_settings_group', 'ssl_stream_mode', array(
+            'type'              => 'string',
+            'sanitize_callback' => function( $v ) {
+                return in_array( $v, array( 'mediamtx', 'external' ), true ) ? $v : 'mediamtx';
+            },
+            'default'           => 'mediamtx',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_global_external_url', array(
+            'type'              => 'string',
+            'sanitize_callback' => array( $this, 'sanitize_external_input' ),
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_global_fallback_url', array(
+            'type'              => 'string',
+            'sanitize_callback' => array( $this, 'sanitize_external_input' ),
+            'default'           => '',
+        ) );
+
+        register_setting( 'ssl_settings_group', 'ssl_fallback_timeout', array(
+            'type'              => 'integer',
+            'sanitize_callback' => function( $v ) {
+                return max( 1, min( 15, absint( $v ) ) );
+            },
+            'default'           => 4,
+        ) );
+
         register_setting( 'ssl_settings_group', 'ssl_rtmp_url', array(
             'type'              => 'string',
             'sanitize_callback' => array( $this, 'sanitize_stream_url' ),
@@ -340,6 +389,11 @@ class SSL_Settings {
             $rtmp_url = 'rtmp://stream.bolayetu.com:1935';
         }
 
+        $stream_mode     = get_option( 'ssl_stream_mode', 'mediamtx' );
+        $global_ext_url  = get_option( 'ssl_global_external_url', '' );
+        $global_fb_url   = get_option( 'ssl_global_fallback_url', '' );
+        $fallback_timeout = max( 1, min( 15, (int) get_option( 'ssl_fallback_timeout', 4 ) ) );
+
         $hls_url = get_option( 'ssl_hls_url' );
         if ( empty( $hls_url ) ) {
             $hls_url = 'https://live.bolayetu.com/hls';
@@ -482,6 +536,65 @@ class SSL_Settings {
                         ?>
 
                         <table class="form-table" role="presentation">
+                            <!-- 0. Modo Global de Streaming & Fallback Imediato -->
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_stream_mode"><strong><?php esc_html_e( 'Global Streaming Mode', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <select id="ssl_stream_mode" name="ssl_stream_mode" style="width: 100%; max-width: 460px;">
+                                        <option value="mediamtx" <?php selected( $stream_mode, 'mediamtx' ); ?>>
+                                            🖥️ <?php esc_html_e( 'Own MediaMTX VPS (LL-HLS + WebRTC + Auto-Recording)', 'yetustream' ); ?>
+                                        </option>
+                                        <option value="external" <?php selected( $stream_mode, 'external' ); ?>>
+                                            🌐 <?php esc_html_e( 'External Streams / No-VPS Mode (YouTube, Mux, Cloudflare, Vimeo, HLS)', 'yetustream' ); ?>
+                                        </option>
+                                    </select>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Choose "External Streams / No-VPS Mode" to test in 5 minutes without a VPS. Individual matches can always override this setting.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_global_external_url"><strong><?php esc_html_e( 'Default External Stream URL', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <input type="text" id="ssl_global_external_url" name="ssl_global_external_url" value="<?php echo esc_attr( $global_ext_url ); ?>" placeholder="https://stream.mux.com/PLAYBACK_ID.m3u8 | https://youtube.com/live/..." class="regular-text code" style="width: 100%; max-width: 460px;" />
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Used when a match is set to Global Default in No-VPS Mode and has no per-match URL set.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_global_fallback_url"><strong><?php esc_html_e( 'Global Immediate Fallback URL', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <input type="text" id="ssl_global_fallback_url" name="ssl_global_fallback_url" value="<?php echo esc_attr( $global_fb_url ); ?>" placeholder="https://youtube.com/live/... ou https://stream.mux.com/...m3u8" class="regular-text code" style="width: 100%; max-width: 460px;" />
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Backup stream (HLS .m3u8, YouTube Live, Vimeo, or MP4) used immediately if the primary VPS/stream fails and the match has no custom fallback.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th scope="row">
+                                    <label for="ssl_fallback_timeout"><strong><?php esc_html_e( 'Immediate Failover Timeout', 'yetustream' ); ?></strong></label>
+                                </th>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="number" id="ssl_fallback_timeout" name="ssl_fallback_timeout" value="<?php echo esc_attr( $fallback_timeout ); ?>" min="1" max="15" step="1" class="small-text" />
+                                        <span><?php esc_html_e( 'seconds (Default: 4s)', 'yetustream' ); ?></span>
+                                    </div>
+                                    <p class="description" style="margin-top: 6px;">
+                                        <?php esc_html_e( 'Maximum wait time before switching to the Fallback URL if the primary stream hangs or fails to respond.', 'yetustream' ); ?>
+                                    </p>
+                                </td>
+                            </tr>
+
                             <!-- 1. URL RTMP -->
                             <tr>
                                 <th scope="row">
